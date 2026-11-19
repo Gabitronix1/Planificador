@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planificador de controles a operadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECF0EC; --surface:#FFFFFF; --ink:#16302A; --muted:#5A6D66; --line:#D2DAD4;
+  --band:#F4F7F4; --weekend:#E6ECE7; --accent:#0F5C4A; --on-accent:#FFFFFF; --accent-soft:#DDEBE5;
+  --warn:#A34A00; --warn-bg:#FFF0D2; --bad:#B3261E; --ok:#1F7A4D;
+  --volteo:#2E7D4F; --madereo:#A5532B; --trozado:#2A69A8; --clasificado:#7B4BA0;
+  --shadow:0 12px 40px rgba(22,48,42,.22);
+  --tA:#CFE6DD; --tB:#F4E4BF; --hatch:rgba(22,48,42,.17);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1916; --surface:#17231F; --ink:#E4EDE8; --muted:#9BADA5; --line:#2C3B35;
+    --band:#1B2924; --weekend:#12201B; --accent:#5FC2A3; --on-accent:#08201A; --accent-soft:#1F3A32;
+    --warn:#F2B15C; --warn-bg:#3A2A10; --bad:#F2877F; --ok:#6FD19B;
+    --volteo:#5DBB83; --madereo:#DE8A5E; --trozado:#6AA9E6; --clasificado:#B88BDB;
+    --shadow:0 12px 40px rgba(0,0,0,.55);
+  --tA:#1F4A3E; --tB:#4D3F1F; --hatch:rgba(228,237,232,.16);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1916; --surface:#17231F; --ink:#E4EDE8; --muted:#9BADA5; --line:#2C3B35;
+  --band:#1B2924; --weekend:#12201B; --accent:#5FC2A3; --on-accent:#08201A; --accent-soft:#1F3A32;
+  --warn:#F2B15C; --warn-bg:#3A2A10; --bad:#F2877F; --ok:#6FD19B;
+  --volteo:#5DBB83; --madereo:#DE8A5E; --trozado:#6AA9E6; --clasificado:#B88BDB;
+  --shadow:0 12px 40px rgba(0,0,0,.55);
+  --tA:#1F4A3E; --tB:#4D3F1F; --hatch:rgba(228,237,232,.16);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:20px clamp(12px,2.5vw,28px) 40px}
+
+/* cabecera */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:16px}
+.top h1{font-size:clamp(22px,3vw,30px);font-weight:700;font-stretch:88%;letter-spacing:-.01em;margin:0;line-height:1.1}
+.top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.save{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.save i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.save.ok i{background:var(--ok)} .save.busy i{background:var(--warn)} .save.err i{background:var(--bad)}
+.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.tabs button{border:0;background:none;padding:8px 16px;cursor:pointer;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+
+/* controles */
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.f>span{font-weight:600}
+.f input,.f select,.f textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:14px;color:var(--ink);min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip .sw{width:10px;height:10px;border-radius:2px;background:var(--pc)}
+.chip.proc[aria-pressed="false"]{opacity:.55}
+.chip.proc[aria-pressed="true"]{background:var(--surface);color:var(--ink);border-color:var(--pc);box-shadow:inset 0 0 0 1px var(--pc)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:36px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.danger{color:var(--bad)}
+.btn.link{border:0;background:none;padding:4px 2px;min-height:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.spacer{margin-left:auto}
+.check{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);min-height:36px;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--accent)}
+
+.p-volteo{--pc:var(--volteo)} .p-madereo{--pc:var(--madereo)} .p-trozado{--pc:var(--trozado)} .p-clasificado{--pc:var(--clasificado)}
+
+/* estado */
+.estado{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.estado>div{background:var(--surface);padding:11px 14px}
+.estado b{display:block;font-size:19px;font-weight:700;font-stretch:90%;line-height:1.2}
+.estado span{font-size:13px;color:var(--muted)}
+.estado .warn b{color:var(--warn)}
+.estado .warn{background:var(--warn-bg)}
+details.cob{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+details.cob summary{padding:11px 14px;cursor:pointer;font-weight:600}
+details.cob .in{padding:0 14px 14px}
+details.cob p{margin:0 0 10px;color:var(--muted);font-size:13.5px;max-width:78ch}
+.scrollx{overflow-x:auto}
+table.cobt{border-collapse:collapse;font-size:12.5px}
+table.cobt th,table.cobt td{border:1px solid var(--line);padding:5px 7px;text-align:center;white-space:nowrap}
+table.cobt th{font-weight:600;color:var(--muted);background:var(--band)}
+table.cobt th.cn{color:var(--ink);text-align:left}
+.pk{display:inline-flex;gap:3px}
+.pk i{font-style:normal;min-width:18px;padding:0 3px;height:18px;border-radius:3px;display:inline-grid;place-items:center;font-size:10.5px;font-weight:700}
+.pk i.ok{background:var(--pc);color:#fff}
+.pk i.falta{border:1.5px dashed var(--bad);color:var(--bad)}
+.pk i.na{color:var(--line)}
+.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:10px;align-items:center}
+.ley .pk{vertical-align:middle;margin-right:4px}
+
+/* grilla */
+.grid{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:max(420px,calc(100vh - 150px));position:relative}
+table.g{border-collapse:separate;border-spacing:0;font-size:13px}
+table.g th,table.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+table.g thead th{position:sticky;background:var(--band);z-index:3;font-weight:600;font-stretch:85%}
+table.g thead tr.m th{top:0;height:24px;text-align:left;padding:0 6px;font-size:12px;color:var(--muted);text-transform:capitalize}
+table.g thead tr.dd th{top:24px;height:38px;width:28px;min-width:28px;text-align:center;line-height:1.15;font-size:12.5px}
+table.g thead tr.dd th small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+table.g thead tr.tt th{top:62px;height:22px;text-align:center;font-size:11.5px;color:var(--muted);font-weight:600}
+table.g thead tr.tt th.cero{color:var(--warn);background:var(--warn-bg)}
+table.g thead tr.m th.corner{left:0;z-index:5;top:0;min-width:250px;width:250px;text-align:left;padding:8px 10px;vertical-align:bottom;font-size:12.5px;color:var(--muted);font-weight:500;text-transform:none;height:auto;line-height:1.3}
+table.g thead tr.m th.corner strong{display:block;color:var(--ink);font-size:14px}
+table.g .we{background:var(--weekend)}
+table.g thead .hoy{box-shadow:inset 0 -3px 0 var(--accent);color:var(--accent)}
+table.g tbody th{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;font-weight:500;min-width:250px;width:250px;max-width:250px}
+table.g tr.grp th{background:var(--ink);color:var(--surface);padding:5px 10px;font-size:13px;font-weight:700;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.g tr.grp th span{font-weight:400;opacity:.75;margin-left:8px}
+table.g tr.grp td{background:var(--ink);border-right-color:transparent}
+.opb{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:0 8px 0 0;height:30px;cursor:pointer;text-align:left}
+.opb::before{content:"";width:5px;align-self:stretch;background:var(--pc);flex:none}
+.opb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opb .pr{font-size:11px;font-weight:700;color:var(--pc);flex:none;width:12px;text-align:center}
+.opb .ct{font-size:12px;color:var(--muted);flex:none;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+.opb .fc{flex:none;font-size:10.5px;font-weight:700;border:1px solid var(--warn);color:var(--warn);border-radius:3px;padding:0 4px;line-height:15px}
+.opb:hover .nm{text-decoration:underline}
+td.d{width:28px;min-width:28px;height:30px}
+td.d.hoy{box-shadow:inset 1px 0 0 var(--accent),inset -1px 0 0 var(--accent)}
+.c{display:block;width:100%;height:30px;border:0;background:none;cursor:pointer;padding:0;position:relative}
+.c:hover::after{content:"";position:absolute;inset:6px;border-radius:3px;border:1.5px solid var(--pc);opacity:.6}
+.c[aria-pressed="true"]::after{content:"";position:absolute;inset:5px;border-radius:3px;background:var(--pc);border:0;opacity:1}
+td.d.past .c[aria-pressed="true"]::after{opacity:.45}
+.ro .c{cursor:default}
+.vacio{padding:36px 20px;text-align:center;color:var(--muted)}
+.vacio h2{color:var(--ink);font-size:19px;margin:0 0 6px}
+.vacio p{margin:0 auto 14px;max-width:56ch}
+.vacio .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* operadores */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card p.h{margin:0 0 12px;color:var(--muted);font-size:13.5px;max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.grow{flex:1 1 220px}
+.grow input,.grow textarea{width:100%}
+textarea{resize:vertical;min-height:92px;font-family:inherit}
+table.ops{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+table.ops th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.ops td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.ops input[type=text],table.ops select{border:1px solid transparent;background:none;border-radius:5px;padding:6px 7px;width:100%;min-height:34px}
+table.ops input[type=text]:hover,table.ops select:hover,table.ops input[type=text]:focus,table.ops select:focus{border-color:var(--line);background:var(--surface)}
+table.ops td.n{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+table.ops td.pc{width:6px;padding:0;background:var(--pc)}
+
+/* diálogos */
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(520px,calc(100vw - 24px));box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,20,17,.5)}
+dialog form,dialog .dlg{padding:20px}
+dialog h2{margin:0 0 4px;font-size:19px}
+dialog p.h{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+dialog fieldset{border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px}
+dialog legend{font-weight:600;padding:0 6px;font-size:13.5px}
+.prev{background:var(--accent-soft);border-radius:6px;padding:9px 11px;font-size:13.5px;margin:10px 0 0}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.num{width:76px}
+dialog.wide{width:min(900px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+.tjl{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tjl table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+.tjl th{position:sticky;top:0;background:var(--band);text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line)}
+.tjl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tjl td.pc{width:6px;padding:0;background:var(--pc)}
+.tjl input{width:17px;height:17px;accent-color:var(--accent)}
+.tjl small{display:block;color:var(--muted);font-size:12px}
+.tjl .cam{color:var(--warn);font-weight:600}
+.tjl .ya{color:var(--muted)}
+
+.tu{flex:none;font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 3px;line-height:15px}
+td.d.noc .c::before{content:"N";position:absolute;top:2px;right:3px;font-size:9px;font-weight:700;color:var(--muted);line-height:1}
+td.d.off{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 6px)}
+table.g thead tr.dd th.cambio{box-shadow:inset 3px 0 0 var(--ink)}
+table.g thead tr.dd th.cambio.hoy{box-shadow:inset 3px 0 0 var(--ink),inset 0 -3px 0 var(--accent)}
+table.g tr.grp td.tb{background:var(--tA);color:var(--ink);font-size:12px;padding:0 4px;height:26px;border-right:1px solid var(--surface)}
+table.g tr.grp td.tB{background:var(--tB)}
+table.g tr.grp td.ini{box-shadow:inset 3px 0 0 var(--ink)}
+td.tb span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+td.tb b{font-weight:700;margin-right:6px;font-style:normal}
+table.g tr.grp td.tb[data-jc]{cursor:pointer}
+table.g tr.grp td.tb[data-jc]:hover span{text-decoration:underline;text-underline-offset:2px}
+.ro table.g tr.grp td.tb[data-jc]{cursor:default}
+table.g tr.grp td.man{box-shadow:inset 0 -3px 0 var(--accent)}
+table.g tr.grp td.man.ini{box-shadow:inset 3px 0 0 var(--ink),inset 0 -3px 0 var(--accent)}
+table.g tr.grp td.proy{font-style:italic;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 3px,transparent 3px 8px)}
+.ley2 i.pj{background:var(--tA);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 8px)}
+table.g tr.r52 th{font-size:12.5px;color:var(--muted);padding:5px 10px;font-weight:500}
+table.g tr.r52 td{height:22px}
+td.s52{background:var(--accent-soft)}
+.tl{display:inline-block;font-size:10.5px;font-weight:700;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:middle;color:var(--ink)}
+.tl.tA{background:var(--tA)} .tl.tB{background:var(--tB)}
+.sub{font-size:14px;font-weight:700;margin:16px 0 6px}
+.ley2{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin-top:10px;align-items:center}
+.ley2 i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
+.bars{display:grid;gap:7px}
+.br{display:grid;grid-template-columns:minmax(120px,190px) minmax(80px,1fr) 118px;gap:4px 12px;align-items:center;font-size:13.5px}
+.br .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.br .bb{height:14px;background:var(--band);border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.br .bb i{display:block;height:100%;background:var(--muted)}
+.bb i.g{background:var(--ok)} .bb i.m{background:var(--warn)} .bb i.b{background:var(--bad)}
+.br .bv{white-space:nowrap;font-variant-numeric:tabular-nums}
+.br .bv small,.br .bx{color:var(--muted);font-size:12px}
+.br .bx{grid-column:2/4;margin-top:-3px}
+.brk .br{grid-template-columns:minmax(160px,46%) minmax(60px,1fr) 150px;align-items:start}
+.brk .bl{white-space:normal;font-weight:400;line-height:1.3}
+.brk .bb{margin-top:3px}
+.pc2{font-weight:700} .pc2.g{color:var(--ok)} .pc2.m{color:var(--warn)} .pc2.b{color:var(--bad)}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;margin-bottom:12px}
+.tres .card{margin:0}
+.tabs{max-width:100%;overflow-x:auto}.tabs button{white-space:nowrap}.top .right{max-width:100%}.f{min-width:0}.f select,.f input{max-width:100%}.bar>.f{max-width:100%}
+@media (max-width:640px){.br,.brk .br{grid-template-columns:1fr 96px}.br .bl{grid-column:1/3}.br .bx{grid-column:1/3}.tres{grid-template-columns:1fr}}
+button.lk{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+button.lk:hover{color:var(--accent);text-decoration-color:currentColor}
+.br .bv button.lk{text-decoration:none}.br .bv button.lk:hover b{text-decoration:underline}
+.br .bx{line-height:1.55}
+/* filas de jefes de faena */
+table.g tr.jf th{background:var(--band)}
+.jfh{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 14px}
+.jfh .jfn{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink)}
+.jfh .jfn::before{content:"Jefe · ";color:var(--muted);font-weight:400}
+.jfh .jfn:hover{text-decoration:underline;text-underline-offset:2px}
+.jfh .ct{font-size:12px;color:var(--muted);min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+button.jt{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:3px;font-size:10.5px;font-weight:700;line-height:15px;padding:0 5px;min-width:20px;cursor:pointer;color:var(--muted)}
+button.jt.tA{background:var(--tA);color:var(--ink);border-color:transparent}
+button.jt.tB{background:var(--tB);color:var(--ink);border-color:transparent}
+table.g tr.jf td{background:var(--band);height:28px}
+table.g tr.jf td.we{background:var(--weekend)}
+table.g tr.jf td.cb{box-shadow:inset 2px 0 0 var(--line)}
+button.jc{display:block;width:100%;height:28px;border:0;background:none;padding:0;cursor:pointer;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+button.jc::after{content:"";position:absolute;inset:7px 0;background:transparent}
+button.jc.pri::after{background:var(--accent)}
+button.jc.apo::after{inset:10px 3px;border:1.5px solid var(--accent);border-radius:3px}
+button.jc.o-proy.pri::after{opacity:.4}
+button.jc.o-proy.apo::after{opacity:.5}
+button.jc.o-man.pri::after{box-shadow:inset 0 -3px 0 var(--warn)}
+button.jc:hover::before{content:"";position:absolute;inset:5px 2px;border:1.5px dashed var(--accent);border-radius:3px}
+button.jc.sel::before{content:"";position:absolute;inset:3px 0;background:var(--accent);opacity:.25}
+.ro button.jc,.ro button.jt{cursor:default}.ro button.jc:hover::before{display:none}
+table.g tr.jfadd th{background:var(--band);padding:2px 8px 4px 14px}
+table.g tr.jfadd td{background:var(--band)}
+table.g tr.jfadd .btn.link{font-size:12.5px}
+.ley2 i.lj1{background:var(--accent);height:8px}
+.ley2 i.lj2{background:transparent;border:1.5px solid var(--accent);height:10px}
+.ley2 i.lj3{background:var(--accent);opacity:.4;height:8px}
+.ley2 i.lj4{background:var(--accent);height:8px;box-shadow:inset 0 -3px 0 var(--warn)}
+/* totales de controles por turno de jefe */
+table.g tr.ctl th{background:var(--band);padding:0 8px 0 14px;height:26px;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden}
+table.g tr.ctl th small{margin-left:6px;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px;background:var(--surface)}
+table.g tr.ctl td{background:var(--band);padding:0;height:26px;border-right:1px solid var(--line);box-shadow:inset 0 -2px 0 var(--line)}
+button.ctlb{display:flex;align-items:center;gap:3px;width:100%;height:26px;border:0;background:none;padding:0 4px;cursor:pointer;overflow:hidden;color:var(--ink)}
+button.ctlb:hover{background:var(--accent-soft)}
+.ctlb b{flex:none;min-width:20px;height:18px;border-radius:9px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;padding:0 5px;background:var(--surface);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.ctlc.ok .ctlb b{background:var(--ok);color:var(--surface);border-color:transparent}
+td.ctlc.alto .ctlb b{background:var(--warn);color:var(--surface);border-color:transparent}
+td.ctlc.alto{background:var(--warn-bg)!important}
+td.ctlc.falta .ctlb b{border:1.5px dashed var(--bad);color:var(--bad)}
+.ctlb i{flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:16px;height:16px;padding:0 3px;border-radius:3px;background:var(--pc);color:#fff}
+.ctlb i.z{background:none;border:1px dashed var(--bad);color:var(--bad);line-height:14px}
+.ctlres{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;border-bottom:1px solid var(--line);font-size:13.5px}
+.ctlres span{display:inline-flex;align-items:center;gap:5px}
+.ctlres i{font-style:normal;font-size:10.5px;font-weight:700;width:18px;height:18px;border-radius:3px;display:inline-grid;place-items:center;background:var(--pc);color:#fff}
+.ctlres span.z i{background:none;border:1.5px dashed var(--bad);color:var(--bad)}
+.ctlf{margin:0;padding:8px 10px;background:var(--warn-bg);border-bottom:1px solid var(--line);font-size:13.5px}
+.cjs{display:block;margin-top:4px;text-align:left}
+.cj{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+.cj b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cj.alto,.cj.alto b{color:var(--warn);font-weight:700}
+.cobmax{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;font-size:13.5px}
+.cobmax input{width:70px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);color:var(--ink);font-size:14px}
+.cobmax span{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 14px;border-radius:8px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);z-index:50;max-width:calc(100vw - 24px);font-size:14px}
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:2px}
+.aviso{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  table.g th.corner,table.g tbody th{min-width:150px;width:150px;max-width:150px}
+  .opb .pr,.ayuda{display:none}
+  .spacer{margin-left:0}
+}
+
+/* ---- en línea: login, acceso, usuario ---- */
+.auth{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(6vh,24px) 16px 32px}
+.auth[hidden]{display:none}
+.auth .box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 22px;box-shadow:0 4px 24px rgba(22,48,42,.08)}
+.auth .marca{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 6px}
+.auth h1{font-size:24px;font-stretch:88%;line-height:1.15;margin:0 0 6px}
+.auth p.h{color:var(--muted);margin:0 0 18px;font-size:14px}
+.auth form{display:flex;flex-direction:column;gap:12px}
+.auth .f input,.auth .f select,.auth .f textarea{width:100%;font-size:16px;min-height:42px}
+.auth .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth .btn{min-height:42px}
+.auth .btn.primary{width:100%}
+.auth .alt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+#a-sin .okm,#a-sin .err{margin-bottom:12px}
+.auth .err{background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--bad);border-radius:8px;padding:9px 12px;font-size:14px}
+.auth .okm{background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:14px}
+.auth .err[hidden],.auth .okm[hidden]{display:none}
+.auth .nota{font-size:12.5px;color:var(--muted);margin:0}
+.auth .niv{display:grid;gap:8px}
+.auth .niv label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font-size:14px}
+.auth .niv label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.auth .niv input{margin-top:3px;accent-color:var(--accent)}
+.auth .niv small{display:block;color:var(--muted);font-size:12.5px}
+.auth .ver{position:relative}.auth .ver button{position:absolute;right:6px;bottom:6px;border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:6px}
+.usr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.usr b{color:var(--ink);font-weight:600;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usr .niv{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;color:var(--accent)}
+.usr .btn{min-height:30px;padding:4px 10px;font-size:13px}
+.tabs button[hidden]{display:none}
+/* accesos */
+table.acc{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
+table.acc th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.acc td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.acc td small{display:block;color:var(--muted);font-size:12.5px}
+table.acc tr.pend td{background:var(--warn-bg)}
+table.acc select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--surface);min-height:34px}
+table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.accw{overflow-x:auto}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.pill.w{background:var(--warn-bg);color:var(--warn)}
+@media (max-width:520px){.auth .dos{grid-template-columns:1fr}.auth .box{padding:20px 16px}.usr b{max-width:14ch}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="auth" id="auth">
+  <div class="box">
+    <p class="marca">Doña Isidora · Área de Personas</p>
+    <h1>Planificador de controles</h1>
+
+    <div id="a-cargando"><p class="h">Conectando…</p></div>
+
+    <form id="a-login" hidden novalidate>
+      <p class="h" style="margin:0">Ingresa con la misma cuenta de la app de Flota Menor.</p>
+      <div class="err" id="a-login-err" hidden></div>
+      <label class="f"><span>RUT o correo</span><input id="a-user" autocomplete="username" inputmode="email" placeholder="12.345.678-9 o nombre@isidorachile.cl" required></label>
+      <label class="f ver"><span>Clave</span><input id="a-pass" type="password" autocomplete="current-password" required><button type="button" data-ver="a-pass">Ver</button></label>
+      <button class="btn primary" type="submit" id="a-login-ok">Ingresar</button>
+      <div class="alt"><span>¿No tienes cuenta?</span><button type="button" class="btn link" id="a-ir-reg">Crear cuenta</button></div>
+      <p class="nota">¿Olvidaste tu clave? Pídele al jefe CDG o al jefe de maquinarias que te la restablezca desde la app de Flota Menor.</p>
+    </form>
+
+    <form id="a-reg" hidden novalidate>
+      <p class="h" style="margin:0">La cuenta sirve también para la app de Flota Menor. Después de crearla, pide acceso al planificador.</p>
+      <div class="err" id="a-reg-err" hidden></div>
+      <div class="dos">
+        <label class="f"><span>Nombre</span><input id="r-nom" autocomplete="given-name" required></label>
+        <label class="f"><span>Apellido</span><input id="r-ape" autocomplete="family-name" required></label>
+      </div>
+      <label class="f"><span>RUT</span><input id="r-rut" placeholder="12.345.678-9" autocomplete="off" required></label>
+      <label class="f"><span>Correo de la empresa (opcional)</span><input id="r-mail" type="email" placeholder="nombre@isidorachile.cl" autocomplete="email"></label>
+      <label class="f"><span>Función</span>
+        <select id="r-fun">
+          <option value="ingeniero_sstyma">Ingeniero SSTyMA</option>
+          <option value="jefe_faena">Jefe de faena</option>
+          <option value="supervisor_operaciones">Supervisor de operaciones</option>
+          <option value="calibrador">Calibrador</option>
+          <option value="otra">Otra función…</option>
+        </select>
+      </label>
+      <label class="f" id="r-otra-w" hidden><span>¿Cuál?</span><input id="r-otra" placeholder="Ej.: Analista de personas"></label>
+      <div class="dos">
+        <label class="f ver"><span>Clave (mín. 6)</span><input id="r-pass" type="password" autocomplete="new-password" required><button type="button" data-ver="r-pass">Ver</button></label>
+        <label class="f"><span>Repite la clave</span><input id="r-pass2" type="password" autocomplete="new-password" required></label>
+      </div>
+      <button class="btn primary" type="submit" id="a-reg-ok">Crear cuenta</button>
+      <div class="alt"><span>¿Ya tienes cuenta?</span><button type="button" class="btn link" id="a-ir-login">Ingresar</button></div>
+    </form>
+
+    <div id="a-sin" hidden>
+      <p class="h" id="a-sin-t"></p>
+      <div class="okm" id="a-sin-ok" hidden></div>
+      <div class="err" id="a-sin-err" hidden></div>
+      <form id="a-sol">
+        <div class="niv" role="radiogroup" aria-label="Tipo de acceso">
+          <label><input type="radio" name="niv" value="lector" checked><span>Ver<small>Ver calendario, turnos e indicadores, sin cambiar nada.</small></span></label>
+          <label><input type="radio" name="niv" value="editor"><span>Ver y programar<small>Marcar controles, editar operadores, jefes y cargar tarjas o la base de controles.</small></span></label>
+        </div>
+        <label class="f"><span>Mensaje (opcional)</span><textarea id="a-msg" rows="2" style="min-height:60px" placeholder="Ej.: Soy de Área de Personas y programo los controles."></textarea></label>
+        <button class="btn primary" type="submit" id="a-sol-ok">Solicitar acceso</button>
+      </form>
+      <div class="alt"><button type="button" class="btn link" id="a-recheck">Ya me dieron acceso, revisar</button><button type="button" class="btn link" id="a-salir2">Cerrar sesión</button></div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Planificador de controles a operadores</h1>
+      <p>Marca qué operador debe ser controlado y qué día. El jefe de faena que hace el control se obtiene después, al cruzar con los turnos.</p>
+    </div>
+    <div class="right">
+      <div class="save" id="save" role="status"><i></i><span>Cargando…</span></div>
+      <div class="usr" id="usr" hidden><b id="usr-n"></b><span class="niv" id="usr-l"></span><button class="btn" type="button" id="b-salir">Salir</button></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-cal" aria-selected="true" data-view="cal">Calendario</button>
+        <button role="tab" id="tab-ops" aria-selected="false" data-view="ops">Operadores</button>
+        <button role="tab" id="tab-tur" aria-selected="false" data-view="tur">Turnos y jefes</button>
+        <button role="tab" id="tab-ind" aria-selected="false" data-view="ind">Indicadores</button>
+        <button role="tab" id="tab-acc" aria-selected="false" data-view="acc" hidden>Accesos</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <!-- CALENDARIO -->
+  <section id="v-cal">
+    <div class="bar">
+      <div class="f"><span>Contrato</span><div class="chips" id="f-contrato"></div></div>
+      <div class="f"><span>Proceso</span><div class="chips" id="f-proceso"></div></div>
+      <label class="f"><span>Desde</span><input type="date" id="f-desde"></label>
+      <label class="f"><span>Ver</span>
+        <select id="f-hor"><option value="30">30 días</option><option value="45">45 días</option><option value="60">60 días</option><option value="90">90 días</option></select>
+      </label>
+      <label class="f"><span>Ordenar por</span>
+        <select id="f-orden">
+          <option value="foco">Foco primero</option>
+          <option value="menos">Menos controles programados</option>
+          <option value="mas">Más controles programados</option>
+          <option value="nombre">Nombre</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="f-sin"> Solo sin controles en el período</label>
+      <label class="check"><input type="checkbox" id="f-jefes"> Mostrar jefes de faena</label>
+      <div class="row spacer">
+        <button class="btn" id="b-rep">Repetir programación</button>
+        <button class="btn primary" id="b-exp">Exportar a Excel</button>
+      </div>
+    </div>
+
+    <div class="estado" id="estado"></div>
+
+    <details class="cob" id="cob">
+      <summary>Cobertura por proceso y turno</summary>
+      <div class="in">
+        <p id="cob-p"></p>
+        <label class="cobmax">Máximo de controles por jefe en un turno <input type="number" id="cob-max" min="1" max="40"> <span>Sobre este número, el turno del jefe se marca en naranjo y la app avisa al programar.</span></label>
+        <div class="scrollx" id="cob-t"></div>
+        <div class="ley">
+          <span><span class="pk p-volteo"><i class="ok">V2</i></span>controles programados del proceso</span>
+          <span><span class="pk"><i class="falta">V0</i></span>hay operadores, pero ninguno programado</span>
+          <span><span class="pk"><i class="na">–</i></span>el contrato no tiene operadores de ese proceso</span>
+          <span>En el calendario, la fila “Controles por turno de jefe” muestra el total de cada turno: verde si cubre todos los procesos, borde rojo si falta alguno, naranjo si pasa el máximo.</span>
+        </div>
+      </div>
+    </details>
+
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- OPERADORES -->
+  <section id="v-ops" hidden>
+    <div class="card">
+      <h2>Agregar un operador</h2>
+      <p class="h">“Foco” marca a los operadores que el área de Personas quiere seguir más de cerca; aparecen primero en el calendario.</p>
+      <div class="row">
+        <label class="f grow"><span>Nombre</span><input type="text" id="n-nombre" autocomplete="off"></label>
+        <label class="f"><span>Contrato</span><select id="n-contrato"></select></label>
+        <label class="f"><span>Proceso</span><select id="n-proceso"></select></label>
+        <label class="f"><span>Turno</span><select id="n-turno"></select></label>
+        <label class="check"><input type="checkbox" id="n-foco"> Foco</label>
+        <button class="btn primary" id="b-add">Agregar operador</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Traer operadores, turnos y jefes desde la tarja</h2>
+      <p class="h">Sube el Excel de la tarja de producción (el “Reporte de Producción”). De ahí salen los operadores con su contrato y proceso, el turno de cada uno (A o B en la rotación 5x5, o 5x2) y los jefes de faena. Antes de guardar verás todo para revisarlo.</p>
+      <label class="btn primary" id="tj-lbl" style="display:inline-flex;align-items:center">Subir tarja de producción<input type="file" id="tj-file" accept=".xlsx,.xls" hidden></label>
+    </div>
+    <div class="card">
+      <h2>Cargar una lista</h2>
+      <p class="h">Copia desde Excel tres columnas en este orden: nombre, contrato, proceso (una fila por operador), o sube el archivo. Si la primera fila trae encabezados, se detectan solos. Los que ya existen en el mismo contrato no se duplican.</p>
+      <div class="row">
+        <label class="f grow"><span>Pegar aquí</span><textarea id="imp-txt" placeholder="Nombre Apellido&#9;P2&#9;Trozado"></textarea></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="b-imp">Agregar lista pegada</button>
+        <label class="btn" style="display:inline-flex;align-items:center">Subir Excel o CSV<input type="file" id="imp-file" accept=".xlsx,.xls,.csv,.txt" hidden></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0" id="ops-tit">Operadores</h2>
+        <label class="f spacer"><span>Buscar</span><input type="text" id="ops-q" autocomplete="off"></label>
+        <button class="btn danger" id="b-ej" hidden>Quitar operadores de ejemplo</button>
+      </div>
+      <div class="scrollx" id="ops-t"></div>
+    </div>
+  </section>
+
+  <!-- TURNOS Y JEFES -->
+  <section id="v-tur" hidden>
+    <div class="card">
+      <h2>Leer turnos y jefes desde la tarja</h2>
+      <p class="h">La rotación 5x5 se reconoce mirando qué operadores trabajan cada día (columna OPERADOR): los que entran y salen juntos cada 5 días forman el turno A o el B. Los operadores con jornada de 9 horas quedan como 5x2. El jefe de faena de cada día es quien registró la tarja ese día en el contrato (columna USUARIO); para los días que todavía no tienen tarja se proyecta el jefe del mismo día del ciclo anterior.</p>
+      <label class="btn primary" style="display:inline-flex;align-items:center">Subir tarja de producción<input type="file" id="tj-file2" accept=".xlsx,.xls" hidden></label>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="margin:0">Calendario de turnos</h2>
+        <label class="f spacer"><span>Desde</span><input type="date" id="t-desde"></label>
+        <label class="f"><span>Ver</span>
+          <select id="t-hor"><option value="30">30 días</option><option value="45">45 días</option><option value="60">60 días</option><option value="90">90 días</option></select>
+        </label>
+      </div>
+      <div class="grid" id="tur-cal" style="max-height:none"></div>
+      <div class="ley2">
+        <span><i style="background:var(--tA)"></i>Turno A</span>
+        <span><i style="background:var(--tB)"></i>Turno B</span>
+        <span><i style="background:var(--accent-soft)"></i>5x2: trabaja de lunes a viernes</span>
+        <span>En el calendario de controles, la N marca los días de turno noche</span>
+        <span><i style="background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 6px)"></i>Descanso</span>
+        <span><i class="pj"></i><em>Jefe proyectado</em>: aún no hay tarja de ese día</span>
+        <span><i style="background:var(--tA);box-shadow:inset 0 -3px 0 var(--accent)"></i>Jefe editado a mano</span>
+        <span><i class="lj1"></i>Jefe a cargo</span>
+        <span><i class="lj2"></i>De apoyo</span>
+        <span><i class="lj3"></i>Proyectado</span>
+        <span><i class="lj4"></i>Editado a mano</span>
+        <span>Haz clic o arrastra en la fila de un jefe para cambiar sus días; con Mayús lo marcas de apoyo. La letra junto al nombre es su turno habitual: tócala para cambiarla.</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Rotación 5x5 por contrato</h2>
+      <p class="h">Basta con indicar un día cualquiera en que parte un turno A; desde ahí el calendario alterna A y B cada 5 días, hacia atrás y hacia adelante. Para los días sin tarja, el jefe de faena se proyecta repitiendo el ciclo anterior de 10 días o según el turno habitual de cada jefe (tabla de abajo).</p>
+      <div class="scrollx" id="tur-rot"></div>
+    </div>
+    <div class="card">
+      <h2 id="jef-tit">Jefes de faena</h2>
+      <p class="h">El jefe de faena de cada control es el que estuvo ese día en el contrato según la tarja. El turno habitual solo se usa cuando un contrato todavía no tiene ningún día con tarja.</p>
+      <div class="row" style="margin-bottom:12px">
+        <label class="f grow"><span>Nombre</span><input type="text" id="j-nombre" autocomplete="off"></label>
+        <label class="f"><span>Contrato</span><select id="j-contrato"></select></label>
+        <label class="f"><span>Turno</span><select id="j-turno"></select></label>
+        <button class="btn primary" id="b-jadd">Agregar jefe de faena</button>
+      </div>
+      <div class="scrollx" id="jef-t"></div>
+    </div>
+  </section>
+
+  <!-- INDICADORES -->
+  <section id="v-ind" hidden>
+    <div class="card">
+      <h2>Controles realizados</h2>
+      <p class="h">Sube la base del formulario “Control de proceso” (Excel o CSV, una fila por control). El cumplimiento compara esos controles con los programados en el calendario; las brechas son los ítems respondidos “No cumple”. Todo se calcula con la fecha en que se hizo el control, no con la de registro: si un control se registra tarde, al volver a subir la base el cumplimiento de ese día se corrige hacia atrás.</p>
+      <div class="row">
+        <label class="btn primary" style="display:inline-flex;align-items:center">Subir base de controles realizados<input type="file" id="ib-file" accept=".xlsx,.xls,.csv,.txt" hidden></label>
+        <button class="btn danger" id="b-ibdel" hidden>Quitar la base</button>
+      </div>
+      <p class="h" id="ib-est" style="margin:12px 0 0"></p>
+    </div>
+    <div class="bar">
+      <label class="f"><span>Desde</span><input type="date" id="i-desde"></label>
+      <label class="f"><span>Hasta</span><input type="date" id="i-hasta"></label>
+      <label class="f"><span>Contrato</span><select id="i-contrato"></select></label>
+      <label class="f"><span>Jefe de faena</span><select id="i-jefe"></select></label>
+      <label class="f"><span>Un control programado se da por cumplido si se hizo</span><select id="i-crit"></select></label>
+      <label class="check"><input type="checkbox" id="i-retro"> No contar los controles programados después de su fecha</label>
+    </div>
+    <div class="estado" id="i-kpi"></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:12px">
+        <h2 style="margin:0">Brechas más repetidas</h2>
+        <label class="f spacer"><span>Proceso</span><select id="i-proc"></select></label>
+      </div>
+      <div id="i-br"></div>
+    </div>
+    <div class="tres">
+      <div class="card"><h2>Cumplimiento por jefe de faena</h2><p class="h">Programados en los días en que estuvo a cargo del contrato; “realizados” son los controles que él registró. Toca cualquier número para ver los controles.</p><div id="i-jef"></div></div>
+      <div class="card"><h2>Cumplimiento por contrato</h2><p class="h">Controles programados a operadores del contrato.</p><div id="i-con"></div></div>
+      <div class="card"><h2>Cumplimiento por proceso</h2><p class="h">Volteo, madereo, trozado y clasificado.</p><div id="i-pro"></div></div>
+    </div>
+    <div class="card">
+      <h2 id="i-ops-tit">Por operador</h2>
+      <p class="h">Ordenado de menor a mayor cumplimiento.</p>
+      <div class="scrollx" id="i-ops"></div>
+    </div>
+  </section>
+  <section id="v-acc" hidden>
+    <div class="card">
+      <h2>Accesos al planificador</h2>
+      <p class="h">Las cuentas son las mismas de la app de Flota Menor. El jefe CDG y el jefe de maquinarias administran el planificador automáticamente. <b>Ver</b> permite mirar sin cambiar nada; <b>Programar</b> permite editar; <b>Administrar</b> además da acceso a esta pestaña.</p>
+      <div class="row" style="margin-bottom:12px">
+        <label class="f grow"><span>Buscar persona</span><input type="search" id="acc-q" placeholder="Nombre, RUT o correo" data-keep></label>
+        <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Con acceso o solicitud</option><option value="todos">Todas las cuentas</option></select></label>
+        <button class="btn" type="button" id="acc-re">Actualizar</button>
+      </div>
+      <div class="accw" id="acc-l"><p class="h">Cargando…</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- diálogo operador -->
+<dialog id="d-op">
+  <form method="dialog">
+    <h2 id="dop-n"></h2>
+    <p class="h" id="dop-s"></p>
+    <fieldset>
+      <legend>Programar cada cierto número de días</legend>
+      <div class="row">
+        <label class="f"><span>Primer control</span><input type="date" id="dop-ini"></label>
+        <label class="f"><span>Cada (días)</span><input type="number" id="dop-cada" class="num" min="1" max="90" value="7"></label>
+        <label class="f"><span>Hasta</span><input type="date" id="dop-fin"></label>
+      </div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="dop-skip"> Solo en días en que está en turno (si cae en descanso, pasa al siguiente día de turno)</label>
+      <div class="prev" id="dop-prev"></div>
+    </fieldset>
+    <label class="check" style="margin-bottom:10px"><input type="checkbox" id="dop-foco"> Operador foco</label>
+    <div class="foot">
+      <button class="btn danger" type="button" id="dop-clr">Quitar sus controles del período</button>
+      <span style="flex:1"></span>
+      <button class="btn" value="x">Cerrar</button>
+      <button class="btn primary" type="button" id="dop-ok">Programar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- diálogo repetir -->
+<dialog id="d-rep">
+  <form method="dialog">
+    <h2>Repetir programación</h2>
+    <p class="h" id="rep-s"></p>
+    <div class="row">
+      <label class="f"><span>Copiar desde</span><input type="date" id="rep-a"></label>
+      <label class="f"><span>hasta</span><input type="date" id="rep-b"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="f"><span>Pegar a partir del</span><input type="date" id="rep-c"></label>
+      <label class="f"><span>Veces seguidas</span><input type="number" id="rep-n" class="num" min="1" max="12" value="1"></label>
+    </div>
+    <div class="prev" id="rep-prev"></div>
+    <p class="h" style="margin-top:10px" id="rep-h"></p>
+    <div class="foot">
+      <button class="btn" value="x">Cancelar</button>
+      <button class="btn primary" type="button" id="rep-ok">Repetir programación</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-tj" class="wide">
+  <div class="dlg">
+    <h2>Lo que se encontró en la tarja</h2>
+    <p class="h" id="tj-s"></p>
+    <h3 class="sub" style="margin-top:0">Rotación de turnos</h3>
+    <div class="tjl" id="tj-rot"></div>
+    <label class="check" style="margin-top:6px"><input type="checkbox" id="tj-anc"> Guardar esta rotación en el calendario de turnos</label>
+    <label class="check"><input type="checkbox" id="tj-jd"> <span id="tj-jdl"></span></label>
+    <h3 class="sub">Operadores</h3>
+    <div class="tjl" id="tj-l" style="max-height:min(34vh,320px)"></div>
+    <h3 class="sub">Jefes de faena</h3>
+    <div class="tjl" id="tj-j" style="max-height:min(26vh,240px)"></div>
+    <div class="prev" id="tj-prev"></div>
+    <div class="foot" style="margin-top:14px">
+      <button class="btn" type="button" id="tj-x">Cancelar</button>
+      <button class="btn primary" type="button" id="tj-ok">Guardar lo seleccionado</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="d-ib" class="wide">
+  <div class="dlg">
+    <h2>Base de controles realizados</h2>
+    <p class="h" id="ib-s"></p>
+    <div class="row">
+      <label class="f"><span>Fecha del control</span><select id="ib-f"></select></label>
+      <label class="f"><span>Formato de fecha</span><select id="ib-fmt"><option value="dmy">día/mes/año</option><option value="mdy">mes/día/año</option></select></label>
+      <label class="f"><span>Operador controlado</span><select id="ib-o"></select></label>
+      <label class="f"><span>Quién hizo el control</span><select id="ib-j"></select></label>
+      <label class="f"><span>Fecha de registro</span><select id="ib-g"></select></label>
+      <label class="f"><span>Contrato</span><select id="ib-c"></select></label>
+      <label class="f"><span>Proceso</span><select id="ib-p"></select></label>
+    </div>
+    <h3 class="sub">Ítems del control (un “No” cuenta como brecha)</h3>
+    <div class="tjl" id="ib-items" style="max-height:min(34vh,300px);padding:6px 10px"></div>
+    <div class="prev" id="ib-prev"></div>
+    <div class="foot" style="margin-top:14px">
+      <button class="btn" type="button" id="ib-x">Cancelar</button>
+      <button class="btn primary" type="button" id="ib-ok">Cargar la base</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="d-jf">
+  <form method="dialog">
+    <h2 id="dj-t">Jefe de faena</h2>
+    <p class="h">Corrige quién estuvo o va a estar a cargo del contrato. Sirve para días pasados (si la tarja la registró otra persona) y para días futuros (cambiar la proyección).</p>
+    <div class="row">
+      <label class="f"><span>Desde</span><input type="date" id="dj-a"></label>
+      <label class="f"><span>Hasta</span><input type="date" id="dj-b"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="f grow"><span>Jefe de faena</span><select id="dj-1"></select><input type="text" id="dj-o1" placeholder="Nombre y apellido" hidden autocomplete="off" style="margin-top:6px"></label>
+      <label class="f grow"><span>Apoyo (opcional)</span><select id="dj-2"></select><input type="text" id="dj-o2" placeholder="Nombre y apellido" hidden autocomplete="off" style="margin-top:6px"></label>
+    </div>
+    <div class="prev" id="dj-prev"></div>
+    <div class="foot" style="margin-top:14px">
+      <button class="btn danger" type="button" id="dj-clr">Quitar lo editado a mano</button>
+      <span style="flex:1"></span>
+      <button class="btn" value="x">Cancelar</button>
+      <button class="btn primary" type="button" id="dj-ok">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="d-det" class="wide">
+  <div class="dlg">
+    <h2 id="det-t"></h2>
+    <p class="h" id="det-s"></p>
+    <div class="tjl" id="det-l" style="max-height:min(60vh,520px)"></div>
+    <div class="foot" style="margin-top:14px"><button class="btn primary" type="button" id="det-x">Cerrar</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden role="status"><span></span><button type="button" hidden>Deshacer</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- constantes ---------- */
+const PROCESOS=[{id:"volteo",n:"Volteo",l:"V"},{id:"madereo",n:"Madereo",l:"M"},{id:"trozado",n:"Trozado",l:"T"},{id:"clasificado",n:"Clasificado",l:"C"}];
+const PIDX=Object.fromEntries(PROCESOS.map((p,i)=>[p.id,i]));
+const CONTRATOS_BASE=["AP","P1","P2","P4","P5"];
+const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["D","L","M","X","J","V","S"];
+const LS_KEY="planificador-controles-v1";
+const COL="operadores",COLJ="jefes",EPOCA="2024-01-01";
+const TURNOS=[["A","Turno A"],["B","Turno B"],["N","Noche"],["5x2","5x2"],["","Sin definir"]];
+const LINEAS={"TORRES-1":"AP","MEC-1-L2":"P2","MEC-5":"P5"};
+const SEMILLA=/*SEMILLA*/null;
+
+/* ---------- fechas (todo en ISO aaaa-mm-dd) ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const mod=(n,m)=>((n%m)+m)%m;
+const parse=iso=>new Date(iso+"T00:00:00Z");
+const toISO=d=>d.toISOString().slice(0,10);
+const addDays=(iso,n)=>{const d=parse(iso);d.setUTCDate(d.getUTCDate()+n);return toISO(d)};
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const dow=iso=>parse(iso).getUTCDay();
+const weekStart=iso=>addDays(iso,-((dow(iso)+6)%7));
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const corta=iso=>+iso.slice(8)+" "+MESES[+iso.slice(5,7)-1];
+const larga=iso=>+iso.slice(8)+" de "+MESES_L[+iso.slice(5,7)-1]+" de "+iso.slice(0,4);
+const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+
+/* ---------- estado ---------- */
+const HOY=hoyISO();
+const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
+  canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"}};
+let db=null, opSel=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase();
+const titulo=s=>String(s||"").replace(/\s+/g," ").trim().toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const PARTIC=new Set(["DE","DEL","LA","LAS","LOS","SAN","SANTA","Y","VAN","VON"]);
+function corto(n,completo){
+  let s=String(n||"").replace(/\s-\s*FOR\b/gi," ").replace(/\s+/g," ").trim();
+  if(s.includes(",")){const i=s.indexOf(",");s=s.slice(i+1).trim()+" "+s.slice(0,i).trim()}
+  const t=s.split(" ").filter(Boolean);if(t.length<=2)return titulo(t.join(" "));
+  const i=t.length-2;let j=i;while(j-1>0&&PARTIC.has(norm(t[j-1])))j--;
+  return titulo([t[0],...t.slice(j,completo?t.length:i+1)].join(" "));
+}
+function calcCortos(){
+  const m=new Map(),cnt=new Map();S.ops.forEach(o=>{const c=corto(o.nombre);m.set(o.id,c);cnt.set(norm(c),(cnt.get(norm(c))||0)+1)});
+  m.forEach((c,id)=>{if(cnt.get(norm(c))>1)m.set(id,corto(S.ops.get(id).nombre,true))});S.cortos=m;
+}
+const nomOp=o=>(S.cortos&&S.cortos.get(o.id))||corto(o.nombre);
+const nuevoId=p=>(p||"op")+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pl=(n,s,p)=>n+" "+(n===1?s:(p||s+"s"));
+
+function mkOp(o){
+  const fechas=[...new Set((Array.isArray(o.fechas)?o.fechas:[]).filter(esISO))].sort();
+  return {id:o.id,nombre:String(o.nombre||"").trim(),contrato:String(o.contrato||"").trim().toUpperCase()||"SIN CONTRATO",
+    cr:(()=>{const r={};if(o.cr&&typeof o.cr==="object")for(const k in o.cr)if(esISO(k)&&esISO(o.cr[k])&&fechas.includes(k))r[k]=o.cr[k];return r})(),
+    tr:(()=>{const r={};if(o.tr&&typeof o.tr==="object")for(const k in o.tr)if(esISO(k)&&(o.tr[k]==="D"||o.tr[k]==="N"))r[k]=o.tr[k];return r})(),
+    proceso:PIDX[o.proceso]!==undefined?o.proceso:"trozado",turno:["A","B","N","5x2"].includes(o.turno)?o.turno:"",foco:!!o.foco,ejemplo:!!o.ejemplo,fechas,set:new Set(fechas)};
+}
+const body=op=>({nombre:op.nombre,contrato:op.contrato,proceso:op.proceso,turno:op.turno,foco:op.foco,ejemplo:op.ejemplo,fechas:op.fechas,cr:op.cr,tr:op.tr||{}});
+function setFechas(op,arr){
+  const nuevas=[...new Set(arr)].sort(),cr={};op.cr=op.cr||{};
+  nuevas.forEach(f=>{if(op.cr[f])cr[f]=op.cr[f];else if(!op.set||!op.set.has(f))cr[f]=HOY});
+  op.fechas=nuevas;op.set=new Set(nuevas);op.cr=cr;
+}
+function mkJefe(o){return {id:o.id,nombre:String(o.nombre||"").trim(),contrato:String(o.contrato||"").trim().toUpperCase(),turno:o.turno==="A"||o.turno==="B"?o.turno:""}}
+const bodyJ=j=>({nombre:j.nombre,contrato:j.contrato,turno:j.turno});
+function mkJd(o){
+  const r={nombres:[],d:{},man:{},proy:{}};if(!o||!Array.isArray(o.nombres))return r;
+  r.nombres=o.nombres.map(String);
+  const leer=(src,conVacio)=>{const out={};for(const c in src||{}){const m=src[c];if(!m||typeof m!=="object")continue;out[c]={};
+    for(const f in m){if(!esISO(f))continue;const raw=m[f],vacio=Array.isArray(raw)?!raw.length:String(raw)==="";const v=vacio?[]:Array.isArray(raw)?raw:String(raw).split(",");const l=v.filter(x=>x!==""&&x!==null).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<r.nombres.length);if(l.length||(vacio&&conVacio))out[c][f]=l}}return out};
+  r.d=leer(o.d||o.dias);r.man=leer(o.man,true);r.proy={};
+  if(o.proy&&typeof o.proy==="object")for(const c in o.proy)if(o.proy[c]==="habitual")r.proy[c]="habitual";
+  return r;
+}
+const bodyJd=()=>{const pl=src=>{const d={};for(const c in src){d[c]={};for(const f in src[c])d[c][f]=src[c][f].join(",")}return d};
+  return {nombres:S.jd.nombres,dias:pl(S.jd.d),man:pl(S.jd.man),proy:S.jd.proy}};
+function idxNombre(n){const k=norm(n);let i=S.jd.nombres.findIndex(x=>norm(x)===k);if(i<0){i=S.jd.nombres.length;S.jd.nombres.push(n)}return i}
+function mkCfg(o){const a={};if(o&&o.anclas&&typeof o.anclas==="object")for(const k in o.anclas)if(esISO(o.anclas[k]))a[k]=o.anclas[k];
+  const mx=Math.round(+(o&&o.max));return {anclas:a,max:mx>=1&&mx<=40?mx:6}}
+
+/* ---------- guardado ---------- */
+const dirty=new Set(), borrar=new Set(); let pumping=false, writing=null;
+function setSave(cls,txt){const el=$("save");el.className="save "+cls;el.lastElementChild.textContent=txt}
+function saveOk(){setSave("ok",db?"Guardado en línea":"Guardado solo en este navegador")}
+function saveLocal(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({v:2,ops:[...S.ops.values()].map(o=>({id:o.id,...body(o)})),jefes:[...S.jefes.values()].map(j=>({id:j.id,...bodyJ(j)})),cfg:S.cfg,real:S.real,jd:bodyJd()}));saveOk()}
+  catch(e){setSave("err","No se pudo guardar en este navegador")}
+}
+function persist(id,del,col){
+  if(!db){saveLocal();return}
+  const k=(col||COL)+"/"+id;
+  if(del){borrar.add(k);dirty.delete(k)}else{dirty.add(k);borrar.delete(k)}
+  pump();
+}
+const persistCfg=()=>persist("turnos",false,"config");
+const persistJd=()=>persist("jefesdia",false,"config");
+function cuerpo(col,id){
+  if(col===COL){const o=S.ops.get(id);return o?body(o):null}
+  if(col===COLJ){const j=S.jefes.get(id);return j?bodyJ(j):null}
+  if(col==="realizados")return realDocs.get(id)||null;
+  if(col==="config"&&id==="jefesdia")return bodyJd();
+  return {anclas:S.cfg.anclas,max:S.cfg.max};
+}
+async function escribir(fn){
+  try{await fn()}catch(e){
+    if(e&&e.code==="unavailable"){await new Promise(r=>setTimeout(r,600+Math.random()*900));await fn()}else throw e;
+  }
+}
+async function pump(){
+  if(pumping)return;pumping=true;
+  let fallo=null;
+  while(dirty.size||borrar.size){
+    setSave("busy","Guardando… ("+(dirty.size+borrar.size)+")");
+    const del=borrar.size>0,k=(del?borrar:dirty).values().next().value,i=k.indexOf("/"),col=k.slice(0,i),id=k.slice(i+1);
+    writing=k;(del?borrar:dirty).delete(k);
+    try{
+      if(del)await escribir(()=>db.collection(col).doc(id).delete());
+      else{const b=cuerpo(col,id);if(b)await escribir(()=>db.collection(col).doc(id).set(b))}
+    }catch(e){fallo=e;dirty.clear();borrar.clear()}
+    writing=null;
+  }
+  pumping=false;
+  if(fallo){
+    const c=fallo.code;
+    if(c==="invalid_argument"){S.canWrite=false;aviso("Tu acceso es para ver: puedes revisar la programación y los indicadores, pero no cambiarlos. Si necesitas programar, pídele al jefe CDG que te cambie el acceso.");render()}
+    setSave("err",c==="quota_exceeded"?"Sin espacio para guardar más datos":c==="invalid_argument"?"Solo lectura":"No se pudo guardar el último cambio");
+  }else saveOk();
+}
+function aviso(t){const a=$("aviso");a.textContent=t;a.hidden=!t}
+
+let renderPend=false;
+const ocupado=()=>{const ae=document.activeElement;return !!(ae&&ae.closest&&(ae.closest("[data-keep]")||ae.closest("dialog[open]")))};
+let arrJ=null;
+function renderSuave(){if(ocupado()||arrJ){renderPend=true;return}render()}
+document.addEventListener("focusout",()=>{if(renderPend)setTimeout(()=>{if(renderPend&&!ocupado()){renderPend=false;render()}},50)});
+function fusion(col,snap,actual,mk){
+  const next=new Map();
+  snap.docs.forEach(d=>{const k=col+"/"+d.id;
+    if(borrar.has(k))return;
+    if((dirty.has(k)||writing===k)&&actual.has(d.id)){next.set(d.id,actual.get(d.id));return}
+    const data=d.data();if(data)next.set(d.id,mk({id:d.id,...data}));
+  });
+  actual.forEach((v,id)=>{const k=col+"/"+id;if(!next.has(id)&&(dirty.has(k)||writing===k))next.set(id,v)});
+  return next;
+}
+function sembrar(nuevo){
+  if(!SEMILLA)return;
+  if(nuevo)SEMILLA.ops.forEach((x,i)=>S.ops.set("tj"+pad(i),mkOp({id:"tj"+pad(i),nombre:x[0],contrato:x[1],proceso:x[2],turno:x[3]})));
+  else{const m=new Map(SEMILLA.ops.map(x=>[norm(x[0]),x]));S.ops.forEach(o=>{const x=m.get(norm(o.nombre));if(x&&!o.turno&&x[1]===o.contrato)o.turno=mkOp({turno:x[3]}).turno})}
+  if(!S.jefes.size)SEMILLA.jefes.forEach((x,i)=>S.jefes.set("jf"+pad(i),mkJefe({id:"jf"+pad(i),nombre:x[0],contrato:x[1],turno:x[2]})));
+  if(!Object.keys(S.cfg.anclas).length)S.cfg=mkCfg({anclas:SEMILLA.anclas});
+  if(!S.jd.nombres.length&&SEMILLA.jd)S.jd=mkJd(SEMILLA.jd);
+}
+/* ---------- en línea: Supabase (mismo proyecto que Flota Menor) ---------- */
+const SB_URL="https://oyisqgqnkldcfsrroswv.supabase.co",SB_KEY="sb_publishable_akewxhs62PqiqMZPQh0KqA_NFYoxOct";
+const DOM_RUT="rut.isidorachile.cl",DOM_EMP="isidorachile.cl";
+const NIVEL_TXT={lector:"Ver",editor:"Programar",admin:"Administrar"};
+let sb=null;
+const limpiarRut=v=>String(v||"").replace(/[^0-9kK]/g,"").toUpperCase();
+function rutValido(l){
+  if(l.length<8||l.length>9)return false;const c=l.slice(0,-1);if(!/^\d+$/.test(c))return false;
+  let s=0,m=2;for(let i=c.length-1;i>=0;i--){s+=+c[i]*m;m=m===7?2:m+1}
+  const r=11-(s%11),dv=r===11?"0":r===10?"K":String(r);return dv===l.slice(-1);
+}
+function aEmail(x){
+  x=String(x||"").trim().toLowerCase();if(!x)return "";
+  if(x.includes("@"))return x;
+  if(/^[0-9.\-\sk]+$/.test(x)){const l=limpiarRut(x);if(l.length>=7)return l.toLowerCase()+"@"+DOM_RUT}
+  return x+"@"+DOM_EMP;
+}
+/* adaptador: imita la interfaz de colecciones que ya usaba la app */
+function errSb(e){
+  const m=(e&&(e.message||e.error_description))||String(e||"Error"),c=(e&&e.code)||"";const x=new Error(m);
+  x.code=(c==="42501"||/row-level security|permission|Sin permiso/i.test(m))?"invalid_argument":(/JWT|token/i.test(m)&&c.startsWith("PGRST3"))?"unauthenticated":(!c||/fetch|network|Failed to fetch|Load failed/i.test(m))?"unavailable":c;
+  return x;
+}
+function sbDb(sb){
+  const L={operadores:new Set(),jefes:new Set(),realizados:new Set(),cfg:new Map()};
+  const snap=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.d})),metadata:{fromCache:false}});
+  const cargas={
+    async operadores(){
+      const {data,error}=await sb.from("plan_operadores_v").select("id,nombre,contrato,proceso,turno,foco,ejemplo,dias_tarja,fechas,programado_el").limit(5000);
+      if(error)throw errSb(error);
+      return data.map(r=>({id:r.id,d:{nombre:r.nombre,contrato:r.contrato,proceso:r.proceso,turno:r.turno||"",foco:!!r.foco,ejemplo:!!r.ejemplo,fechas:r.fechas||[],cr:r.programado_el||{},tr:r.dias_tarja||{}}}));
+    },
+    async jefes(){
+      const {data,error}=await sb.from("plan_jefes").select("id,nombre,contrato,turno").limit(1000);
+      if(error)throw errSb(error);return data.map(r=>({id:r.id,d:{nombre:r.nombre,contrato:r.contrato,turno:r.turno||""}}));
+    },
+    async realizados(){
+      const {data,error}=await sb.from("plan_config").select("clave,valor").like("clave","realizados/%").limit(1000);
+      if(error)throw errSb(error);return data.map(r=>({id:r.clave.slice(11),d:r.valor}));
+    },
+    async cfg(){
+      const {data,error}=await sb.from("plan_config").select("clave,valor").not("clave","like","realizados/%").limit(100);
+      if(error)throw errSb(error);return data;
+    }
+  };
+  const tim={},corriendo={},otraVez={};
+  async function cargar(g){
+    if(corriendo[g]){otraVez[g]=true;return}
+    corriendo[g]=true;
+    try{
+      const rows=await cargas[g]();
+      if(g==="cfg"){const m=new Map(rows.map(r=>[r.clave,r.valor]));L.cfg.forEach((fs,id)=>{const v=m.get(id);fs.forEach(f=>f.ok({data:()=>v}))})}
+      else L[g].forEach(f=>f.ok(snap(rows)));
+    }catch(e){if(g==="cfg")L.cfg.forEach(fs=>fs.forEach(f=>f.err&&f.err(e)));else L[g].forEach(f=>f.err&&f.err(e))}
+    corriendo[g]=false;if(otraVez[g]){otraVez[g]=false;cargar(g)}
+  }
+  const pedir=(g,ms)=>{clearTimeout(tim[g]);tim[g]=setTimeout(()=>cargar(g),ms==null?250:ms)};
+  const todo=()=>["operadores","jefes","realizados","cfg"].forEach(g=>pedir(g,0));
+  const enCfg=p=>{const k=(p.new&&p.new.clave)||(p.old&&p.old.clave)||"";if(!k||k.startsWith("realizados/"))pedir("realizados");if(!k||!k.startsWith("realizados/"))pedir("cfg")};
+  sb.channel("planificador")
+    .on("postgres_changes",{event:"*",schema:"public",table:"plan_operadores"},()=>pedir("operadores"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"plan_controles"},()=>pedir("operadores"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"plan_jefes"},()=>pedir("jefes"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"plan_config"},enCfg)
+    .subscribe(st=>{if(st==="SUBSCRIBED")todo()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")todo()});
+  setInterval(todo,120000);
+  async function chk(r){const {error}=await r;if(error)throw errSb(error)}
+  function collection(col){
+    const api={
+      limit(){return api},
+      onSnapshot(ok,err){const g=col==="realizados"?"realizados":col;L[g].add({ok,err});pedir(g,0);return ()=>{}},
+      doc(id){return {
+        onSnapshot(ok,err){if(!L.cfg.has(id))L.cfg.set(id,new Set());L.cfg.get(id).add({ok,err});pedir("cfg",0);return ()=>{}},
+        set(b){
+          if(col===COL)return chk(sb.rpc("plan_guardar_operador",{p:{id,...b}}));
+          if(col===COLJ)return chk(sb.from("plan_jefes").upsert({id,nombre:b.nombre,contrato:b.contrato,turno:b.turno||""}));
+          return chk(sb.from("plan_config").upsert({clave:col==="realizados"?"realizados/"+id:id,valor:b}));
+        },
+        delete(){
+          if(col===COL)return chk(sb.from("plan_operadores").delete().eq("id",id));
+          if(col===COLJ)return chk(sb.from("plan_jefes").delete().eq("id",id));
+          return chk(sb.from("plan_config").delete().eq("clave",col==="realizados"?"realizados/"+id:id));
+        }
+      }}
+    };
+    return api;
+  }
+  return {collection,recargar:todo};
+}
+
+/* ---------- pantalla de ingreso ---------- */
+const A=id=>$(id);
+function pantalla(id){["a-cargando","a-login","a-reg","a-sin"].forEach(x=>{A(x).hidden=x!==id});$("auth").hidden=!id;
+  const f=id&&A(id).querySelector("input:not([type=radio]),textarea");if(f&&id!=="a-sin")setTimeout(()=>f.focus(),30)}
+function errA(id,t){const e=A(id);e.textContent=t||"";e.hidden=!t}
+function msgAuth(e){
+  const m=(e&&e.message)||"";
+  if(/Invalid login credentials/i.test(m))return "RUT/correo o clave incorrectos.";
+  if(/Email not confirmed/i.test(m))return "La cuenta aún no está confirmada.";
+  if(/fetch|network|Load failed/i.test(m))return "Sin conexión. Revisa tu internet e intenta de nuevo.";
+  return m||"No se pudo completar. Intenta de nuevo.";
+}
+document.querySelectorAll("[data-ver]").forEach(b=>b.addEventListener("click",()=>{const i=A(b.dataset.ver);const v=i.type==="password";i.type=v?"text":"password";b.textContent=v?"Ocultar":"Ver"}));
+A("a-ir-reg").addEventListener("click",()=>{errA("a-reg-err");pantalla("a-reg")});
+A("a-ir-login").addEventListener("click",()=>{errA("a-login-err");pantalla("a-login")});
+A("r-fun").addEventListener("change",()=>{A("r-otra-w").hidden=A("r-fun").value!=="otra"});
+A("a-login").addEventListener("submit",async e=>{
+  e.preventDefault();errA("a-login-err");
+  const email=aEmail(A("a-user").value),pass=A("a-pass").value;
+  if(!email||!pass){errA("a-login-err","Escribe tu RUT o correo y tu clave.");return}
+  const b=A("a-login-ok");b.disabled=true;b.textContent="Ingresando…";
+  try{const {error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await entrar()}
+  catch(x){errA("a-login-err",msgAuth(x))}
+  b.disabled=false;b.textContent="Ingresar";
+});
+A("a-reg").addEventListener("submit",async e=>{
+  e.preventDefault();errA("a-reg-err");
+  const nombre=A("r-nom").value.trim(),apellido=A("r-ape").value.trim(),rut=limpiarRut(A("r-rut").value),email=A("r-mail").value.trim().toLowerCase(),
+    fun=A("r-fun").value,otra=A("r-otra").value.trim(),p1=A("r-pass").value,p2=A("r-pass2").value;
+  if(!nombre||!apellido)return errA("a-reg-err","Escribe tu nombre y apellido.");
+  if(!rutValido(rut))return errA("a-reg-err","El RUT no es válido. Revisa el número y el dígito verificador.");
+  if(email&&!/^[a-z0-9._%+-]+@isidorachile\.cl$/.test(email))return errA("a-reg-err","El correo debe ser de la empresa (@isidorachile.cl), o déjalo vacío.");
+  if(fun==="otra"&&otra.length<2)return errA("a-reg-err","Escribe tu función.");
+  if(p1.length<6)return errA("a-reg-err","La clave debe tener al menos 6 caracteres.");
+  if(p1!==p2)return errA("a-reg-err","Las claves no coinciden.");
+  const b=A("a-reg-ok");b.disabled=true;b.textContent="Creando cuenta…";
+  try{
+    const body={nombre,apellido,rut,password:p1};if(email)body.email=email;
+    if(fun==="otra")body.funcion=otra;else body.rol_solicitado=fun;
+    const {data,error}=await sb.functions.invoke("solicitar-acceso",{body});
+    if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}
+    if(data&&data.error)throw new Error(data.error);
+    const login=(data&&data.email)||email||(rut.toLowerCase()+"@"+DOM_RUT);
+    const {error:e2}=await sb.auth.signInWithPassword({email:login,password:p1});if(e2)throw e2;
+    await entrar();
+  }catch(x){errA("a-reg-err",msgAuth(x))}
+  b.disabled=false;b.textContent="Crear cuenta";
+});
+A("a-sol").addEventListener("submit",async e=>{
+  e.preventDefault();errA("a-sin-err");
+  const niv=(A("a-sol").querySelector("input[name=niv]:checked")||{}).value||"lector";
+  const b=A("a-sol-ok");b.disabled=true;
+  try{const {error}=await sb.rpc("plan_solicitar",{p_nivel:niv,p_mensaje:A("a-msg").value.trim()});if(error)throw error;
+    const ok=A("a-sin-ok");ok.textContent="Solicitud enviada. Cuando el jefe CDG o el jefe de maquinarias la apruebe, vuelve a entrar o toca “revisar”.";ok.hidden=false;b.textContent="Actualizar solicitud"}
+  catch(x){errA("a-sin-err",msgAuth(x))}
+  b.disabled=false;
+});
+A("a-recheck").addEventListener("click",()=>entrar());
+const salir=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+A("a-salir2").addEventListener("click",salir);
+$("b-salir").addEventListener("click",salir);
+
+let dentro=false;
+async function entrar(){
+  const {data,error}=await sb.rpc("plan_mi_acceso");
+  if(error)throw error;
+  const acc=data||{},nombre=acc.nombre?titulo(acc.nombre):"";
+  if(!acc.nivel){
+    A("a-sin-t").innerHTML=(nombre?"Hola, <b>"+esc(nombre)+"</b>. ":"")+"Tu cuenta todavía no tiene acceso al planificador. Elige qué necesitas y envía la solicitud.";
+    const ok=A("a-sin-ok");ok.hidden=!acc.pendiente;ok.textContent=acc.pendiente?"Ya tienes una solicitud pendiente. Puedes cambiarla o esperar a que la aprueben.":"";
+    A("a-sol-ok").textContent=acc.pendiente?"Actualizar solicitud":"Solicitar acceso";
+    pantalla("a-sin");return;
+  }
+  S.nivel=acc.nivel;S.canWrite=acc.nivel!=="lector";S.yo=nombre;
+  $("usr-n").textContent=nombre||"Mi cuenta";$("usr-l").textContent=NIVEL_TXT[acc.nivel]||acc.nivel;$("usr").hidden=false;
+  $("tab-acc").hidden=acc.nivel!=="admin";
+  aviso(S.canWrite?"":"Tu acceso es para ver: puedes revisar la programación y los indicadores, pero no cambiarlos.");
+  pantalla(null);
+  if(!dentro){dentro=true;conectar();setInterval(revisarNivel,300000)}else render();
+}
+async function revisarNivel(){
+  try{const {data}=await sb.rpc("plan_mi_acceso");if(data&&data.nivel!==S.nivel)location.reload()}catch(e){}
+}
+function conectar(){
+  db=sbDb(sb);
+  const t=setTimeout(()=>{if(!S.cargado){setSave("err","Sin conexión con los datos");aviso("Todavía no se pudo leer la programación. La página seguirá intentando; no hace falta recargar.")}},10000);
+  db.collection(COL).limit(1000).onSnapshot(s=>{
+    clearTimeout(t);if($("aviso").textContent.startsWith("Todavía"))aviso(S.canWrite?"":"Tu acceso es para ver: puedes revisar la programación y los indicadores, pero no cambiarlos.");
+    S.ops=fusion(COL,s,S.ops,mkOp);S.cargado=true;if(!pumping)saveOk();renderSuave()},
+    e=>{clearTimeout(t);S.cargado=true;setSave("err","No se pudo leer la programación");render()});
+  db.collection(COLJ).limit(300).onSnapshot(s=>{S.jefes=fusion(COLJ,s,S.jefes,mkJefe);renderSuave()},()=>{});
+  db.collection("config").doc("turnos").onSnapshot(s=>{
+    if(dirty.has("config/turnos")||writing==="config/turnos")return;
+    let d=null;try{d=s.data()}catch(e){}
+    S.cfg=mkCfg(d||{});renderSuave()},()=>{});
+  db.collection("realizados").limit(200).onSnapshot(onReal,()=>{});
+  db.collection("config").doc("jefesdia").onSnapshot(s=>{
+    if(dirty.has("config/jefesdia")||writing==="config/jefesdia")return;
+    let d=null;try{d=s.data()}catch(e){}
+    S.jd=mkJd(d||{});renderSuave()},()=>{});
+}
+async function iniciar(){
+  pantalla("a-cargando");
+  if(!window.supabase||!window.supabase.createClient){
+    A("a-cargando").innerHTML='<div class="err">No se pudo cargar la conexión. Revisa tu internet y recarga la página.</div>';return;
+  }
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"planificador-controles-sesion"}});
+  sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&dentro)location.reload()});
+  try{
+    const {data}=await sb.auth.getSession();
+    if(data&&data.session){await entrar();return}
+  }catch(e){
+    if(/fetch|network|Load failed/i.test((e&&e.message)||"")){A("a-cargando").innerHTML='<div class="err">Sin conexión. Revisa tu internet y recarga la página.</div>';return}
+  }
+  pantalla("a-login");
+}
+
+/* ---------- pestaña Accesos (solo administradores) ---------- */
+const ROL_TXT={jefe_cdg:"Jefe CDG",jefe_maquinarias:"Jefe de maquinarias",jefe_faena:"Jefe de faena",supervisor_operaciones:"Supervisor de operaciones",supervisor_maquinarias:"Supervisor de maquinarias",
+  ingeniero_sstyma:"Ingeniero SSTyMA",ingeniero_confiabilidad:"Ingeniero de confiabilidad",calibrador:"Calibrador",conductor:"Conductor",conductor_logistico:"Conductor logístico",
+  mecanico_terreno:"Mecánico de terreno",mecanico_flota_menor:"Mecánico flota menor",mecanico_maquinaria:"Mecánico maquinaria",encargado_bodega:"Encargado de bodega",encargado_flota_menor:"Encargado flota menor"};
+const rolTxt=r=>ROL_TXT[r]||(r?titulo(String(r).replace(/_/g," ")):"Sin rol");
+let ACC=null,accCargando=false;
+async function cargarAcc(){
+  if(accCargando)return;accCargando=true;
+  try{const {data,error}=await sb.rpc("plan_listar_usuarios");if(error)throw error;ACC=data||[]}
+  catch(e){ACC=null;$("acc-l").innerHTML='<p class="h">No se pudo cargar la lista: '+esc(msgAuth(e))+'</p>'}
+  accCargando=false;if(S.view==="acc"&&ACC)pintarAcc();
+}
+function renderAcc(){if(ACC)pintarAcc();cargarAcc()}
+function pintarAcc(){
+  const q=norm($("acc-q").value),f=$("acc-f").value;
+  let l=ACC.filter(u=>f==="todos"||u.nivel||u.solicitud_nivel);
+  if(q)l=l.filter(u=>norm((u.nombre||"")+" "+(u.usuario||"")+" "+rolTxt(u.rol)).includes(q));
+  const pend=ACC.filter(u=>u.solicitud_nivel).length;
+  if(!l.length){$("acc-l").innerHTML='<p class="h">'+(q?"Nadie coincide con la búsqueda.":"Todavía nadie tiene acceso ni solicitudes. Cambia “Mostrar” a “Todas las cuentas” para dar acceso directo.")+'</p>';return}
+  const opt=(v,t,sel)=>`<option value="${v}"${sel===v?" selected":""}>${t}</option>`;
+  $("acc-l").innerHTML=(pend?`<p class="h" style="margin:0 0 8px"><span class="pill w">${pl(pend,"solicitud pendiente","solicitudes pendientes")}</span></p>`:"")+
+  `<table class="acc"><thead><tr><th>Persona</th><th>Usuario</th><th>Rol en Flota Menor</th><th>Solicitud</th><th>Acceso al planificador</th></tr></thead><tbody>`+
+  l.map(u=>{
+    const n=u.nombre?titulo(u.nombre):"(sin nombre)",nv=u.nivel||"";
+    const sol=u.solicitud_nivel?`<div class="sol"><span class="pill w">Pide ${esc(NIVEL_TXT[u.solicitud_nivel]||u.solicitud_nivel)}</span>`+
+      `<button class="btn" type="button" data-apr="${u.user_id}" data-n="${esc(u.solicitud_nivel)}">Aprobar</button><button class="btn danger" type="button" data-rch="${u.user_id}">Rechazar</button></div>`+
+      (u.solicitud_mensaje?`<small>“${esc(u.solicitud_mensaje)}”</small>`:"")+(u.solicitud_fecha?`<small>${corta(String(u.solicitud_fecha).slice(0,10))}</small>`:""):"";
+    const ctl=u.nivel_auto?`<span class="pill">Administrar</span><small>Automático por su rol</small>`:
+      `<select data-uid="${u.user_id}" aria-label="Acceso de ${esc(n)}">${opt("","Sin acceso",nv)}${opt("lector","Ver",nv)}${opt("editor","Programar",nv)}${opt("admin","Administrar",nv)}</select>`;
+    return `<tr class="${u.solicitud_nivel?"pend":""}"><td><b>${esc(n)}</b></td><td>${esc(u.usuario||"")}</td><td>${esc(rolTxt(u.rol))}</td><td>${sol}</td><td>${ctl}</td></tr>`;
+  }).join("")+`</tbody></table>`;
+}
+async function setAcceso(uid,nivel,nombre){
+  try{const {error}=await sb.rpc("plan_set_acceso",{p_user:uid,p_nivel:nivel});if(error)throw error;
+    toast(nivel?`${nombre}: acceso “${NIVEL_TXT[nivel]}”`:`${nombre}: sin acceso`)}
+  catch(e){toast("No se pudo cambiar el acceso: "+msgAuth(e))}
+  await cargarAcc();
+}
+const nomUid=uid=>{const u=(ACC||[]).find(x=>x.user_id===uid);return u&&u.nombre?titulo(u.nombre):"Usuario"};
+$("acc-l").addEventListener("change",e=>{const s=e.target.closest("select[data-uid]");if(s)setAcceso(s.dataset.uid,s.value,nomUid(s.dataset.uid))});
+$("acc-l").addEventListener("click",e=>{
+  const a=e.target.closest("[data-apr]"),r=e.target.closest("[data-rch]");
+  if(a)setAcceso(a.dataset.apr,a.dataset.n,nomUid(a.dataset.apr));
+  else if(r)setAcceso(r.dataset.rch,"",nomUid(r.dataset.rch));
+});
+$("acc-q").addEventListener("input",()=>{if(ACC)pintarAcc()});
+$("acc-f").addEventListener("change",()=>{if(ACC)pintarAcc()});
+$("acc-re").addEventListener("click",cargarAcc);
+
+/* ---------- cambios ---------- */
+function guardarOp(op){S.ops.set(op.id,op);persist(op.id)}
+function snapshotFechas(ops){return new Map(ops.map(o=>[o.id,o.fechas.slice()]))}
+function registrarUndo(prev,msg){
+  toast(msg,()=>{
+    prev.forEach((f,id)=>{const o=S.ops.get(id);if(o){setFechas(o,f);persist(id)}});
+    render();toast("Cambio deshecho");
+  });
+}
+let toastT=null;
+function toast(msg,onUndo){
+  const t=$("toast"),b=t.querySelector("button");t.firstElementChild.textContent=msg;
+  b.hidden=!onUndo;b.onclick=onUndo?()=>{t.hidden=true;onUndo()}:null;
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},onUndo?9000:4000);
+}
+
+/* ---------- derivaciones ---------- */
+const rango=()=>{const a=[];for(let i=0;i<S.hor;i++)a.push(addDays(S.desde,i));return a};
+function contratos(){
+  const s=new Set(CONTRATOS_BASE);S.ops.forEach(o=>s.add(o.contrato));S.jefes.forEach(j=>{if(j.contrato)s.add(j.contrato)});
+  return [...s].sort((a,b)=>{const ia=CONTRATOS_BASE.indexOf(a),ib=CONTRATOS_BASE.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+}
+const enRango=(op,a,b)=>{let n=0;for(const f of op.fechas){if(f>b)break;if(f>=a)n++}return n};
+function visibles(a,b){
+  let l=[...S.ops.values()].filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&S.procesos.has(o.proceso));
+  l.forEach(o=>o._n=enRango(o,a,b));
+  if(S.soloSin)l=l.filter(o=>o._n===0);
+  const nom=(x,y)=>nomOp(x).localeCompare(nomOp(y),"es");
+  const cmp={foco:(x,y)=>(y.foco-x.foco)||(PIDX[x.proceso]-PIDX[y.proceso])||x.turno.localeCompare(y.turno)||nom(x,y),
+    menos:(x,y)=>(x._n-y._n)||nom(x,y),mas:(x,y)=>(y._n-x._n)||nom(x,y),nombre:nom}[S.orden];
+  return l.sort(cmp);
+}
+/* turnos: la rotación 5x5 de cada contrato se define con un día en que parte un turno A */
+const turnoCon=(ancla,iso)=>mod(Math.floor(diff(iso,ancla)/5),2)===0?"A":"B";
+const turnoDe=(c,iso)=>{const a=S.cfg.anclas[c];return esISO(a)?turnoCon(a,iso):""};
+const esCambio=(c,iso)=>{const a=S.cfg.anclas[c];return esISO(a)&&mod(diff(iso,a),5)===0};
+function diaOp(op,iso){
+  const t=op.tr||{},cov=S.jd.d[op.contrato]||{},hay=Object.keys(t).length>0;
+  if(t[iso])return {on:true,n:t[iso]==="N",real:true};
+  if(hay&&cov[iso])return {on:false,n:false,real:true};
+  if(op.turno==="5x2"){const w=dow(iso);return {on:w!==0&&w!==6,n:false,real:false}}
+  if(hay){
+    for(const sg of [-1,1]){let si=0,obs=0,nn=0;
+      for(let k=1;k<=3;k++){const d=addDays(iso,sg*10*k);if(t[d]){si++;obs++;if(t[d]==="N")nn++}else if(cov[d])obs++}
+      if(obs)return {on:si*2>=obs,n:si>0&&nn*2>si,real:false}}
+  }
+  if(op.turno==="A"||op.turno==="B"){const tt=turnoDe(op.contrato,iso);return {on:!tt||tt===op.turno,n:false,real:false}}
+  return {on:true,n:op.turno==="N",real:false};
+}
+const enTurno=(op,iso)=>diaOp(op,iso).on;
+const jefesDe=(c,t)=>[...S.jefes.values()].filter(j=>j.contrato===c&&j.turno===t).map(j=>j.nombre).sort((a,b)=>a.localeCompare(b,"es"));
+const hayTurnos=()=>Object.keys(S.cfg.anclas).length>0;
+function jefeDia(c,iso,sinMan){
+  const m=S.jd.d[c]||{},mm=S.jd.man[c]||{},nom=l=>l.map(i=>S.jd.nombres[i]);
+  if(mm[iso]&&!sinMan)return {n:nom(mm[iso]),real:true,o:"man"};
+  if(m[iso])return {n:nom(m[iso]),real:true,o:"tarja"};
+  if(S.jd.proy[c]!=="habitual"){
+    const v=d=>(mm[d]&&mm[d].length?mm[d]:null)||m[d];
+    for(let k=1;k<=9;k++){const x=v(addDays(iso,-10*k));if(x)return {n:nom(x),real:false,o:"proy"}}
+    for(let k=1;k<=3;k++){const x=v(addDays(iso,10*k));if(x)return {n:nom(x),real:false,o:"proy"}}
+  }
+  const t=turnoDe(c,iso);return {n:t?jefesDe(c,t):[],real:false,o:"proy"};
+}
+const jefePrincipal=(c,iso)=>jefeDia(c,iso).n[0]||"";
+function jefesEntre(c,a,b){const s=new Set();for(let d=a;d<=b;d=addDays(d,1))jefeDia(c,d).n.forEach(x=>s.add(x));return [...s]}
+function statsJd(){
+  const r=new Map();
+  for(const c in S.jd.d)for(const f in S.jd.d[c])S.jd.d[c][f].forEach((i,k)=>{const n=S.jd.nombres[i],key=norm(n)+"|"+c;
+    if(!r.has(key))r.set(key,{nombre:n,contrato:c,dias:0,apoyo:0,ult:""});const e=r.get(key);if(k===0)e.dias++;else e.apoyo++;if(f>e.ult)e.ult=f});
+  return r;
+}
+
+/* ---------- render ---------- */
+function render(){
+  calcCortos();CTL.length=0;
+  if(S.view==="acc"&&S.nivel!=="admin")S.view="cal";
+  ["cal","ops","tur","ind","acc"].forEach(v=>{$("v-"+v).hidden=S.view!==v;$("tab-"+v).setAttribute("aria-selected",S.view===v)});
+  document.body.classList.toggle("ro",!S.canWrite);
+  ["b-rep","b-add","b-imp","dop-ok","dop-clr","rep-ok","dop-foco","tj-file","tj-file2","b-jadd","ib-file"].forEach(id=>{$(id).disabled=!S.canWrite});
+  renderFiltros();
+  if(S.view==="cal")renderCal();else if(S.view==="ops")renderOps();else if(S.view==="tur")renderTur();else if(S.view==="acc")renderAcc();else renderInd();
+}
+function opciones(sel,html){const v=sel.value;sel.innerHTML=html;if(v)sel.value=v}
+function renderFiltros(){
+  const cs=contratos();
+  $("f-contrato").innerHTML=["*",...cs].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.contrato===c}">${c==="*"?"Todos":esc(c)}</button>`).join("");
+  $("f-proceso").innerHTML=PROCESOS.map(p=>`<button class="chip proc p-${p.id}" data-p="${p.id}" aria-pressed="${S.procesos.has(p.id)}"><span class="sw"></span>${p.n}</button>`).join("");
+  $("f-jefes").checked=S.verJefes;$("f-desde").value=S.desde;$("f-hor").value=S.hor;$("f-orden").value=S.orden;$("f-sin").checked=S.soloSin;
+  $("t-desde").value=S.desde;$("t-hor").value=S.hor;
+  const oc=cs.map(c=>`<option>${esc(c)}</option>`).join("");
+  opciones($("n-contrato"),oc);opciones($("j-contrato"),oc);
+  if(!$("n-proceso").options.length){
+    $("n-proceso").innerHTML=PROCESOS.map(p=>`<option value="${p.id}">${p.n}</option>`).join("");
+    $("n-turno").innerHTML=TURNOS.map(t=>`<option value="${t[0]}"${t[0]===""?" selected":""}>${t[1]}</option>`).join("");
+    $("j-turno").innerHTML=`<option value="A">Turno A</option><option value="B">Turno B</option><option value="">Apoyo o reemplazo</option>`;
+  }
+}
+function encabezado(dias,camb,esquina,filas){
+  let m="",dd="",i=0;
+  while(i<dias.length){const ym=dias[i].slice(0,7);let j=i;while(j<dias.length&&dias[j].slice(0,7)===ym)j++;
+    m+=`<th colspan="${j-i}">${j-i>=3?MESES_L[+ym.slice(5)-1]+" "+ym.slice(0,4):""}</th>`;i=j}
+  dias.forEach(d=>{const w=dow(d),cl=(w===0||w===6?"we ":"")+(d===HOY?"hoy ":"")+(camb.has(d)?"cambio":"");
+    dd+=`<th class="${cl}" scope="col"${camb.has(d)?' title="Cambio de turno"':""}>${+d.slice(8)}<small>${DIAS[w]}</small></th>`});
+  return `<tr class="m"><th class="corner" rowspan="${filas}">${esquina}</th>${m}</tr><tr class="dd">${dd}</tr>`;
+}
+function filaTurnos(c,dias){
+  const a=S.cfg.anclas[c];
+  if(!esISO(a)&&!S.jd.d[c]&&!S.jd.man[c])return `<td colspan="${dias.length}"></td>`;
+  const info=dias.map(d=>{const j=jefeDia(c,d);return {t:esISO(a)?turnoCon(a,d):"",j,k:j.n.join(" / ")+"|"+j.o}});
+  let h="",i=0;
+  while(i<dias.length){
+    let j=i+1;while(j<dias.length&&!(esISO(a)&&esCambio(c,dias[j]))&&info[j].k===info[i].k)j++;
+    const x=info[i],ini=esISO(a)&&(esCambio(c,dias[i])||i===0||info[i-1].t!==x.t),nm=x.j.n.join(" / ");
+    const ori=x.j.o==="man"?" (editado a mano)":x.j.o==="tarja"?" (según la tarja)":(S.jd.proy[c]==="habitual"?" (proyectado según el turno habitual)":" (proyectado desde el ciclo anterior)");
+    const tit=(x.t?"Turno "+x.t+". ":"")+(nm?"Jefe de faena: "+nm+ori:"Sin jefe de faena conocido")+`. Del ${corta(dias[i])} al ${corta(dias[j-1])}.`+(S.canWrite?" Haz clic para cambiarlo.":"");
+    h+=`<td class="tb${x.t?" t"+x.t:""}${esISO(a)&&esCambio(c,dias[i])?" ini":""}${x.j.real?"":" proy"}${x.j.o==="man"?" man":""}" colspan="${j-i}" title="${esc(tit)}" data-jc="${esc(c)}" data-ja="${dias[i]}" data-jb="${dias[j-1]}"><span style="max-width:${(j-i)*28-8}px">${ini&&x.t&&j-i>=2?`<b>${x.t}</b>`:""}${esc(j-i<=2?x.j.n.map(n=>n.split(" ").map(w=>w[0]).join("")).join("/"):nm)}</span></td>`;
+    i=j;
+  }
+  return h;
+}
+function jefesFila(c,dias){
+  const eq=(a,b)=>norm(a)===norm(b),l=[];
+  const reg=[...S.jefes.values()].filter(j=>j.contrato===c).sort((x,y)=>(x.turno||"Z").localeCompare(y.turno||"Z")||x.nombre.localeCompare(y.nombre,"es"));
+  reg.forEach(j=>{if(!l.some(x=>eq(x.nombre,j.nombre)))l.push({nombre:j.nombre,j})});
+  dias.forEach(d=>jefeDia(c,d).n.forEach(n=>{if(!l.some(x=>eq(x.nombre,n)))l.push({nombre:n,j:null})}));
+  return l;
+}
+function filasJefes(c,dias){
+  const info=dias.map(d=>jefeDia(c,d)),dis=S.canWrite?"":" disabled";
+  let h="";
+  jefesFila(c,dias).forEach(({nombre,j})=>{
+    let nd=0;
+    const cel=dias.map((d,i)=>{const x=info[i],k=x.n.findIndex(n=>norm(n)===norm(nombre)),w=dow(d);if(k===0)nd++;
+      const est=k===0?"a cargo":k>0?"de apoyo":"no está";
+      return `<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${esCambio(c,d)?" cb":""}"><button class="jc${k===0?" pri":k>0?" apo":""}${k>=0?" o-"+x.o:""}" data-i="${i}" data-d="${d}" aria-pressed="${k===0}" aria-label="${esc(nombre)}, ${corta(d)}: ${est}${k>=0?(x.o==="man"?", editado a mano":x.o==="tarja"?", según la tarja":", proyectado"):""}"${dis}></button></td>`}).join("");
+    const chip=j?`<button type="button" class="jt${j.turno?" t"+j.turno:""}" data-jid="${j.id}" title="Turno habitual: ${j.turno?"turno "+j.turno:"apoyo o reemplazo"}. Toca para cambiarlo."${dis}>${j.turno||"–"}</button>`:"";
+    h+=`<tr class="jf" data-jc="${esc(c)}" data-jn="${esc(nombre)}"><th scope="row"><div class="jfh"><button type="button" class="jfn" data-jfn="1" title="${esc(nombre)}: más opciones">${esc(nombre)}</button>${chip}<span class="ct" title="Días a cargo en el período">${nd}</span></div></th>${cel}</tr>`;
+  });
+  if(S.canWrite)h+=`<tr class="jfadd"><th scope="row"><button type="button" class="btn link" data-jadd="${esc(c)}">+ Agregar jefe de faena a ${esc(c)}</button></th><td colspan="${dias.length}"></td></tr>`;
+  return h;
+}
+const CTL=[];
+function statsRun(r,ops){
+  r.P=[];r.pc={};PROCESOS.forEach(p=>r.pc[p.id]=0);
+  ops.forEach(o=>{for(const f of o.fechas){if(f>r.fin)break;if(f>=r.ini){r.P.push({o,f});r.pc[o.proceso]++}}});
+  r.P.sort((x,y)=>x.f<y.f?-1:x.f>y.f?1:PIDX[x.o.proceso]-PIDX[y.o.proceso]);
+  r.tot=r.P.length;
+  const ds=[];for(let d=r.ini;d<=r.fin;d=addDays(d,1))ds.push(d);
+  r.disp={};PROCESOS.forEach(p=>{r.disp[p.id]=ops.filter(o=>o.proceso===p.id&&ds.some(d=>enTurno(o,d)))});
+  r.req=PROCESOS.filter(p=>r.disp[p.id].length).map(p=>p.id);
+  r.falta=r.n>=3?r.req.filter(p=>!r.pc[p]):[];
+  r.max=r.n>6?Math.round(S.cfg.max*r.n/5):S.cfg.max;
+  r.alto=r.tot>r.max;
+  return r;
+}
+function runsJF(c,a,b){
+  const out=[],anc=esISO(S.cfg.anclas[c]);let cur=null;
+  for(let d=addDays(a,-12);d<=addDays(b,12);d=addDays(d,1)){
+    const j=jefePrincipal(c,d);
+    if(!cur||cur.j!==j||(anc&&esCambio(c,d)&&cur.n>=5)){cur={c,j,ini:d,fin:d,n:0};out.push(cur)}
+    cur.fin=d;cur.n++;
+  }
+  const ops=[...S.ops.values()].filter(o=>o.contrato===c);
+  return out.filter(r=>r.fin>=a&&r.ini<=b).map(r=>statsRun(r,ops));
+}
+const nomJ=r=>r.j||"Sin jefe asignado";
+function txtRun(r){
+  return `${nomJ(r)}, ${r.c}: turno del ${corta(r.ini)} al ${corta(r.fin)} (${pl(r.n,"día")}). ${pl(r.tot,"control programado","controles programados")}`+
+    (r.tot?` (${PROCESOS.filter(p=>r.pc[p.id]||r.req.includes(p.id)).map(p=>p.n+" "+r.pc[p.id]).join(", ")})`:"")+`. Máximo ${r.max}.`+
+    (r.alto?` Pasa el máximo por ${r.tot-r.max}.`:"")+(r.falta.length?` Sin control de ${r.falta.map(p=>PROCESOS[PIDX[p]].n.toLowerCase()).join(", ")}.`:"");
+}
+function filaCtl(c,dias){
+  const a=dias[0],b=dias[dias.length-1];
+  let h=`<tr class="ctl" data-c="${esc(c)}"><th scope="row"><span>Controles por turno de jefe</span><small>máx. ${S.cfg.max}</small></th>`;
+  runsJF(c,a,b).forEach(r=>{
+    const s=r.ini<a?a:r.ini,e=r.fin>b?b:r.fin,k=diff(e,s)+1,id=CTL.push(r)-1;
+    const st=r.alto?"alto":r.falta.length?"falta":r.tot?"ok":"";
+    const chips=k>=4?PROCESOS.filter(p=>r.req.includes(p.id)||r.pc[p.id]).map(p=>`<i class="p-${p.id}${r.pc[p.id]?"":" z"}">${p.l}${r.pc[p.id]}</i>`).join(""):"";
+    h+=`<td class="ctlc ${st}" colspan="${k}"><button type="button" class="ctlb" data-r="${id}" title="${esc(txtRun(r))} Toca para ver el detalle." aria-label="${esc(txtRun(r))}"><b>${r.tot}</b>${chips}</button></td>`;
+  });
+  return h+"</tr>";
+}
+function refrescarCtl(c){
+  document.querySelectorAll("tr.ctl").forEach(tr=>{if(!c||tr.dataset.c===c)tr.outerHTML=filaCtl(tr.dataset.c,rango())});
+}
+function abrirCtl(id){
+  const r=CTL[+id];if(!r)return;
+  $("det-t").textContent=`${nomJ(r)} · ${r.c}`;
+  $("det-s").textContent=`Turno del ${larga(r.ini)} al ${larga(r.fin)} (${pl(r.n,"día")}). ${pl(r.tot,"control programado","controles programados")}; máximo ${r.max}.`+
+    (r.alto?` Pasa el máximo por ${r.tot-r.max}.`:r.tot===r.max?" Está justo en el máximo.":"");
+  const chips=`<div class="ctlres">${PROCESOS.filter(p=>r.req.includes(p.id)||r.pc[p.id]).map(p=>`<span class="p-${p.id}${r.pc[p.id]?"":" z"}"><i>${p.l}</i>${p.n}: <b>${r.pc[p.id]}</b></span>`).join("")}</div>`;
+  const falta=r.falta.map(p=>`<p class="ctlf"><strong>Sin control de ${PROCESOS[PIDX[p]].n.toLowerCase()}.</strong> Operadores que trabajan en este turno: ${r.disp[p].map(o=>esc(nomOp(o))).join(", ")}.</p>`).join("");
+  const tabla=r.P.length?`<table><thead><tr><th>Fecha</th><th>Operador</th><th>Proceso</th><th>Turno del operador</th><th>Ese día</th></tr></thead><tbody>`+r.P.map(x=>{const st=diaOp(x.o,x.f);
+    return `<tr class="p-${x.o.proceso}"><td>${corta(x.f)} <small>${["dom","lun","mar","mié","jue","vie","sáb"][dow(x.f)]}</small></td><td>${esc(nomOp(x.o))}</td><td>${PROCESOS[PIDX[x.o.proceso]].n}</td><td>${nomT(x.o.turno)}</td><td>${st.on?(st.n?"Trabaja de noche":"Trabaja"):'<span class="cam">No trabaja</span>'}</td></tr>`}).join("")+`</tbody></table>`
+    :`<p class="h" style="padding:10px;margin:0">No hay controles programados en este turno.</p>`;
+  $("det-l").innerHTML=chips+falta+tabla;
+  $("d-det").showModal();
+}
+function cambiosVisibles(cs,dias){const s=new Set();cs.forEach(c=>dias.forEach(d=>{if(esCambio(c,d))s.add(d)}));return s}
+
+function renderCal(){
+  const dias=rango(),a=dias[0],b=dias[dias.length-1];
+  const ops=visibles(a,b);
+  renderEstado(ops,dias);renderCob(dias);
+  const g=$("grid");
+  if(!S.cargado){g.innerHTML=`<div class="vacio"><p>Cargando la programación…</p></div>`;return}
+  if(!S.ops.size){
+    g.innerHTML=`<div class="vacio"><h2>Todavía no hay operadores</h2><p>Trae los operadores desde la tarja de producción, o carga una lista, para empezar a programar. Si solo quieres ver cómo funciona, usa los datos de ejemplo y bórralos después.</p>
+      <div class="acts"><button class="btn primary" data-go="ops"${S.canWrite?"":" disabled"}>Cargar operadores</button><button class="btn" data-ej="1"${S.canWrite?"":" disabled"}>Ver con datos de ejemplo</button></div></div>`;return}
+  if(!ops.length){g.innerHTML=`<div class="vacio"><h2>Ningún operador coincide con los filtros</h2><p>Cambia el contrato o el proceso, o desmarca “Solo sin controles en el período”.</p></div>`;return}
+
+  const porC=new Map();ops.forEach(o=>{if(!porC.has(o.contrato))porC.set(o.contrato,[]);porC.get(o.contrato).push(o)});
+  const camb=cambiosVisibles([...porC.keys()],dias);
+  const tot=dias.map(d=>{let n=0;for(const o of ops)if(o.set.has(d))n++;return n});
+  const tt=dias.map((d,k)=>`<th data-t="${d}" class="${tot[k]?"":"cero"}">${tot[k]||"·"}</th>`).join("");
+  let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>${pl(ops.length,"operador","operadores")}</strong><span class="ayuda">Haz clic en un día para programar un control. Los días rayados son días en que el operador no trabaja; la N marca turno noche. En las filas de jefes, haz clic o arrastra para cambiar quién está a cargo.</span>`,3)}<tr class="tt">${tt}</tr></thead><tbody>`;
+  contratos().forEach(c=>{
+    const l=porC.get(c);if(!l)return;
+    const nc=l.reduce((s,o)=>s+o._n,0);
+    h+=`<tr class="grp"><th scope="rowgroup">${esc(c)}<span>${pl(l.length,"operador","operadores")}, ${pl(nc,"control","controles")}</span></th>${filaTurnos(c,dias)}</tr>`+filaCtl(c,dias);
+    if(S.verJefes)h+=filasJefes(c,dias);
+    l.forEach(o=>{
+      const p=PROCESOS[PIDX[o.proceso]];
+      h+=`<tr class="p-${o.proceso}" data-row="${o.id}"><th scope="row"><button class="opb" data-op="${o.id}" title="${esc(titulo(o.nombre))} (${p.n}${o.turno?", "+nomT(o.turno).toLowerCase():""})"><span class="pr">${p.l}</span><span class="nm">${esc(nomOp(o))}</span>${o.foco?'<span class="fc">Foco</span>':""}${o.turno?`<span class="tu">${o.turno}</span>`:""}<span class="ct">${o._n}</span></button></th>`;
+      for(const d of dias){const w=dow(d),st=diaOp(o,d);
+        h+=`<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${d<HOY?" past":""}${st.on?"":" off"}${st.on&&st.n?" noc":""}"><button class="c" data-o="${o.id}" data-d="${d}" aria-pressed="${o.set.has(d)}" aria-label="${esc(nomOp(o))}, ${corta(d)}${st.on?(st.n?", turno noche":""):", no trabaja"}"></button></td>`}
+      h+="</tr>";
+    });
+  });
+  const sx=g.scrollLeft,sy=g.scrollTop;
+  g.innerHTML=h+"</tbody></table>";g.scrollLeft=sx;g.scrollTop=sy;
+}
+
+function renderEstado(ops,dias){
+  const a=dias[0],b=dias[dias.length-1];
+  if(!ops)ops=visibles(a,b);
+  let ult="",total=0,con=0,desc=0;
+  ops.forEach(o=>{if(o.fechas.length&&o.fechas[o.fechas.length-1]>ult)ult=o.fechas[o.fechas.length-1];const n=enRango(o,a,b);total+=n;if(n)con++;
+    if(o.turno)for(const f of o.fechas){if(f>b)break;if(f>=a&&!enTurno(o,f))desc++}});
+  const dAd=ult?diff(ult,HOY):-1;
+  const vacios=dias.filter(d=>d>=HOY&&!ops.some(o=>o.set.has(d))).length;
+  const w1=!ult||dAd<14;
+  $("estado").innerHTML=
+   `<div class="${w1&&ops.length?"warn":""}"><b>${ult?(dAd>=0?pl(dAd,"día")+" por delante":"Programación vencida"):"Sin controles programados"}</b><span>${ult?"El último control programado es el "+larga(ult)+".":"Aún no se ha marcado ningún control con estos filtros."}${w1&&ult&&dAd>=0?" Conviene extender la programación.":""}</span></div>
+    <div><b>${pl(total,"control","controles")}</b><span>programados entre el ${corta(a)} y el ${corta(b)}.</span></div>
+    <div><b>${con} de ${ops.length} operadores</b><span>tienen al menos un control en el período.</span></div>
+    <div class="${vacios&&ops.length?"warn":""}"><b>${pl(vacios,"día")} sin controles</b><span>desde hoy hasta el ${corta(b)}, con los filtros actuales.</span></div>`+
+   (()=>{const cs=contratos().filter(c=>(S.contrato==="*"||c===S.contrato)&&[...S.ops.values()].some(o=>o.contrato===c));
+      const rs=cs.flatMap(c=>runsJF(c,a,b)),al=rs.filter(r=>r.alto),fa=rs.filter(r=>r.falta.length&&r.fin<=b&&r.ini>=a);
+      return `<div class="${al.length?"warn":""}"><b>${al.length?pl(al.length,"turno de jefe","turnos de jefe")+" sobre el máximo":"Ningún jefe pasa el máximo"}</b><span>${al.length?(()=>{const g=new Map();al.forEach(r=>{const k=nomJ(r)+"|"+r.c;if(!g.has(k))g.set(k,{j:nomJ(r),c:r.c,n:0,mx:0});const x=g.get(k);x.n++;x.mx=Math.max(x.mx,r.tot)});
+        const l=[...g.values()].sort((x,y)=>y.mx-x.mx);return l.slice(0,3).map(x=>`${esc(x.j)} (${x.c}${x.n>1?", "+x.n+" turnos":""}, hasta ${x.mx})`).join(", ")+(l.length>3?" y otros":"")})()+`. Máximo ${S.cfg.max} por turno.`:`Máximo ${S.cfg.max} controles por jefe en un turno.`}${fa.length?` ${pl(fa.length,"turno","turnos")} con algún proceso sin control.`:""}</span></div>`})()+
+   (ops.some(o=>o.turno||Object.keys(o.tr||{}).length)?`<div class="${desc?"warn":""}"><b>${pl(desc,"control","controles")} en días libres</b><span>${desc?"programados en días en que el operador no trabaja.":"Ningún control cae en un día en que el operador no trabaja."}</span></div>`:"");
+}
+
+function renderCob(dias){
+  const a=dias[0],b=dias[dias.length-1];
+  const todos=[...S.ops.values()];
+  const cs=contratos().filter(c=>(S.contrato==="*"||c===S.contrato)&&todos.some(o=>o.contrato===c));
+  $("cob-max").value=S.cfg.max;
+  if(!cs.length){$("cob-p").textContent="";$("cob-t").innerHTML=`<p>Aún no hay operadores para revisar.</p>`;return}
+  const anc=cs.map(c=>S.cfg.anclas[c]).filter(esISO);
+  const porTurno=anc.length===cs.length&&anc.every(x=>mod(diff(x,anc[0]),5)===0);
+  const per=[];
+  if(porTurno){for(let w=addDays(a,-mod(diff(a,anc[0]),5));w<=b;w=addDays(w,5))per.push([w,addDays(w,4)])}
+  else for(let w=weekStart(a);w<=b;w=addDays(w,7))per.push([w,addDays(w,6)]);
+  $("cob-p").textContent=porTurno
+    ?"A cada jefe de faena se le pide al menos un control por proceso en su turno. Cada casilla muestra cuántos controles hay programados por proceso, y debajo cuántos le tocan a cada jefe en esos días."
+    :"A cada jefe de faena se le pide al menos un control por proceso en su turno. Mientras no estén definidos los turnos de todos los contratos (pestaña Turnos y jefes), la revisión se hace por semana calendario.";
+  let h=`<table class="cobt"><thead><tr><th class="cn">Contrato</th>${per.map(p=>`<th>${corta(p[0])} al ${corta(p[1])}</th>`).join("")}</tr></thead><tbody>`;
+  cs.forEach(c=>{
+    const oc=todos.filter(o=>o.contrato===c);
+    h+=`<tr><th class="cn">${esc(c)}</th>`;
+    per.forEach(([w,f])=>{
+      const t=porTurno?turnoDe(c,w):"",jf=jefesEntre(c,w,f);
+      const pj=new Map(),pd=new Map();for(let d=w;d<=f;d=addDays(d,1)){const j=jefePrincipal(c,d)||"Sin jefe";let n=0;oc.forEach(o=>{if(o.set.has(d))n++});pj.set(j,(pj.get(j)||0)+n);pd.set(j,(pd.get(j)||0)+1)}
+      h+=`<td title="${t?"Turno "+t+". ":""}${jf.length?"Jefes de faena: "+esc(jf.join(", ")):"Sin jefe de faena conocido"}">${t?`<span class="tl t${t}">${t}</span>`:""}<span class="pk">`+PROCESOS.map(p=>{
+        const l=oc.filter(o=>o.proceso===p.id&&(!t||o.turno===t||o.turno===""||o.turno==="5x2"||o.turno==="N"));
+        const n=oc.filter(o=>o.proceso===p.id).reduce((s,o)=>s+enRango(o,w,f),0);
+        if(!l.length&&!n)return `<i class="na" title="${p.n}: sin operadores en este turno">–</i>`;
+        return `<i class="${n?"ok":"falta"} p-${p.id}" title="${p.n}: ${pl(n,"control programado","controles programados")}">${p.l}${n}</i>`}).join("")+`</span>`+
+        `<span class="cjs">${[...pj.entries()].filter(([j,n])=>n||(j!=="Sin jefe"&&pd.get(j)>=2)).map(([j,n])=>`<span class="cj${n>S.cfg.max?" alto":""}" title="${esc(j)}: ${pl(n,"control","controles")} en estos días${n>S.cfg.max?", sobre el máximo de "+S.cfg.max:""}">${esc(j)} <b>${n}</b></span>`).join("")}</span></td>`});
+    h+="</tr>";
+  });
+  $("cob-t").innerHTML=h+"</tbody></table>";
+}
+
+function renderOps(){
+  const q=norm(S.q);
+  const l=[...S.ops.values()].filter(o=>!q||norm(o.nombre+" "+nomOp(o)+" "+o.contrato).includes(q))
+    .sort((x,y)=>x.contrato.localeCompare(y.contrato)||(PIDX[x.proceso]-PIDX[y.proceso])||nomOp(x).localeCompare(nomOp(y),"es"));
+  $("ops-tit").textContent=pl(S.ops.size,"operador","operadores");
+  $("b-ej").hidden=![...S.ops.values()].some(o=>o.ejemplo)||!S.canWrite;
+  if($("ops-q").value!==S.q)$("ops-q").value=S.q;
+  if(!l.length){$("ops-t").innerHTML=`<p class="h" style="margin:8px 0 0;color:var(--muted)">${S.ops.size?"Ningún operador coincide con la búsqueda.":"Aún no hay operadores. Agrega uno arriba o carga una lista."}</p>`;return}
+  const cs=contratos(),dis=S.canWrite?"":" disabled";
+  $("ops-t").innerHTML=`<table class="ops" data-keep><thead><tr><th></th><th>Operador</th><th>Nombre completo</th><th>Contrato</th><th>Proceso</th><th>Turno</th><th>Foco</th><th>Controles programados</th><th></th></tr></thead><tbody>`+
+   l.map(o=>{const fut=o.fechas.filter(f=>f>=HOY).length;
+    return `<tr data-id="${o.id}" class="p-${o.proceso}"><td class="pc"></td>
+     <td style="white-space:nowrap;font-weight:600">${esc(nomOp(o))}</td>
+     <td><input type="text" data-k="nombre" value="${esc(titulo(o.nombre))}" aria-label="Nombre completo de ${esc(nomOp(o))}"${dis}></td>
+     <td><select data-k="contrato" aria-label="Contrato"${dis}>${cs.map(c=>`<option${c===o.contrato?" selected":""}>${esc(c)}</option>`).join("")}</select></td>
+     <td><select data-k="proceso" aria-label="Proceso"${dis}>${PROCESOS.map(p=>`<option value="${p.id}"${p.id===o.proceso?" selected":""}>${p.n}</option>`).join("")}</select></td>
+     <td><select data-k="turno" aria-label="Turno"${dis}>${TURNOS.map(t=>`<option value="${t[0]}"${t[0]===o.turno?" selected":""}>${t[1]}</option>`).join("")}</select></td>
+     <td><input type="checkbox" data-k="foco" aria-label="Foco"${o.foco?" checked":""}${dis} style="width:17px;height:17px;accent-color:var(--accent)"></td>
+     <td class="n">${o.fechas.length} en total, ${fut} desde hoy</td>
+     <td><button class="btn link danger" data-del="${o.id}"${dis}>Eliminar</button></td></tr>`}).join("")+`</tbody></table>`;
+}
+
+function renderTur(){
+  const dias=rango(),cs=contratos(),todos=[...S.ops.values()],dis=S.canWrite?"":" disabled";
+  const act=cs.filter(c=>todos.some(o=>o.contrato===c)||[...S.jefes.values()].some(j=>j.contrato===c)||S.cfg.anclas[c]);
+  // calendario de turnos
+  if(!act.length)$("tur-cal").innerHTML=`<div class="vacio"><p>Sube la tarja de producción para detectar los turnos, o define la rotación de cada contrato más abajo.</p></div>`;
+  else{
+    const camb=cambiosVisibles(act,dias);
+    let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>Turnos por contrato</strong><span class="ayuda">Haz clic o arrastra en la fila de un jefe para dejarlo a cargo de esos días. Mantén Mayús para marcarlo como apoyo.</span>`,2)}</thead><tbody>`;
+    act.forEach(c=>{
+      const n52=todos.filter(o=>o.contrato===c&&o.turno==="5x2").length;
+      h+=`<tr class="grp"><th scope="row">${esc(c)}<span>${S.cfg.anclas[c]?"5x5":"sin rotación definida"}</span></th>${filaTurnos(c,dias)}</tr>`+filaCtl(c,dias);
+      h+=filasJefes(c,dias);
+      if(n52)h+=`<tr class="r52"><th scope="row">5x2, ${pl(n52,"operador","operadores")}</th>${dias.map(d=>{const w=dow(d),fs=w===0||w===6;return `<td class="d ${fs?"we off":"s52"}${d===HOY?" hoy":""}"></td>`}).join("")}</tr>`;
+    });
+    $("tur-cal").innerHTML=h+"</tbody></table>";
+  }
+  // rotación por contrato
+  $("tur-rot").innerHTML=`<table class="ops" data-keep style="min-width:560px"><thead><tr><th>Contrato</th><th>Un día en que parte el turno A</th><th>Próximo cambio de turno</th><th>Proyección de jefes</th><th>Operadores</th></tr></thead><tbody>`+
+    cs.map(c=>{const a=S.cfg.anclas[c],oc=todos.filter(o=>o.contrato===c),n=t=>oc.filter(o=>o.turno===t).length;
+      let prox="";if(esISO(a)){const p=addDays(HOY,mod(-diff(HOY,a),5)||5);prox=`${larga(p)}, entra el turno ${turnoCon(a,p)}`}
+      return `<tr><td><strong>${esc(c)}</strong></td><td><input type="date" data-anc="${esc(c)}" value="${esISO(a)?a:""}" aria-label="Inicio de un turno A en ${esc(c)}"${dis} style="border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:34px;background:var(--surface)"></td>
+       <td class="n">${prox||"Sin rotación definida"}</td>
+       <td><select data-proy="${esc(c)}" aria-label="Proyección de jefes en ${esc(c)}"${dis}><option value="ciclo"${S.jd.proy[c]!=="habitual"?" selected":""}>Repetir el ciclo anterior</option><option value="habitual"${S.jd.proy[c]==="habitual"?" selected":""}>Según el turno habitual</option></select></td>
+       <td class="n">A: ${n("A")}, B: ${n("B")}, noche: ${n("N")}, 5x2: ${n("5x2")}, sin definir: ${n("")}</td></tr>`}).join("")+`</tbody></table>`;
+  // jefes
+  const js=[...S.jefes.values()].sort((x,y)=>{const ia=cs.indexOf(x.contrato),ib=cs.indexOf(y.contrato);return ia-ib||(x.turno||"Z").localeCompare(y.turno||"Z")||x.nombre.localeCompare(y.nombre,"es")});
+  $("jef-tit").textContent=pl(js.length,"jefe de faena","jefes de faena");
+  const sj=statsJd();
+  $("jef-t").innerHTML=!js.length?`<p class="h" style="margin:8px 0 0">Aún no hay jefes de faena. Súbelos desde la tarja o agrégalos arriba.</p>`:
+    `<table class="ops" data-keep style="min-width:640px"><thead><tr><th>Nombre</th><th>Contrato</th><th>Turno habitual</th><th>Días como jefe en la tarja</th><th></th></tr></thead><tbody>`+
+    js.map(j=>`<tr data-jid="${j.id}"><td><input type="text" data-k="nombre" value="${esc(j.nombre)}" aria-label="Nombre"${dis}></td>
+      <td><select data-k="contrato" aria-label="Contrato"${dis}>${cs.map(c=>`<option${c===j.contrato?" selected":""}>${esc(c)}</option>`).join("")}</select></td>
+      <td><select data-k="turno" aria-label="Turno"${dis}><option value="A"${j.turno==="A"?" selected":""}>Turno A</option><option value="B"${j.turno==="B"?" selected":""}>Turno B</option><option value=""${j.turno===""?" selected":""}>Apoyo o reemplazo</option></select></td>
+      <td class="n">${(()=>{const e=sj.get(norm(j.nombre)+"|"+j.contrato);return e?`${e.dias}${e.apoyo?" (+"+e.apoyo+" de apoyo)":""}, último el ${corta(e.ult)}`:"Sin días en la tarja"})()}</td>
+      <td><button class="btn link danger" data-jdel="${j.id}"${dis}>Eliminar</button></td></tr>`).join("")+`</tbody></table>`;
+}
+
+/* ---------- eventos: calendario ---------- */
+$("grid").addEventListener("click",e=>{
+  const cb=e.target.closest("button.ctlb");if(cb){abrirCtl(cb.dataset.r);return}
+  if(clicTurno(e))return;
+  if(clicJefes(e))return;
+  const c=e.target.closest(".c");
+  if(c){
+    if(!S.canWrite)return;
+    const op=S.ops.get(c.dataset.o),d=c.dataset.d;if(!op)return;
+    const on=!op.set.has(d);
+    setFechas(op,on?[...op.fechas,d]:op.fechas.filter(f=>f!==d));
+    c.setAttribute("aria-pressed",on);persist(op.id);
+    const avisos=[];
+    if(on&&!enTurno(op,d))avisos.push(`el ${corta(d)} ${nomOp(op)} no trabaja${diaOp(op,d).real?" (según la tarja)":" según su turno"}`);
+    if(on){const r=runsJF(op.contrato,d,d)[0];if(r&&r.alto)avisos.push(`${r.j||"el jefe de ese día"} queda con ${r.tot} controles en su turno (máximo ${r.max})`)}
+    if(avisos.length)toast("Ojo: "+avisos.join(", y ")+".");
+    refrescarCtl(op.contrato);
+    const dias=rango(),row=c.closest("tr"),ct=row.querySelector(".ct");
+    if(ct)ct.textContent=enRango(op,dias[0],dias[dias.length-1]);
+    const th=document.querySelector(`[data-t="${d}"]`);
+    if(th){const n=document.querySelectorAll(`.c[data-d="${d}"][aria-pressed="true"]`).length;th.textContent=n||"·";th.classList.toggle("cero",!n)}
+    clearTimeout(renderEstado.t);renderEstado.t=setTimeout(()=>{renderEstado(null,rango());renderCob(rango())},250);
+    return;
+  }
+  const ob=e.target.closest(".opb");if(ob){abrirOp(ob.dataset.op);return}
+  if(e.target.closest("[data-go]")){S.view="ops";render();return}
+  if(e.target.closest("[data-ej]"))cargarEjemplo();
+});
+$("f-contrato").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){S.contrato=b.dataset.c;render()}});
+$("f-proceso").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;
+  if(S.procesos.has(p)&&S.procesos.size>1)S.procesos.delete(p);else S.procesos.add(p);render()});
+["f-desde","t-desde"].forEach(id=>$(id).addEventListener("change",e=>{if(esISO(e.target.value)){S.desde=e.target.value;render()}}));
+["f-hor","t-hor"].forEach(id=>$(id).addEventListener("change",e=>{S.hor=+e.target.value;render()}));
+$("f-orden").addEventListener("change",e=>{S.orden=e.target.value;render()});
+$("f-sin").addEventListener("change",e=>{S.soloSin=e.target.checked;render()});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{S.view=b.dataset.view;render()}));
+
+/* ---------- diálogo operador ---------- */
+function serie(op,ini,cada,fin,saltar){
+  const r=[];if(!esISO(ini)||!esISO(fin)||!(cada>=1))return r;
+  for(let d=ini;d<=fin&&r.length<400;d=addDays(d,cada)){
+    let x=d;if(saltar&&op){let k=0;while(!enTurno(op,x)&&k<9){x=addDays(x,1);k++}}
+    if(x<=fin&&!r.includes(x))r.push(x);
+  }
+  return r;
+}
+const serieDlg=()=>serie(S.ops.get(opSel),$("dop-ini").value,+$("dop-cada").value,$("dop-fin").value,$("dop-skip").checked);
+function prevOp(){
+  const r=serieDlg(),op=S.ops.get(opSel);
+  const nuevos=op?r.filter(d=>!op.set.has(d)).length:0;
+  $("dop-prev").textContent=r.length?`Se programarán ${pl(r.length,"control","controles")} (${nuevos} nuevos): ${r.slice(0,6).map(corta).join(", ")}${r.length>6?"…":""}`:"Revisa las fechas: la primera debe ser anterior o igual a la última.";
+  $("dop-ok").disabled=!r.length||!S.canWrite;
+}
+function abrirOp(id){
+  const op=S.ops.get(id);if(!op)return;opSel=id;
+  const dias=rango(),p=PROCESOS[PIDX[op.proceso]];
+  $("dop-n").textContent=nomOp(op);
+  const prox=op.fechas.find(f=>f>=HOY);
+  $("dop-s").textContent=`${p.n}, contrato ${op.contrato}${op.turno?", "+nomT(op.turno).toLowerCase():""}. ${pl(op.fechas.length,"control programado","controles programados")} en total${prox?"; el próximo es el "+larga(prox):""}.`;
+  $("dop-ini").value=dias[0]<HOY&&HOY<=dias[dias.length-1]?HOY:dias[0];$("dop-fin").value=dias[dias.length-1];$("dop-foco").checked=op.foco;
+  $("dop-skip").checked=!!op.turno;$("dop-skip").disabled=!op.turno;
+  prevOp();$("d-op").showModal();
+}
+["dop-ini","dop-cada","dop-fin","dop-skip"].forEach(id=>$(id).addEventListener("input",prevOp));
+$("dop-ok").addEventListener("click",()=>{
+  const op=S.ops.get(opSel);if(!op)return;
+  const r=serieDlg();if(!r.length)return;
+  const prev=snapshotFechas([op]);setFechas(op,[...op.fechas,...r]);persist(op.id);
+  $("d-op").close();render();registrarUndo(prev,`${pl(r.length,"control programado","controles programados")} para ${nomOp(op)}`);
+});
+$("dop-clr").addEventListener("click",()=>{
+  const op=S.ops.get(opSel);if(!op)return;const dias=rango(),a=dias[0],b=dias[dias.length-1];
+  const n=enRango(op,a,b);if(!n){toast("No tiene controles en el período que se ve");return}
+  const prev=snapshotFechas([op]);setFechas(op,op.fechas.filter(f=>f<a||f>b));persist(op.id);
+  $("d-op").close();render();registrarUndo(prev,`${pl(n,"control quitado","controles quitados")} a ${nomOp(op)}`);
+});
+$("dop-foco").addEventListener("change",e=>{const op=S.ops.get(opSel);if(op&&S.canWrite){op.foco=e.target.checked;persist(op.id)}});
+$("d-op").addEventListener("close",()=>{renderPend=false;render()});
+
+/* ---------- repetir ---------- */
+function planRep(){
+  const a=$("rep-a").value,b=$("rep-b").value,c=$("rep-c").value,n=Math.max(1,Math.min(12,+$("rep-n").value||1));
+  if(!esISO(a)||!esISO(b)||!esISO(c)||b<a)return null;
+  const len=diff(b,a)+1,dias=rango(),ops=visibles(dias[0],dias[dias.length-1]);
+  const plan=[];let total=0,desc=0;
+  ops.forEach(o=>{const src=o.fechas.filter(f=>f>=a&&f<=b);if(!src.length)return;const add=[];
+    for(let k=0;k<n;k++){const off=diff(c,a)+k*len;src.forEach(f=>{const d=addDays(f,off);if(!o.set.has(d)&&!add.includes(d)){add.push(d);if(!enTurno(o,d))desc++}})}
+    if(add.length){plan.push([o,add]);total+=add.length}});
+  return {plan,total,desc,len,n,fin:addDays(c,len*n-1),c};
+}
+function prevRep(){
+  const p=planRep(),el=$("rep-prev");
+  if(!p){el.textContent="Revisa las fechas: “desde” debe ser anterior o igual a “hasta”.";$("rep-ok").disabled=true;return}
+  el.textContent=p.total?`Se agregarán ${pl(p.total,"control","controles")} a ${pl(p.plan.length,"operador","operadores")}, entre el ${corta(p.c)} y el ${corta(p.fin)} (período de ${p.len} días${p.n>1?", "+p.n+" veces":""}).`+(p.desc?` Ojo: ${p.desc} caerían en días de descanso del operador.`:"")
+    :"No hay controles nuevos que agregar: el período de origen está vacío o el destino ya los tiene.";
+  $("rep-ok").disabled=!p.total||!S.canWrite;
+}
+$("b-rep").addEventListener("click",()=>{
+  const dias=rango(),ops=visibles(dias[0],dias[dias.length-1]),t=hayTurnos();
+  $("rep-s").textContent=`Copia los controles de un período y los pega más adelante, para los ${ops.length} operadores que se ven con los filtros actuales.`;
+  $("rep-h").textContent=t?"Con turnos 5x5 el patrón se repite cada 10 días: copia períodos de 10, 20 o 30 días para que los controles vuelvan a caer en días de turno. Los controles que ya existan en el destino se conservan."
+    :"Para que los controles caigan en los mismos días de la semana, copia semanas completas (7, 14 o 28 días). Los controles que ya existan en el destino se conservan.";
+  const a=S.desde,b=addDays(a,t?29:27);$("rep-a").value=a;$("rep-b").value=b;$("rep-c").value=addDays(b,1);$("rep-n").value=1;
+  prevRep();$("d-rep").showModal();
+});
+["rep-a","rep-b","rep-c","rep-n"].forEach(id=>$(id).addEventListener("input",()=>{
+  if(id==="rep-a"||id==="rep-b"){const a=$("rep-a").value,b=$("rep-b").value;if(esISO(a)&&esISO(b)&&b>=a)$("rep-c").value=addDays(b,1)}
+  prevRep()}));
+$("rep-ok").addEventListener("click",()=>{
+  const p=planRep();if(!p||!p.total)return;
+  const prev=snapshotFechas(p.plan.map(x=>x[0]));
+  p.plan.forEach(([o,add])=>{setFechas(o,[...o.fechas,...add]);persist(o.id)});
+  $("d-rep").close();
+  if(p.fin>addDays(S.desde,S.hor-1)){const need=diff(p.fin,S.desde)+1;S.hor=[30,45,60,90].find(x=>x>=need)||90}
+  render();registrarUndo(prev,`${pl(p.total,"control agregado","controles agregados")}`);
+});
+$("d-rep").addEventListener("close",()=>{if(renderPend){renderPend=false;render()}});
+
+/* ---------- operadores ---------- */
+function procDe(t){const n=norm(t);if(!n)return null;
+  if(n.startsWith("VOLT")||n.includes("SHOVEL")||n==="V")return "volteo";
+  if(n.startsWith("MADER")||n.includes("SKIDDER")||n.includes("TORRE")||n==="M")return "madereo";
+  if(n.startsWith("TROZ")||n.includes("PROCES")||n==="T")return "trozado";
+  if(n.startsWith("CLASIF")||n.includes("ARRUM")||n==="C")return "clasificado";return null}
+function existe(nombre,contrato){const k=norm(nombre)+"|"+norm(contrato);return [...S.ops.values()].some(o=>norm(o.nombre)+"|"+norm(o.contrato)===k)}
+$("b-add").addEventListener("click",()=>{
+  const nombre=$("n-nombre").value.trim();if(!nombre){$("n-nombre").focus();return}
+  const contrato=$("n-contrato").value;
+  if(existe(nombre,contrato)){toast("Ese operador ya está en el contrato "+contrato);return}
+  guardarOp(mkOp({id:nuevoId(),nombre,contrato,proceso:$("n-proceso").value,turno:$("n-turno").value,foco:$("n-foco").checked}));
+  $("n-nombre").value="";$("n-foco").checked=false;render();$("n-nombre").focus();toast("Operador agregado");
+});
+$("n-nombre").addEventListener("keydown",e=>{if(e.key==="Enter")$("b-add").click()});
+function importarFilas(filas){
+  filas=filas.map(r=>r.map(c=>String(c==null?"":c).trim())).filter(r=>r.some(c=>c));
+  if(!filas.length){toast("No se encontraron filas para cargar");return}
+  let iN=0,iC=1,iP=2,iF=-1;
+  const h=filas[0].map(norm),hi=k=>h.findIndex(x=>k.some(w=>x.includes(w)));
+  if(hi(["NOMBRE","OPERADOR"])>=0){iN=hi(["NOMBRE","OPERADOR"]);iC=hi(["CONTRATO","LINEA"]);iP=hi(["PROCESO","ACTIVIDAD"]);iF=hi(["FOCO"]);filas=filas.slice(1)}
+  let ok=0,dup=0,mal=0;
+  filas.forEach(r=>{
+    const nombre=r[iN]||"",contrato=(iC>=0&&r[iC]||"").toUpperCase(),proceso=procDe(iP>=0?r[iP]:"");
+    if(!nombre||!contrato||!proceso){mal++;return}
+    if(existe(nombre,contrato)){dup++;return}
+    guardarOp(mkOp({id:nuevoId(),nombre,contrato,proceso,foco:iF>=0&&/^(S|SI|X|1|TRUE|VERDADERO)$/.test(norm(r[iF]))}));ok++;
+  });
+  render();toast(`${pl(ok,"operador agregado","operadores agregados")}`+(dup?`, ${dup} ya existían`:"")+(mal?`, ${mal} filas sin nombre, contrato o proceso reconocible`:""));
+}
+const aFilas=t=>t.split(/\r?\n/).map(l=>l.includes("\t")?l.split("\t"):l.split(/[;,]/));
+$("b-imp").addEventListener("click",()=>{
+  const t=$("imp-txt").value;if(!t.trim()){$("imp-txt").focus();return}
+  importarFilas(aFilas(t));$("imp-txt").value="";
+});
+$("imp-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    if(/\.(csv|txt)$/i.test(f.name))importarFilas(aFilas(await f.text()));
+    else if(window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});importarFilas(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""}))}
+    else toast("No se pudo abrir el Excel aquí. Copia las celdas y pégalas en el cuadro.");
+  }catch(err){toast("No se pudo leer el archivo. Copia las celdas y pégalas en el cuadro.")}
+});
+$("ops-q").addEventListener("input",e=>{S.q=e.target.value;renderOps()});
+$("ops-t").addEventListener("change",e=>{
+  const tr=e.target.closest("tr[data-id]"),k=e.target.dataset.k;if(!tr||!k||!S.canWrite)return;
+  const op=S.ops.get(tr.dataset.id);if(!op)return;
+  if(k==="foco")op.foco=e.target.checked;
+  else if(k==="nombre"){const v=e.target.value.trim();if(!v){e.target.value=op.nombre;return}op.nombre=v}
+  else op[k]=e.target.value;
+  persist(op.id);if(k==="proceso")tr.className="p-"+op.proceso;
+});
+$("ops-t").addEventListener("click",e=>{
+  const b=e.target.closest("[data-del]");if(!b||!S.canWrite)return;
+  const op=S.ops.get(b.dataset.del);if(!op)return;
+  if(op.fechas.length&&!confirm(`${nomOp(op)} tiene ${op.fechas.length} controles programados. Si lo eliminas, también se borran. ¿Eliminar?`))return;
+  S.ops.delete(op.id);persist(op.id,true);renderOps();toast("Operador eliminado");
+});
+$("b-ej").addEventListener("click",()=>{
+  if(!confirm("Se eliminarán los operadores de ejemplo y sus controles. ¿Continuar?"))return;
+  [...S.ops.values()].filter(o=>o.ejemplo).forEach(o=>{S.ops.delete(o.id);persist(o.id,true)});render();toast("Operadores de ejemplo eliminados");
+});
+function cargarEjemplo(){
+  if(!S.canWrite)return;
+  const base=weekStart(HOY);let k=0;
+  ["P1","P2"].forEach(c=>PROCESOS.forEach((p,i)=>{for(let j=1;j<=(p.id==="trozado"?2:1);j++){k++;
+    const fechas=[];for(let w=0;w<3;w++)fechas.push(addDays(base,w*7+((i*2+j+k)%6)));
+    guardarOp(mkOp({id:nuevoId(),nombre:`Operador de ejemplo ${k}`,contrato:c,proceso:p.id,foco:k%4===0,ejemplo:true,fechas}))}}));
+  render();toast("Datos de ejemplo cargados. Puedes quitarlos en la pestaña Operadores.");
+}
+
+/* ---------- editar jefe de faena por día ---------- */
+let djSel=null;
+function abrirJefe(c,a,b){
+  if(!S.canWrite)return;djSel={c};
+  const j=jefeDia(c,a),dentro=[...S.jefes.values()].filter(x=>x.contrato===c).map(x=>x.nombre),
+    otros=[...new Set([...S.jefes.values()].map(x=>x.nombre).concat(S.jd.nombres))].filter(n=>!dentro.some(d=>norm(d)===norm(n)));
+  const opc=(sel,vacio)=>(vacio?`<option value="">${vacio}</option>`:"")+
+    `<optgroup label="Jefes de ${esc(c)}">${[...new Set(dentro)].sort((x,y)=>x.localeCompare(y,"es")).map(n=>`<option${norm(n)===norm(sel||"")?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`+
+    (otros.length?`<optgroup label="Otros contratos">${otros.sort((x,y)=>x.localeCompare(y,"es")).map(n=>`<option${norm(n)===norm(sel||"")?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:"")+`<option value="__otro">Otro nombre…</option>`;
+  $("dj-t").textContent="Jefe de faena en "+c;
+  $("dj-a").value=a;$("dj-b").value=b;
+  $("dj-1").innerHTML=opc(j.n[0]||"");$("dj-2").innerHTML=opc(j.n[1]||"","Sin apoyo");
+  if(!j.n[0])$("dj-1").value=$("dj-1").options[0]?$("dj-1").options[0].value:"__otro";
+  $("dj-o1").value="";$("dj-o2").value="";prevJefe();$("d-jf").showModal();
+}
+function valJefe(sel,txt){const v=$(sel).value;return v==="__otro"?titulo($(txt).value):v}
+function prevJefe(){
+  if(!djSel)return;const c=djSel.c,a=$("dj-a").value,b=$("dj-b").value;
+  $("dj-o1").hidden=$("dj-1").value!=="__otro";$("dj-o2").hidden=$("dj-2").value!=="__otro";
+  if(!esISO(a)||!esISO(b)||b<a){$("dj-prev").textContent="Revisa las fechas: “desde” debe ser anterior o igual a “hasta”.";$("dj-ok").disabled=true;$("dj-clr").disabled=true;return}
+  let tarja=0,proy=0,man=0,n=0;for(let d=a;d<=b&&n<400;d=addDays(d,1),n++){const o=jefeDia(c,d).o;if(o==="tarja")tarja++;else if(o==="man")man++;else proy++}
+  const j1=valJefe("dj-1","dj-o1");
+  $("dj-prev").textContent=`${pl(n,"día")}: ${[tarja?tarja+" según la tarja":"",proy?proy+" proyectados":"",man?man+" ya editados a mano":""].filter(Boolean).join(", ")}. `+
+    (j1?`Quedarán a cargo de ${j1}${valJefe("dj-2","dj-o2")?" con apoyo de "+valJefe("dj-2","dj-o2"):""}. Lo editado a mano se respeta aunque después subas otra tarja.`:"Elige un jefe de faena.");
+  $("dj-ok").disabled=!j1||n>=400;$("dj-clr").disabled=!man;
+}
+["dj-a","dj-b","dj-1","dj-2","dj-o1","dj-o2"].forEach(id=>$(id).addEventListener("input",prevJefe));
+function cambiarJefes(fn,msg){
+  const c=djSel.c,prev=JSON.stringify(S.jd.man[c]||{});
+  S.jd.man[c]=S.jd.man[c]||{};fn(S.jd.man[c]);if(!Object.keys(S.jd.man[c]).length)delete S.jd.man[c];
+  persistJd();$("d-jf").close();render();
+  toast(msg,()=>{const p=JSON.parse(prev);if(Object.keys(p).length)S.jd.man[c]=p;else delete S.jd.man[c];persistJd();render();toast("Cambio deshecho")});
+}
+$("dj-ok").addEventListener("click",()=>{
+  const a=$("dj-a").value,b=$("dj-b").value,j1=valJefe("dj-1","dj-o1"),j2=valJefe("dj-2","dj-o2");if(!j1||!esISO(a)||!esISO(b)||b<a)return;
+  const c=djSel.c,l=[idxNombre(j1)];if(j2&&norm(j2)!==norm(j1))l.push(idxNombre(j2));
+  if(![...S.jefes.values()].some(x=>norm(x.nombre)===norm(j1)&&x.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:j1,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}
+  cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))m[d]=l.slice()},`${j1} quedó a cargo de ${c} del ${corta(a)} al ${corta(b)}`);
+});
+$("dj-clr").addEventListener("click",()=>{
+  const a=$("dj-a").value,b=$("dj-b").value;if(!esISO(a)||!esISO(b))return;
+  cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))delete m[d]},`Se volvió a la tarja o la proyección del ${corta(a)} al ${corta(b)}`);
+});
+$("d-jf").addEventListener("close",()=>{djSel=null;if(renderPend){renderPend=false;render()}});
+function clicTurno(e){const td=e.target.closest("td.tb[data-jc]");if(!td)return false;abrirJefe(td.dataset.jc,td.dataset.ja,td.dataset.jb);return true}
+$("tur-cal").addEventListener("click",e=>{const cb=e.target.closest("button.ctlb");if(cb){abrirCtl(cb.dataset.r);return}clicTurno(e)});
+
+/* ---------- editar jefes directo en el calendario ---------- */
+function aplicarMan(c,fn,msg){
+  const prev=JSON.stringify(S.jd.man[c]||{});
+  S.jd.man[c]=S.jd.man[c]||{};fn(S.jd.man[c]);if(!Object.keys(S.jd.man[c]).length)delete S.jd.man[c];
+  persistJd();render();
+  if(msg)toast(msg,()=>{const p=JSON.parse(prev);if(Object.keys(p).length)S.jd.man[c]=p;else delete S.jd.man[c];persistJd();render();toast("Cambio deshecho")});
+}
+function pintarJefe(c,J,dias,modo,apoyo){
+  const iJ=idxNombre(J),eq=n=>norm(n)===norm(J),antes=dias.map(d=>jefeDia(c,d).n.join("|")).join(";");
+  aplicarMan(c,m=>dias.forEach(d=>{
+    const cur=jefeDia(c,d).n;let nu;
+    if(apoyo)nu=modo==="set"?(cur.some(eq)?cur:(cur.length?[...cur,J]:[J])):cur.filter((n,k)=>!(k>0&&eq(n)));
+    else nu=modo==="set"?[J,...cur.slice(1).filter(n=>!eq(n))]:cur.filter(n=>!eq(n));
+    const base=jefeDia(c,d,true).n,ig=(a,b)=>a.length===b.length&&a.every((x,k)=>norm(x)===norm(b[k]));
+    if(ig(nu,base))delete m[d];else m[d]=nu.map(n=>eq(n)?iJ:idxNombre(n));
+  }),dias.length?`${J}: ${modo==="set"?(apoyo?"de apoyo":"a cargo"):(apoyo?"sin apoyo":"fuera")} en ${c} ${dias.length===1?"el "+corta(dias[0]):"del "+corta(dias[0])+" al "+corta(dias[dias.length-1])}`:"");
+  if(dias.map(d=>jefeDia(c,d).n.join("|")).join(";")===antes)toast(apoyo?`Sin cambios: ${J} ya está a cargo esos días. Para dejarlo de apoyo, marca primero a quien queda a cargo.`:"Sin cambios.");
+  if(!apoyo&&modo==="set"&&![...S.jefes.values()].some(x=>eq(x.nombre)&&x.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:J,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ);render()}
+}
+function marcarArr(){
+  if(!arrJ)return;const a=Math.min(arrJ.i0,arrJ.i1),b=Math.max(arrJ.i0,arrJ.i1);
+  arrJ.tr.querySelectorAll("button.jc").forEach(x=>{const i=+x.dataset.i;x.classList.toggle("sel",i>=a&&i<=b)});
+}
+document.addEventListener("pointerdown",e=>{
+  const bt=e.target.closest&&e.target.closest("button.jc");if(!bt||!S.canWrite||e.button>0)return;
+  const tr=bt.closest("tr.jf");if(!tr)return;e.preventDefault();
+  arrJ={tr,c:tr.dataset.jc,J:tr.dataset.jn,i0:+bt.dataset.i,i1:+bt.dataset.i,apoyo:e.shiftKey,
+    modo:e.shiftKey?(bt.classList.contains("apo")?"clr":"set"):(bt.classList.contains("pri")?"clr":"set")};
+  marcarArr();
+});
+document.addEventListener("pointermove",e=>{
+  if(!arrJ)return;const el=document.elementFromPoint(e.clientX,e.clientY),bt=el&&el.closest&&el.closest("button.jc");
+  if(bt&&bt.closest("tr.jf")===arrJ.tr&&+bt.dataset.i!==arrJ.i1){arrJ.i1=+bt.dataset.i;marcarArr()}
+});
+function finArr(cancel){
+  if(!arrJ)return;const A=arrJ;arrJ=null;
+  if(cancel){A.tr.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));if(renderPend){renderPend=false;render()}return}
+  const a=Math.min(A.i0,A.i1),b=Math.max(A.i0,A.i1),ds=[...A.tr.querySelectorAll("button.jc")].filter(x=>+x.dataset.i>=a&&+x.dataset.i<=b).map(x=>x.dataset.d);
+  renderPend=false;pintarJefe(A.c,A.J,ds,A.modo,A.apoyo);
+}
+document.addEventListener("pointerup",()=>finArr(false));
+document.addEventListener("pointercancel",()=>finArr(true));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")finArr(true)});
+function clicJefes(e){
+  const t=e.target.closest("button.jt[data-jid]");
+  if(t){if(!S.canWrite)return true;const j=S.jefes.get(t.dataset.jid);if(j){j.turno=j.turno==="A"?"B":j.turno==="B"?"":"A";persist(j.id,false,COLJ);render();toast(`${j.nombre}: turno habitual ${j.turno?"“"+j.turno+"”":"apoyo o reemplazo"}`)}return true}
+  const n=e.target.closest("button.jfn");
+  if(n){const tr=n.closest("tr.jf"),dias=rango(),a=dias[0]<HOY&&HOY<=dias[dias.length-1]?HOY:dias[0];abrirJefe(tr.dataset.jc,a,addDays(a,4));
+    if(S.canWrite){const v=[...$("dj-1").options].find(o=>norm(o.value)===norm(tr.dataset.jn));if(v){$("dj-1").value=v.value;prevJefe()}}return true}
+  const ad=e.target.closest("[data-jadd]");
+  if(ad){if(!S.canWrite)return true;const c=ad.dataset.jadd,nom=titulo(prompt(`Nombre y apellido del jefe de faena para ${c}:`)||"");if(!nom)return true;
+    if([...S.jefes.values()].some(x=>norm(x.nombre)===norm(nom)&&x.contrato===c)){toast(nom+" ya está en "+c);return true}
+    const nj=mkJefe({id:nuevoId("jf"),nombre:nom,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ);render();toast(`${nom} agregado a ${c}. Ahora marca sus días en su fila.`);return true}
+  return false;
+}
+$("tur-cal").addEventListener("click",e=>{clicJefes(e)});
+$("f-jefes").addEventListener("change",e=>{S.verJefes=e.target.checked;render()});
+
+/* ---------- turnos y jefes: edición ---------- */
+$("tur-rot").addEventListener("change",e=>{
+  if(e.target.dataset.proy&&S.canWrite){const c=e.target.dataset.proy;if(e.target.value==="habitual")S.jd.proy[c]="habitual";else delete S.jd.proy[c];persistJd();renderPend=false;render();return}
+  const c=e.target.dataset.anc;if(!c||!S.canWrite)return;
+  if(esISO(e.target.value))S.cfg.anclas[c]=e.target.value;else delete S.cfg.anclas[c];
+  persistCfg();renderPend=false;render();
+});
+$("b-jadd").addEventListener("click",()=>{
+  const nombre=titulo($("j-nombre").value);if(!nombre){$("j-nombre").focus();return}
+  const contrato=$("j-contrato").value;
+  if([...S.jefes.values()].some(j=>norm(j.nombre)===norm(nombre)&&j.contrato===contrato)){toast("Ese jefe de faena ya está en el contrato "+contrato);return}
+  const j=mkJefe({id:nuevoId("jf"),nombre,contrato,turno:$("j-turno").value});S.jefes.set(j.id,j);persist(j.id,false,COLJ);
+  $("j-nombre").value="";render();toast("Jefe de faena agregado");
+});
+$("j-nombre").addEventListener("keydown",e=>{if(e.key==="Enter")$("b-jadd").click()});
+$("jef-t").addEventListener("change",e=>{
+  const tr=e.target.closest("tr[data-jid]"),k=e.target.dataset.k;if(!tr||!k||!S.canWrite)return;
+  const j=S.jefes.get(tr.dataset.jid);if(!j)return;
+  if(k==="nombre"){const v=e.target.value.trim();if(!v){e.target.value=j.nombre;return}j.nombre=v}else j[k]=e.target.value;
+  persist(j.id,false,COLJ);
+});
+$("jef-t").addEventListener("click",e=>{
+  const b=e.target.closest("[data-jdel]");if(!b||!S.canWrite)return;
+  S.jefes.delete(b.dataset.jdel);persist(b.dataset.jdel,true,COLJ);renderTur();toast("Jefe de faena eliminado");
+});
+
+/* ---------- lectura de la tarja: operadores, turnos y jefes ---------- */
+let tjPlan=null;
+function fechaDe(v){
+  if(v instanceof Date&&!isNaN(v))return toISO(new Date(v.getTime()+12*36e5));
+  if(typeof v==="number"&&v>20000&&v<80000)return toISO(new Date(Math.round((v-25569)*864e5)));
+  const s=String(v==null?"":v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);if(m)return m[3]+"-"+pad(m[2])+"-"+pad(m[1]);return "";
+}
+function leerTarja(filas){
+  let hi=-1,ix=null;
+  for(let i=0;i<Math.min(filas.length,20);i++){const h=(filas[i]||[]).map(norm),o=h.indexOf("OPERADOR"),a=h.indexOf("ACTIVIDAD"),l=h.findIndex(x=>x.startsWith("LINEA"));
+    if(o>=0&&a>=0&&l>=0){hi=i;ix={o,a,l,d:h.findIndex(x=>x.startsWith("DIA JORNADA")),t:h.indexOf("TURNO"),u:h.indexOf("USUARIO"),h:h.findIndex(x=>x.startsWith("HORAS OBJETIVO"))};break}}
+  if(hi<0)return null;
+  const m=new Map(),jm=new Map(),dj=new Map();let min="",max="";
+  for(let i=hi+1;i<filas.length;i++){
+    const r=filas[i]||[],nombre=String(r[ix.o]==null?"":r[ix.o]).replace(/\s+/g," ").trim();if(!nombre)continue;
+    const tur=ix.t>=0?norm(r[ix.t]):"";if(tur==="AJUSTE")continue;
+    const proceso=procDe(r[ix.a]),lin=norm(r[ix.l]),contrato=LINEAS[lin]||lin;if(!proceso||!contrato)continue;
+    const dia=ix.d>=0?fechaDe(r[ix.d]):"";
+    if(dia){if(!min||dia<min)min=dia;if(dia>max)max=dia}
+    const k=norm(nombre);if(!m.has(k))m.set(k,{nombre,cs:new Map(),d9:0,dT:0,tr:{}});
+    const x=m.get(k);if(!x.cs.has(contrato))x.cs.set(contrato,{contrato,dias:new Set(),ult:"",ps:new Map()});
+    const c=x.cs.get(contrato);c.dias.add(dia||"f"+i);if(dia>c.ult)c.ult=dia;
+    if(dia)x.tr[dia]=tur==="NOCHE"?(x.tr[dia]||"N"):"D";
+    if(!c.ps.has(proceso))c.ps.set(proceso,new Set());c.ps.get(proceso).add(dia||"f"+i);
+    if(ix.h>=0&&tur==="DIA"){x.dT++;if(+r[ix.h]===9)x.d9++}
+    const u=ix.u>=0?titulo(r[ix.u]):"";
+    if(u&&dia){const jk=norm(u)+"|"+contrato;if(!jm.has(jk))jm.set(jk,{nombre:u,contrato,dias:new Set()});jm.get(jk).dias.add(dia);
+      const dk=contrato+"|"+dia;if(!dj.has(dk))dj.set(dk,new Map());const mm=dj.get(dk);mm.set(u,(mm.get(u)||0)+1)}
+  }
+  const ops=[...m.values()].map(x=>{
+    const cs=[...x.cs.values()].sort((p,q)=>(q.ult>p.ult?1:q.ult<p.ult?-1:0)||q.dias.size-p.dias.size),c=cs[0];
+    const ps=[...c.ps.entries()].sort((p,q)=>q[1].size-p[1].size),otros=[];
+    ps.slice(1).forEach(p=>otros.push(PROCESOS[PIDX[p[0]]].n.toLowerCase()+" ("+p[1].size+" d)"));
+    cs.slice(1).forEach(o=>otros.push(o.contrato+" ("+o.dias.size+" d)"));
+    const fe=[...c.dias].filter(esISO),nN=fe.filter(d=>x.tr[d]==="N").length;
+    return {nombre:x.nombre,contrato:c.contrato,proceso:ps[0][0],dias:c.dias.size,ult:c.ult,otros,fechas:fe,fdia:fe.filter(d=>x.tr[d]==="D"),tr:x.tr,noche:fe.length>=3&&nN/fe.length>=.6,r52:x.dT>=3&&x.d9/x.dT>=.6,turno:""};
+  });
+  // rotación 5x5 por contrato: se busca el desfase que deja a cada operador siempre en el mismo turno
+  const anclas={};
+  [...new Set(ops.map(o=>o.contrato))].forEach(c=>{
+    const l=ops.filter(o=>o.contrato===c&&!o.r52&&!o.noche&&o.fdia.length),total=l.reduce((s,o)=>s+o.fdia.length,0);
+    if(total<10)return;
+    const sc=p=>l.reduce((s,o)=>{let a=0;o.fdia.forEach(d=>{if(mod(Math.floor((diff(d,EPOCA)-p)/5),2)===0)a++});return s+Math.max(a,o.fdia.length-a)},0);
+    let bp=0,bs=-1;for(let p=0;p<10;p++){const s=sc(p);if(s>bs){bs=s;bp=p}}
+    const ex=S.cfg.anclas[c];if(esISO(ex)){const pe=mod(diff(ex,EPOCA),10);if(sc(pe)>=bs*.97){bp=pe;bs=sc(pe)}}
+    if(bs/total<.6)return;
+    const ancla=addDays(min,-mod(diff(min,EPOCA)-bp,10)),cambios=[];
+    for(let d=min;d<=max;d=addDays(d,1))if(mod(diff(d,ancla),5)===0)cambios.push(d);
+    anclas[c]={ancla,cons:bs/total,cambios};
+  });
+  ops.forEach(o=>{
+    if(o.r52){o.turno="5x2";return}
+    if(o.noche){o.turno="N";return}
+    const an=anclas[o.contrato];if(!an||!o.fdia.length)return;
+    const a=o.fdia.filter(d=>turnoCon(an.ancla,d)==="A").length;o.turno=a*2>=o.fdia.length?"A":"B";
+  });
+  // desglose de jornadas por contrato: en el 5x5 de día, de noche, o coberturas y días extra
+  for(const c in anclas){const r={patron:0,noche:0,extra:0,top:new Map()};
+    ops.filter(o=>o.contrato===c).forEach(o=>o.fechas.forEach(d=>{
+      if(o.tr[d]==="N"){r.noche++;return}
+      const ok=o.turno==="5x2"?(dow(d)!==0&&dow(d)!==6):(o.turno==="A"||o.turno==="B")?turnoCon(anclas[c].ancla,d)===o.turno:true;
+      if(ok)r.patron++;else{r.extra++;r.top.set(o.nombre,(r.top.get(o.nombre)||0)+1)}}));
+    r.top=[...r.top.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);anclas[c].res=r}
+  const porDia={};
+  dj.forEach((mm,k)=>{const [c,f]=k.split("|"),l=[...mm.entries()].sort((a,b)=>b[1]-a[1]),tot=l.reduce((s,x)=>s+x[1],0);
+    (porDia[c]=porDia[c]||{})[f]=l.filter((x,i)=>i===0||x[1]/tot>=.2).map(x=>x[0])});
+  const prin=new Map();for(const c in porDia)for(const f in porDia[c]){const k=norm(porDia[c][f][0])+"|"+c;prin.set(k,(prin.get(k)||0)+1)}
+  const jefes=[...jm.values()].map(j=>{
+    const an=anclas[j.contrato],ds=[...j.dias];let turno="";
+    if(an&&ds.length>=3){const a=ds.filter(d=>turnoCon(an.ancla,d)==="A").length,mx=Math.max(a,ds.length-a);if(mx/ds.length>=.6)turno=a===mx?"A":"B"}
+    return {nombre:j.nombre,contrato:j.contrato,dias:prin.get(norm(j.nombre)+"|"+j.contrato)||0,turno};
+  });
+  return {ops,jefes,anclas,min,max,porDia};
+}
+const ordC=(x,y)=>{const ia=CONTRATOS_BASE.indexOf(x),ib=CONTRATOS_BASE.indexOf(y);return (ia<0?99:ia)-(ib<0?99:ib)||x.localeCompare(y)};
+const nomT=t=>t==="5x2"?"5x2":t==="N"?"Noche":t?"Turno "+t:"Sin definir";
+function prevTarja(){
+  const n=document.querySelectorAll("#tj-l input:checked").length,j=document.querySelectorAll("#tj-j input:checked").length,r=($("tj-anc").checked&&tjPlan&&Object.keys(tjPlan.anclas).length)||$("tj-jd").checked;
+  $("tj-prev").textContent=(n||j||r)?`Se agregarán o actualizarán ${pl(n,"operador","operadores")} y ${pl(j,"jefe de faena","jefes de faena")}${r?", y se guardarán los turnos y los jefes de cada día.":"."} Los controles ya programados se conservan.`:"No hay nada seleccionado.";
+  $("tj-ok").disabled=!(n||j||r)||!S.canWrite;
+}
+function abrirTarja(res){
+  const porNombre=new Map([...S.ops.values()].map(o=>[norm(o.nombre),o]));
+  const ops=res.ops.map(t=>{const ex=porNombre.get(norm(t.nombre));
+    return {...t,ex,estado:!ex?"nuevo":(ex.contrato===t.contrato&&ex.proceso===t.proceso&&(ex.turno===t.turno||!t.turno)?"igual":"cambia")}})
+    .sort((x,y)=>ordC(x.contrato,y.contrato)||(PIDX[x.proceso]-PIDX[y.proceso])||x.nombre.localeCompare(y.nombre,"es"));
+  const jefes=res.jefes.map(t=>{const ex=[...S.jefes.values()].find(j=>norm(j.nombre)===norm(t.nombre)&&j.contrato===t.contrato);
+    return {...t,ex,estado:!ex?"nuevo":(ex.turno===t.turno||!t.turno?"igual":"cambia")}})
+    .sort((x,y)=>ordC(x.contrato,y.contrato)||(x.turno||"Z").localeCompare(y.turno||"Z")||y.dias-x.dias);
+  tjPlan={ops,jefes,anclas:res.anclas,porDia:res.porDia,min:res.min,max:res.max};
+  const nd=Object.values(res.porDia).reduce((s,m)=>s+Object.keys(m).length,0);
+  $("tj-jd").checked=nd>0;$("tj-jd").disabled=!nd;
+  $("tj-jdl").textContent=nd?`Guardar los días que trabajó cada operador y quién fue jefe de faena cada día (${pl(nd,"día")} por contrato). Así el calendario y los indicadores muestran lo que pasó realmente.`:"La tarja no trae la columna USUARIO.";
+  const nu=ops.filter(t=>t.estado==="nuevo").length,ca=ops.filter(t=>t.estado==="cambia").length;
+  $("tj-s").textContent=`Jornadas${res.min?" entre el "+corta(res.min)+" y el "+corta(res.max):""}: ${pl(ops.length,"operador","operadores")} (${nu} nuevos, ${ca} con cambios) y ${pl(jefes.length,"jefe de faena","jefes de faena")}. Desmarca lo que no quieras traer.`;
+  const ac=Object.keys(res.anclas).sort(ordC);
+  $("tj-rot").innerHTML=ac.length?`<p class="h" style="padding:10px 10px 0;margin:0">Las jornadas de noche y las coberturas no son errores: la app guarda los días que trabajó cada operador y los respeta tal cual. El 5x5 solo se usa para ponerle letra a los turnos y para proyectar los días que todavía no tienen tarja.</p>
+    <table><thead><tr><th>Contrato</th><th>Cambios de turno (día)</th><th>Jornadas en el 5x5 de día</th><th>De noche</th><th>Coberturas o días extra</th></tr></thead><tbody>`+
+    ac.map(c=>{const a=res.anclas[c],r=a.res;return `<tr><td><strong>${esc(c)}</strong></td><td>${a.cambios.map(d=>`${corta(d)} (${turnoCon(a.ancla,d)})`).join(", ")}</td><td>${r.patron}</td><td>${r.noche}</td><td>${r.extra}${r.top.length?`<small>${r.top.map(x=>esc(corto(x[0]))+" ("+x[1]+")").join(", ")}</small>`:""}</td></tr>`}).join("")+`</tbody></table>`
+    :`<p class="h" style="padding:10px;margin:0">No se pudo reconocer una rotación 5x5 con estos datos. Puedes definirla a mano en la pestaña Turnos y jefes.</p>`;
+  $("tj-anc").checked=ac.length>0;$("tj-anc").disabled=!ac.length;
+  $("tj-l").innerHTML=`<table><thead><tr><th></th><th></th><th>Operador</th><th>Contrato</th><th>Proceso</th><th>Turno</th><th>Días</th><th>Estado</th></tr></thead><tbody>`+
+    ops.map((t,i)=>{const p=PROCESOS[PIDX[t.proceso]];
+      const est=t.estado==="nuevo"?"Nuevo":t.estado==="igual"?'<span class="ya">Ya está igual</span>':`<span class="cam">Cambia</span><small>hoy: ${esc(t.ex.contrato)}, ${PROCESOS[PIDX[t.ex.proceso]].n.toLowerCase()}, ${nomT(t.ex.turno).toLowerCase()}</small>`;
+      return `<tr class="p-${t.proceso}"><td class="pc"></td><td><input type="checkbox" data-i="${i}" aria-label="Traer a ${esc(t.nombre)}"${t.estado==="igual"?" disabled":" checked"}></td>
+       <td><strong>${esc(corto(t.nombre))}</strong><small>${esc(titulo(t.nombre))}</small>${t.otros.length?`<small>También trabajó en: ${esc(t.otros.join(", "))}</small>`:""}</td><td>${esc(t.contrato)}</td><td>${p.n}</td><td>${nomT(t.turno)}</td><td>${t.dias}${t.ult?`<small>último: ${corta(t.ult)}</small>`:""}</td><td>${est}</td></tr>`}).join("")+`</tbody></table>`;
+  $("tj-j").innerHTML=jefes.length?`<table><thead><tr><th></th><th>Jefe de faena</th><th>Contrato</th><th>Turno habitual</th><th>Días como jefe</th><th>Estado</th></tr></thead><tbody>`+
+    jefes.map((t,i)=>`<tr><td><input type="checkbox" data-i="${i}" aria-label="Traer a ${esc(t.nombre)}"${t.estado==="igual"?" disabled":" checked"}></td><td>${esc(t.nombre)}</td><td>${esc(t.contrato)}</td><td>${t.turno?"Turno "+t.turno:"Apoyo o reemplazo"}</td><td>${t.dias}</td>
+      <td>${t.estado==="nuevo"?"Nuevo":t.estado==="igual"?'<span class="ya">Ya está igual</span>':'<span class="cam">Cambia de turno</span>'}</td></tr>`).join("")+`</tbody></table>`
+    :`<p class="h" style="padding:10px;margin:0">La tarja no trae la columna USUARIO, así que no se pueden leer los jefes de faena.</p>`;
+  prevTarja();$("d-tj").showModal();
+}
+async function subirTarja(e){
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!window.XLSX){toast("No se pudo cargar el lector de Excel. Revisa la conexión y vuelve a abrir la página.");return}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});let res=null;
+    for(const n of wb.SheetNames){res=leerTarja(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:true}));if(res&&res.ops.length)break}
+    if(!res){toast("Ese archivo no parece la tarja: faltan las columnas OPERADOR, ACTIVIDAD y LÍNEA DE NEGOCIO.");return}
+    if(!res.ops.length){toast("La tarja no trae operadores con actividad reconocible.");return}
+    abrirTarja(res);
+  }catch(err){toast("No se pudo leer el archivo de la tarja.")}
+}
+$("tj-file").addEventListener("change",subirTarja);$("tj-file2").addEventListener("change",subirTarja);
+$("d-tj").addEventListener("change",prevTarja);
+$("tj-x").addEventListener("click",()=>$("d-tj").close());
+$("tj-ok").addEventListener("click",()=>{
+  if(!S.canWrite||!tjPlan)return;let nu=0,ac=0,nj=0;
+  document.querySelectorAll("#tj-l input:checked").forEach(c=>{const t=tjPlan.ops[+c.dataset.i];if(!t)return;
+    const ex=t.ex&&S.ops.get(t.ex.id);
+    if(ex){ex.contrato=t.contrato;ex.proceso=t.proceso;if(t.turno)ex.turno=t.turno;persist(ex.id);ac++}
+    else{guardarOp(mkOp({id:nuevoId(),nombre:t.nombre,contrato:t.contrato,proceso:t.proceso,turno:t.turno,tr:$("tj-jd").checked?t.tr:{}}));nu++}});
+  document.querySelectorAll("#tj-j input:checked").forEach(c=>{const t=tjPlan.jefes[+c.dataset.i];if(!t)return;
+    const ex=t.ex&&S.jefes.get(t.ex.id);
+    if(ex){ex.turno=t.turno;persist(ex.id,false,COLJ)}
+    else{const j=mkJefe({id:nuevoId("jf"),nombre:t.nombre,contrato:t.contrato,turno:t.turno});S.jefes.set(j.id,j);persist(j.id,false,COLJ)}nj++});
+  if($("tj-anc").checked&&Object.keys(tjPlan.anclas).length){for(const c in tjPlan.anclas)S.cfg.anclas[c]=tjPlan.anclas[c].ancla;persistCfg()}
+  if($("tj-jd").checked&&tjPlan.min){
+    const lim=addDays(tjPlan.max,-180),pt=new Map(tjPlan.ops.map(t=>[norm(t.nombre),t.tr]));
+    S.ops.forEach(o=>{const nt={},vt=o.tr||{};for(const k in vt)if(k>=lim&&(k<tjPlan.min||k>tjPlan.max))nt[k]=vt[k];
+      const t=pt.get(norm(o.nombre));if(t)for(const k in t)if(k>=lim)nt[k]=t[k];
+      if(JSON.stringify(nt)!==JSON.stringify(vt)){o.tr=nt;persist(o.id)}});
+  }
+  if($("tj-jd").checked&&tjPlan.porDia){
+    const idx=new Map(S.jd.nombres.map((n,i)=>[norm(n),i])),id=n=>{const k=norm(n);if(!idx.has(k)){idx.set(k,S.jd.nombres.length);S.jd.nombres.push(n)}return idx.get(k)};
+    for(const c in tjPlan.porDia){S.jd.d[c]=S.jd.d[c]||{};for(const f in tjPlan.porDia[c])S.jd.d[c][f]=tjPlan.porDia[c][f].map(id)}
+    persistJd();
+  }
+  $("d-tj").close();toast(`${pl(nu,"operador agregado","operadores agregados")}, ${ac} actualizados, ${pl(nj,"jefe de faena","jefes de faena")}`);
+});
+$("d-tj").addEventListener("close",()=>{renderPend=false;render()});
+
+/* ---------- indicadores: controles realizados, cumplimiento y brechas ---------- */
+const NEG=new Set(["NO","NO CUMPLE","N","FALSE","FALSO","INCUMPLE","NC"]),POS=new Set(["SI","CUMPLE","S","TRUE","VERDADERO","Y","YES"]),NAV=new Set(["N/A","NA","NO APLICA","-"]);
+const CRIT=[["turno","Dentro del mismo turno"],["semana","Dentro de la misma semana"],["dia","El mismo día programado"]];
+function mkReal(o){
+  if(!o||!Array.isArray(o.regs)||!Array.isArray(o.items))return null;
+  const regs=o.regs.filter(r=>r&&esISO(r.f)&&r.o).map(r=>({f:r.f,g:esISO(r.g)?r.g:"",o:String(r.o),j:String(r.j||""),c:String(r.c||""),p:PIDX[r.p]!==undefined?r.p:"",b:Array.isArray(r.b)?r.b.filter(Number.isInteger):[],n:+r.n||0}));
+  return {items:o.items.map(String),regs,archivo:String(o.archivo||""),subido:esISO(o.subido)?o.subido:""};
+}
+const realDocs=new Map();
+function setReal(real){
+  S.real=real;
+  if(!db){saveLocal();return}
+  const viejos=[...realDocs.keys()];realDocs.clear();
+  if(real){
+    const js=JSON.stringify(real.regs),n=Math.max(1,Math.ceil(js.length/120000));
+    realDocs.set("meta",{items:real.items,n,archivo:real.archivo,subido:real.subido});
+    for(let i=0;i<n;i++)realDocs.set("c"+i,{json:js.slice(i*120000,(i+1)*120000)});
+  }
+  viejos.forEach(id=>{if(!realDocs.has(id))persist(id,true,"realizados")});
+  realDocs.forEach((v,id)=>persist(id,false,"realizados"));
+}
+function onReal(s){
+  for(const k of dirty)if(k.startsWith("realizados/"))return;
+  for(const k of borrar)if(k.startsWith("realizados/"))return;
+  if(writing&&writing.startsWith("realizados/"))return;
+  realDocs.clear();s.docs.forEach(d=>{const x=d.data();if(x)realDocs.set(d.id,x)});
+  const m=realDocs.get("meta");let real=null;
+  if(m){let js="",ok=true;for(let i=0;i<(m.n||0);i++){const c=realDocs.get("c"+i);if(!c){ok=false;break}js+=c.json||""}
+    if(ok){try{real=mkReal({items:m.items,regs:JSON.parse(js),archivo:m.archivo,subido:m.subido})}catch(e){}}}
+  S.real=real;renderSuave();
+}
+function desdeDefecto(){const d=parse(HOY.slice(0,8)+"01");d.setUTCMonth(d.getUTCMonth()-1);return toISO(d)}
+/* búsqueda de personas por nombre: exacto, o todas las palabras del nombre más corto dentro del más largo */
+const normNom=s=>norm(String(s||"").replace(/\s-\s*FOR\b/gi," ").replace(/[^\p{L}\s]/gu," "));
+function buscador(lista){
+  const vistos=new Set(),idx=[];
+  lista.forEach(x=>{const k=normNom(x.nombre);if(k&&!vistos.has(k)){vistos.add(k);idx.push({k,t:new Set(k.split(" ")),x})}});
+  const cache=new Map();
+  return nombre=>{
+    const k=normNom(nombre);if(!k)return null;if(cache.has(k))return cache.get(k);
+    let r=idx.find(e=>e.k===k);
+    if(!r){const t=k.split(" ");const c=idx.filter(e=>{const [a,b]=t.length<=e.t.size?[t,e.t]:[[...e.t],new Set(t)];return a.length>=2&&a.every(w=>b.has(w))});if(c.length===1)r=c[0]}
+    r=r?r.x:null;cache.set(k,r);return r;
+  };
+}
+function ventana(o,f){
+  if(S.ind.crit==="dia")return [f,f];
+  const a=S.cfg.anclas[o.contrato];
+  if(S.ind.crit==="turno"&&esISO(a)){const i=addDays(f,-mod(diff(f,a),5));return [i,addDays(i,4)]}
+  const w=weekStart(f);return [w,addDays(w,6)];
+}
+function calcInd(){
+  const F=S.ind,mo=buscador([...S.ops.values()]),noRec=new Set(),regs=[];
+  (S.real?S.real.regs:[]).forEach(r=>{
+    if(r.f<F.desde||r.f>F.hasta)return;
+    const op=mo(r.o),c=op?op.contrato:r.c,p=op?op.proceso:r.p;if(!op)noRec.add(norm(r.o));
+    if(F.contrato!=="*"&&c!==F.contrato)return;
+    regs.push({f:r.f,o:r.o,j:r.j,b:r.b,op,c,p,usado:false,lag:esISO(r.g)?Math.max(0,diff(r.g,r.f)):null});
+  });
+  const corte=F.hasta<HOY?F.hasta:HOY,prog=[];
+  S.ops.forEach(o=>{if(F.contrato!=="*"&&o.contrato!==F.contrato)return;o.fechas.forEach(f=>{if(f<F.desde||f>corte)return;const retro=!!(o.cr&&o.cr[f]&&o.cr[f]>f);if(retro&&F.sinRetro)return;prog.push({o,f,ok:false,retro})})});
+  const porOp=new Map();regs.forEach(r=>{if(r.op){if(!porOp.has(r.op.id))porOp.set(r.op.id,[]);porOp.get(r.op.id).push(r)}});
+  porOp.forEach(l=>l.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0));
+  prog.forEach(x=>{const r=(porOp.get(x.o.id)||[]).find(r=>!r.usado&&r.f===x.f);if(r){r.usado=true;x.ok=true;x.dia=true;x.r=r;r.x=x}});
+  prog.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0).forEach(x=>{if(x.ok)return;const [a,b]=ventana(x.o,x.f),r=(porOp.get(x.o.id)||[]).find(r=>!r.usado&&r.f>=a&&r.f<=b);if(r){r.usado=true;x.ok=true;x.desp=r.f>x.f;x.r=r;r.x=x}});
+  const mj=buscador([...S.jefes.values(),...S.jd.nombres.map(n=>({nombre:n}))]);
+  prog.forEach(x=>{x.jn=jefePrincipal(x.o.contrato,x.f)||"Sin jefe asignado"});
+  regs.forEach(r=>{const j=mj(r.j);r.jn=j?j.nombre:(r.j?corto(r.j):"Sin registrar en la base")});
+  const jefes=[...new Set([...prog.map(x=>x.jn),...regs.map(r=>r.jn)])].sort((a,b)=>a.localeCompare(b,"es"));
+  if(F.jefe!=="*"&&!jefes.includes(F.jefe))F.jefe="*";
+  const fj=F.jefe==="*"?null:F.jefe;
+  return {regs:fj?regs.filter(r=>r.jn===fj):regs,prog:fj?prog.filter(x=>x.jn===fj):prog,noRec,jefes};
+}
+function agrupar(res,kp,kr){
+  const m=new Map(),g=k=>{if(!m.has(k))m.set(k,{k,esp:0,cum:0,rea:0,conB:0,br:0,tard:0,P:[],R:[]});return m.get(k)};
+  res.prog.forEach(x=>[].concat(kp(x)).forEach(k=>{const e=g(k);e.esp++;if(x.ok)e.cum++;e.P.push(x)}));
+  res.regs.forEach(r=>[].concat(kr(r)).forEach(k=>{if(k==null)return;const e=g(k);e.rea++;e.R.push(r);if(r.lag>0)e.tard++;if(r.b.length){e.conB++;e.br+=r.b.length}}));
+  return [...m.values()];
+}
+const pct=e=>e.esp?Math.round(e.cum/e.esp*100):null;
+const ordCum=(x,y)=>{const a=pct(x),b=pct(y);return (a===null)-(b===null)||(a-b)||(y.esp-x.esp)||(y.rea-x.rea)||String(x.k).localeCompare(String(y.k),"es")};
+const GRUPOS=[];
+function lineaGrupo(e,nombre){
+  const id=GRUPOS.push({nombre,P:e.P,R:e.R})-1,bt=(v,t)=>`<button type="button" class="lk" data-g="${id}" data-v="${v}">${t}</button>`;
+  if(!e.rea)return e.esp?`Sin controles realizados. ${bt("pend",pl(e.esp-e.cum,"programado sin realizar","programados sin realizar"))}`:"Sin controles en el período.";
+  const dp=e.R.filter(r=>r.x).length,fp=e.rea-dp,partes=[];
+  partes.push(bt("rea",pl(e.rea,"realizado","realizados"))+(e.esp||fp?` (${[dp?bt("dp",dp+" de lo programado"):"",fp?bt("fp",fp+" fuera de programa"):""].filter(Boolean).join(", ")})`:""));
+  if(e.conB)partes.push(bt("brecha",e.conB+" con brechas"));
+  if(e.tard)partes.push(bt("tarde",pl(e.tard,"registrado","registrados")+" después del día"));
+  if(e.esp>e.cum)partes.push(bt("pend",pl(e.esp-e.cum,"programado sin realizar","programados sin realizar")));
+  return partes.join(" · ");
+}
+function barras(l,etq){
+  if(!l.length)return `<p class="h" style="margin:0">Sin datos en el período.</p>`;
+  return `<div class="bars">`+l.map(e=>{const p=pct(e),nm=etq?etq(e.k):e.k;
+    return `<div class="br"><div class="bl">${esc(nm)}</div><div class="bb"><i class="${p===null?"":p>=90?"g":p>=60?"m":"b"}" style="width:${p||0}%"></i></div>
+      <div class="bv">${p===null?"<small>sin programados</small>":`<button type="button" class="lk" data-g="${GRUPOS.push({nombre:nm,P:e.P,R:e.R})-1}" data-v="prog"><b>${p}%</b> <small>${e.cum} de ${e.esp}</small></button>`}</div><div class="bx">${lineaGrupo(e,nm)}</div></div>`}).join("")+`</div>`;
+}
+/* detalle de los controles detrás de cada número */
+function abrirDetalle(id,v){
+  const g=GRUPOS[+id];if(!g)return;
+  const T={rea:"controles realizados",dp:"realizados de lo programado",fp:"realizados fuera de programa",brecha:"controles con brechas",tarde:"registrados después del día",pend:"programados sin realizar",prog:"controles programados"};
+  const its=S.real?S.real.items:[],prN=p=>PROCESOS[PIDX[p]]?PROCESOS[PIDX[p]].n:"";
+  let h="",n=0;
+  if(v==="prog"||v==="pend"){
+    const l=g.P.filter(x=>v==="prog"||!x.ok).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);n=l.length;
+    h=`<table><thead><tr><th>Programado</th><th>Operador</th><th>Contrato</th><th>Proceso</th><th>Jefe del día</th><th>Resultado</th></tr></thead><tbody>`+l.map(x=>`<tr><td>${corta(x.f)}</td><td>${esc(nomOp(x.o))}</td><td>${esc(x.o.contrato)}</td><td>${prN(x.o.proceso)}</td><td>${esc(x.jn)}</td>
+      <td>${!x.ok?'<span class="cam">No realizado</span>':x.r?(x.r.f===x.f?"Realizado el mismo día":`Realizado el ${corta(x.r.f)}`)+(x.r.b.length?`<small>${pl(x.r.b.length,"brecha")}</small>`:""):"Realizado"}${x.retro?"<small>programado después de su fecha</small>":""}</td></tr>`).join("")+`</tbody></table>`;
+  }else{
+    const l=g.R.filter(r=>v==="rea"||(v==="dp"&&r.x)||(v==="fp"&&!r.x)||(v==="brecha"&&r.b.length)||(v==="tarde"&&r.lag>0)).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);n=l.length;
+    h=`<table><thead><tr><th>Fecha</th><th>Operador</th><th>Contrato</th><th>Proceso</th><th>Registró</th><th>Programado</th><th>Brechas</th><th>Registro</th></tr></thead><tbody>`+l.map(r=>`<tr><td>${corta(r.f)}</td><td>${esc(r.op?nomOp(r.op):corto(r.o))}</td><td>${esc(r.c||"")}</td><td>${prN(r.p)}</td><td>${esc(r.jn)}</td>
+      <td>${r.x?(r.x.f===r.f?"Sí":"Sí, para el "+corta(r.x.f)):'<span class="ya">No</span>'}</td>
+      <td>${r.b.length?`<strong>${r.b.length}</strong><small>${r.b.map(i=>esc(String(its[i]||"").replace(/^[^·]*·\s*/,""))).join("<br>")}</small>`:'<span class="ya">Sin brechas</span>'}</td>
+      <td>${r.lag===null?"":r.lag>0?`<span class="cam">${pl(r.lag,"día","días")} después</span>`:"El mismo día"}</td></tr>`).join("")+`</tbody></table>`;
+  }
+  $("det-t").textContent=g.nombre;$("det-s").textContent=`${T[v][0].toUpperCase()+T[v].slice(1)}: ${n}, entre el ${corta(S.ind.desde)} y el ${corta(S.ind.hasta)}${S.ind.contrato!=="*"?", contrato "+S.ind.contrato:""}.`;
+  $("det-l").innerHTML=n?h:`<p class="h" style="padding:10px;margin:0">No hay controles en esta categoría.</p>`;
+  $("d-det").showModal();
+}
+function renderInd(){
+  GRUPOS.length=0;
+  const R=S.real,F=S.ind,cs=contratos();
+  if(!F.hasta)F.hasta=HOY;
+  if(!F.desde)F.desde=desdeDefecto();
+  $("i-desde").value=F.desde;$("i-hasta").value=F.hasta;$("i-retro").checked=F.sinRetro;
+  $("i-contrato").innerHTML=`<option value="*">Todos</option>`+cs.map(c=>`<option${c===F.contrato?" selected":""}>${esc(c)}</option>`).join("");
+  $("i-crit").innerHTML=CRIT.map(c=>`<option value="${c[0]}"${c[0]===F.crit?" selected":""}>${c[1]}</option>`).join("");
+  $("i-proc").innerHTML=`<option value="*">Todos los procesos</option>`+PROCESOS.map(p=>`<option value="${p.id}"${p.id===F.proc?" selected":""}>${p.n}</option>`).join("");
+  $("b-ibdel").hidden=!R||!S.canWrite;
+  const res=calcInd();
+  $("i-jefe").innerHTML=`<option value="*">Todos</option>`+res.jefes.map(j=>`<option${j===F.jefe?" selected":""}>${esc(j)}</option>`).join("");
+  if(R){const fs=R.regs.map(r=>r.f).sort();
+    $("ib-est").textContent=`Base cargada: ${R.archivo||"archivo"}, ${pl(R.regs.length,"control","controles")}${fs.length?" entre el "+corta(fs[0])+" y el "+corta(fs[fs.length-1]):""}.`+(res.noRec.size?` ${pl(res.noRec.size,"operador","operadores")} de la base no ${res.noRec.size===1?"está":"están"} en la lista de operadores; sus controles se cuentan como realizados, pero no calzan con la programación.`:"");
+  }else $("ib-est").textContent="Todavía no se ha cargado la base de controles realizados. Sin ella se muestran solo los controles programados.";
+  const esp=res.prog.length,cum=res.prog.filter(x=>x.ok).length,cDia=res.prog.filter(x=>x.dia).length,cDesp=res.prog.filter(x=>x.desp).length,cAntes=cum-cDia-cDesp,nRetro=res.prog.filter(x=>x.retro).length,
+    conReg=res.regs.filter(r=>r.lag!==null),tardeReg=conReg.filter(r=>r.lag>0),lagProm=tardeReg.length?tardeReg.reduce((s,r)=>s+r.lag,0)/tardeReg.length:0,rea=res.regs.length,fuera=res.regs.filter(r=>!r.usado).length,conB=res.regs.filter(r=>r.b.length).length,br=res.regs.reduce((s,r)=>s+r.b.length,0);
+  const pg=esp?Math.round(cum/esp*100):null;
+  $("i-kpi").innerHTML=`<div class="${pg!==null&&pg<60?"warn":""}"><b>${pg===null?"Sin programados":pg+"% de cumplimiento"}</b><span>${pg===null?"No hay controles programados hasta hoy en el período.":`${cum} de ${pl(esp,"control programado","controles programados")} se ${cum===1?"realizó":"realizaron"}${cum?`: ${cDia} el mismo día${cDesp?", "+cDesp+" después del día":""}${cAntes?", "+cAntes+" antes del día":""}`:""}.`}${nRetro?` Incluye ${pl(nRetro,"control programado","controles programados")} después de su fecha.`:""}</span></div>
+    <div><b>${pl(rea,"control realizado","controles realizados")}</b><span>en el período, según la base cargada.</span></div>
+    <div><b>${fuera} fuera de programa</b><span>realizados que no calzan con un control programado.</span></div>
+    <div class="${tardeReg.length?"warn":""}"><b>${conReg.length?pl(tardeReg.length,"registro tardío","registros tardíos"):"Sin fecha de registro"}</b><span>${conReg.length?(tardeReg.length?`de ${conReg.length} controles se registraron después del día en que se hicieron (en promedio ${lagProm.toFixed(1).replace(".",",")} días después).`:"Todos los controles se registraron el mismo día.")+"":"La base no trae la fecha de registro."}</span></div>
+    <div class="${conB?"warn":""}"><b>${pl(br,"brecha")}</b><span>${rea?`en ${conB} de ${rea} controles (${Math.round(conB/rea*100)}%).`:"sin controles realizados en el período."}</span></div>`;
+  // brechas más repetidas
+  const cnt=new Map();let base=0;
+  res.regs.forEach(r=>{if(F.proc!=="*"&&r.p!==F.proc)return;base++;r.b.forEach(i=>cnt.set(i,(cnt.get(i)||0)+1))});
+  const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12),mx=top.length?top[0][1]:1;
+  $("i-br").innerHTML=!R?`<p class="h" style="margin:0">Carga la base de controles realizados para ver las brechas.</p>`:!top.length?`<p class="h" style="margin:0">No hay brechas registradas en el período${F.proc!=="*"?" para este proceso":""}.</p>`:
+    `<div class="bars brk">`+top.map(([i,n])=>`<div class="br"><div class="bl">${esc(R.items[i]||"Ítem "+(i+1))}</div><div class="bb"><i class="b" style="width:${Math.round(n/mx*100)}%"></i></div><div class="bv"><b>${n}</b> <small>${Math.round(n/base*100)}% de los controles</small></div></div>`).join("")+`</div>`;
+  // cumplimiento por jefe, contrato y proceso
+  const lj=agrupar(res,x=>x.jn,r=>r.jn);
+  $("i-jef").innerHTML=barras(lj.sort(ordCum));
+  $("i-con").innerHTML=barras(agrupar(res,x=>x.o.contrato,r=>r.c||"Sin contrato").sort((x,y)=>ordC(x.k,y.k)));
+  $("i-pro").innerHTML=barras(agrupar(res,x=>x.o.proceso,r=>r.p||null).sort((x,y)=>PIDX[x.k]-PIDX[y.k]),k=>PROCESOS[PIDX[k]]?PROCESOS[PIDX[k]].n:k);
+  // por operador
+  const po=new Map(),g=(id,o,nom)=>{if(!po.has(id))po.set(id,{k:id,o,nom,esp:0,cum:0,rea:0,conB:0,bs:new Map()});return po.get(id)};
+  res.prog.forEach(x=>{const e=g(x.o.id,x.o,nomOp(x.o));e.esp++;if(x.ok)e.cum++});
+  res.regs.forEach(r=>{const e=r.op?g(r.op.id,r.op,nomOp(r.op)):g("x:"+normNom(r.o),null,corto(r.o));e.rea++;if(r.b.length)e.conB++;r.b.forEach(i=>e.bs.set(i,(e.bs.get(i)||0)+1))});
+  const lo=[...po.values()].sort(ordCum);
+  $("i-ops-tit").textContent=`Por operador (${lo.length})`;
+  $("i-ops").innerHTML=!lo.length?`<p class="h" style="margin:0">Sin controles programados ni realizados en el período.</p>`:
+    `<table class="ops" style="min-width:760px"><thead><tr><th></th><th>Operador</th><th>Contrato</th><th>Proceso</th><th>Programados</th><th>Cumplidos</th><th>Cumplimiento</th><th>Realizados</th><th>Con brechas</th><th>Brecha más repetida</th></tr></thead><tbody>`+
+    lo.map(e=>{const p=pct(e),t=[...e.bs.entries()].sort((a,b)=>b[1]-a[1])[0];
+      return `<tr class="${e.o?"p-"+e.o.proceso:""}"><td class="pc"></td><td>${esc(e.nom)}${e.o?"":"<br><small style=\"color:var(--muted)\">no está en la lista de operadores</small>"}</td><td>${e.o?esc(e.o.contrato):""}</td><td>${e.o?PROCESOS[PIDX[e.o.proceso]].n:""}</td>
+        <td class="n">${e.esp}</td><td class="n">${e.cum}</td><td class="n">${p===null?"":`<span class="pc2 ${p>=90?"g":p>=60?"m":"b"}">${p}%</span>`}</td><td class="n">${e.rea}</td><td class="n">${e.conB}</td><td style="font-size:13px">${t?esc(S.real.items[t[0]]||"")+" ("+t[1]+")":""}</td></tr>`}).join("")+`</tbody></table>`;
+}
+["i-desde","i-hasta"].forEach(id=>$(id).addEventListener("change",e=>{if(esISO(e.target.value)){S.ind[id==="i-desde"?"desde":"hasta"]=e.target.value;renderInd()}}));
+$("i-contrato").addEventListener("change",e=>{S.ind.contrato=e.target.value;renderInd()});
+$("i-jefe").addEventListener("change",e=>{S.ind.jefe=e.target.value;renderInd()});
+$("v-ind").addEventListener("click",e=>{const b=e.target.closest("button.lk[data-g]");if(b)abrirDetalle(b.dataset.g,b.dataset.v)});
+$("det-x").addEventListener("click",()=>$("d-det").close());
+$("i-crit").addEventListener("change",e=>{S.ind.crit=e.target.value;renderInd()});
+$("i-retro").addEventListener("change",e=>{S.ind.sinRetro=e.target.checked;renderInd()});
+$("i-proc").addEventListener("change",e=>{S.ind.proc=e.target.value;renderInd()});
+$("b-ibdel").addEventListener("click",()=>{if(!S.canWrite||!confirm("Se quitará la base de controles realizados. La programación no se toca. ¿Continuar?"))return;setReal(null);render();toast("Base de controles realizados quitada")});
+
+/* lectura de la base de controles realizados (formulario Control de proceso) */
+let ibPlan=null;
+function fechaFmt(v,fmt){
+  if(v instanceof Date||typeof v==="number")return fechaDe(v);
+  const s=String(v==null?"":v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+pad(m[2])+"-"+pad(m[3]);
+  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(!m)return "";
+  const y=m[3].length===2?"20"+m[3]:m[3],d=fmt==="mdy"?+m[2]:+m[1],mo=fmt==="mdy"?+m[1]:+m[2];
+  return mo>=1&&mo<=12&&d>=1&&d<=31?y+"-"+pad(mo)+"-"+pad(d):"";
+}
+function analizarBase(filas,archivo){
+  filas=filas.map(r=>(r||[]).map(c=>c instanceof Date?c:(c==null?"":typeof c==="string"?c.trim():c)));
+  let hi=-1;for(let i=0;i<Math.min(filas.length,15);i++)if(filas[i].filter(c=>c!=="").length>=4){hi=i;break}
+  if(hi<0)return null;
+  const H=filas[hi].map(c=>String(c)),rows=filas.slice(hi+1).filter(r=>r.some(c=>c!=="")),nc=H.length,hn=H.map(norm);
+  if(!rows.length)return null;
+  const mo=buscador([...S.ops.values()]),mj=buscador([...S.jefes.values()]);
+  const st=H.map((h,i)=>{let n=0,sn=0,fe=0,op=0,jf=0;
+    rows.forEach(r=>{const v=r[i];if(v===""||v==null)return;n++;
+      if(v instanceof Date){fe++;return}
+      const k=norm(v);if(NEG.has(k)||POS.has(k)||NAV.has(k)||v===true||v===false)sn++;
+      else if(/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(String(v)))fe++;
+      else if(typeof v==="string"&&v.length>4){if(mo(v))op++;if(mj(v))jf++}});
+    return {n,sn,fe,op,jf}});
+  const por=(k,pref)=>{let b=-1,bs=0;st.forEach((s,i)=>{if(!s.n)return;const v=s[k]/s.n+(pref&&pref.some(w=>hn[i].includes(w))?.5:0);if(v>bs&&s[k]/s.n>=.3){bs=v;b=i}});return b};
+  const hd=ws=>hn.findIndex(h=>ws.some(w=>h.includes(w)));
+  let f=hn.findIndex(h=>h==="FECHA"||h==="FECHA CONTROL"||h==="FECHA DEL CONTROL");if(f<0)f=por("fe",["FECHA"]);if(f<0)f=hd(["FECHA"]);
+  const os=hn.map((h,i)=>h.includes("OPERADOR")?i:-1).filter(i=>i>=0);
+  let o=os.length>1?-2:hd(["OPERADOR"]);if(o===-1)o=por("op");
+  let j=hd(["JEFE","EVALUADOR","SUPERVISOR","CONTROLADOR","REALIZADO POR","RESPONSABLE","USUARIO"]);if(j<0||j===o||os.includes(j))j=por("jf");
+  let g=-1;
+  hn.forEach((h,i)=>{if(g>=0||i===f)return;const n=rows.filter(r=>r[i]!=="").length,k=rows.filter(r=>/(20\d{6})/.test(String(r[i]))).length;if(n&&k/n>=.5&&(h.includes("FOLIO")||h.includes("REGISTRO")||h.includes("MARCA")))g=i});
+  if(g<0)g=hn.findIndex((h,i)=>i!==f&&(h.includes("FECHA DE REGISTRO")||h.includes("MARCA TEMPORAL")||h.includes("FECHA REGISTRO")||h.includes("CREACION")));
+  let c=hd(["CONTRATO"]);if(c<0)c=hd(["LINEA"]);if(c<0)c=hn.findIndex(h=>h.includes("FAENA")&&!h.includes("JEFE"));
+  const p=hd(["PROCESO","ACTIVIDAD"]);
+  const items=[];st.forEach((s,i)=>{if(s.n&&s.sn/s.n>=.8&&![f,o,j,c,p,g].includes(i)&&!os.includes(i))items.push(i)});
+  let dmy=0,mdy=0;if(f>=0)rows.forEach(r=>{const m=String(r[f]).match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-]\d{2,4}/);if(m){if(+m[1]>12)dmy++;if(+m[2]>12)mdy++}});
+  return {H,rows,archivo,os,g:{f,o,j,c:j===c?-1:c,p,g,items,fmt:mdy>dmy?"mdy":"dmy"}};
+}
+function construirBase(){
+  const P=ibPlan,v=id=>+$(id).value,f=v("ib-f"),o=v("ib-o"),j=v("ib-j"),c=v("ib-c"),p=v("ib-p"),gr=v("ib-g"),fmt=$("ib-fmt").value;
+  const opDe=r=>{if(o>=0)return r[o];for(const i of P.os)if(String(r[i]||"").trim())return r[i];return ""};
+  const regDe=x=>{if(x instanceof Date||typeof x==="number")return fechaDe(x);const m=String(x||"").match(/(20\d{2})(\d{2})(\d{2})/);if(m&&+m[2]>=1&&+m[2]<=12)return m[1]+"-"+m[2]+"-"+m[3];return fechaFmt(x,fmt)};
+  const its=[...document.querySelectorAll("#ib-items input:checked")].map(x=>+x.dataset.i),regs=[];let malas=0;
+  P.rows.forEach(r=>{
+    const fe=f>=0?fechaFmt(r[f],fmt):"",op=String(opDe(r)||"").replace(/\s+/g," ").trim();
+    if(!fe||!op){malas++;return}
+    const b=[];let n=0;its.forEach((ci,k)=>{const x=r[ci],kx=x===true?"SI":x===false?"NO":norm(x);if(NEG.has(kx)){b.push(k);n++}else if(POS.has(kx))n++});
+    const lin=c>=0?norm(r[c]):"";
+    regs.push({f:fe,g:gr>=0?regDe(r[gr]):"",o:op,j:j>=0?String(r[j]||"").replace(/\s+/g," ").trim():"",c:LINEAS[lin]||lin,p:p>=0?(procDe(r[p])||""):"",b,n});
+  });
+  const etq=its.map(i=>{const h=String(P.H[i]).replace(/\s+/g," ").trim();if(p<0)return h;const cnt={};
+    P.rows.forEach(r=>{if(String(r[i]).trim()){const q=procDe(r[p]);if(q)cnt[q]=(cnt[q]||0)+1}});
+    const q=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return q?PROCESOS[PIDX[q]].n+" · "+h:h});
+  return {items:etq,regs,malas};
+}
+function prevBase(){
+  const x=construirBase(),mo=buscador([...S.ops.values()]),ns=[...new Set(x.regs.map(r=>normNom(r.o)))],rec=ns.filter(n=>mo(n)).length,fs=x.regs.map(r=>r.f).sort();
+  $("ib-prev").textContent=x.regs.length?`${pl(x.regs.length,"control","controles")} entre el ${larga(fs[0])} y el ${larga(fs[fs.length-1])}. ${rec} de ${pl(ns.length,"operador","operadores")} se reconocen en la lista. ${pl(x.items.length,"ítem","ítems")} evaluados y ${pl(x.regs.reduce((s,r)=>s+r.b.length,0),"brecha")}.`+(x.malas?` ${pl(x.malas,"fila")} sin fecha u operador no se cargarán.`:"")
+    :"Con estas columnas no se reconoce ningún control. Revisa cuál es la columna de fecha y cuál la del operador.";
+  $("ib-ok").disabled=!x.regs.length||!S.canWrite;
+}
+function abrirBase(P){
+  ibPlan=P;const op=(sel,opc)=>`${opc?'<option value="-1">(no viene en la base)</option>':""}`+P.H.map((h,i)=>`<option value="${i}"${i===sel?" selected":""}>${esc(h||"Columna "+(i+1))}</option>`).join("");
+  $("ib-s").textContent=`${P.archivo}: ${pl(P.rows.length,"fila")} y ${P.H.length} columnas. Revisa que cada dato salga de la columna correcta.`;
+  $("ib-f").innerHTML=op(P.g.f,P.g.f<0);
+  $("ib-o").innerHTML=(P.os.length>1?`<option value="-2"${P.g.o===-2?" selected":""}>Columnas de operador por proceso (${P.os.length})</option>`:"")+op(P.g.o,P.g.o===-1);
+  $("ib-g").innerHTML=op(P.g.g,true);$("ib-j").innerHTML=op(P.g.j,true);$("ib-c").innerHTML=op(P.g.c,true);$("ib-p").innerHTML=op(P.g.p,true);$("ib-fmt").value=P.g.fmt;
+  const set=new Set(P.g.items);
+  $("ib-items").innerHTML=P.H.map((h,i)=>`<label class="check" style="min-height:30px;align-items:flex-start"><input type="checkbox" data-i="${i}"${set.has(i)?" checked":""} style="margin-top:3px;flex:none"> <span>${esc(h||"Columna "+(i+1))}</span></label>`).join("");
+  prevBase();$("d-ib").showModal();
+}
+$("ib-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    let filas;
+    if(/\.(csv|txt)$/i.test(f.name))filas=aFilas(await f.text());
+    else if(window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});filas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:true})}
+    else{toast("No se pudo cargar el lector de Excel. Revisa la conexión y vuelve a abrir la página.");return}
+    const P=analizarBase(filas,f.name);
+    if(!P){toast("No se encontraron filas con datos en ese archivo.");return}
+    abrirBase(P);
+  }catch(err){toast("No se pudo leer el archivo.")}
+});
+$("d-ib").addEventListener("change",prevBase);
+$("ib-x").addEventListener("click",()=>$("d-ib").close());
+$("ib-ok").addEventListener("click",()=>{
+  if(!S.canWrite||!ibPlan)return;const x=construirBase();if(!x.regs.length)return;
+  setReal(mkReal({items:x.items,regs:x.regs,archivo:ibPlan.archivo,subido:HOY}));
+  const fs=x.regs.map(r=>r.f).sort();S.ind.hasta=fs[fs.length-1]>HOY?fs[fs.length-1]:HOY;S.ind.desde=fs[fs.length-1]<desdeDefecto()?addDays(fs[fs.length-1],-30):desdeDefecto();
+  $("d-ib").close();toast(`${pl(x.regs.length,"control realizado cargado","controles realizados cargados")}`);
+});
+$("d-ib").addEventListener("close",()=>{ibPlan=null;renderPend=false;render()});
+
+/* ---------- exportar ---------- */
+async function guardarArchivo(nombre,blob){
+  let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:nombre,data:blob});toast("Archivo exportado")}catch(e){if(e&&e.code!=="declined"&&e.code!=="dismissed")toast("No se pudo exportar el archivo")}return}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  catch(e){toast("No se pudo exportar el archivo")}
+}
+$("b-exp").addEventListener("click",()=>{
+  calcCortos();
+  const ops=[...S.ops.values()].sort((x,y)=>x.contrato.localeCompare(y.contrato)||nomOp(x).localeCompare(nomOp(y),"es"));
+  const pn=id=>PROCESOS[PIDX[id]].n;
+  const filas=[];
+  ops.forEach(o=>o.fechas.forEach(f=>{const t=turnoDe(o.contrato,f);
+    filas.push([f.replace(/-/g,"")+"|"+norm(o.nombre),f,weekStart(f),o.contrato,pn(o.proceso),nomOp(o),titulo(o.nombre),o.foco?"Sí":"No",nomT(o.turno),t,jefeDia(o.contrato,f).n.join(" / "),enTurno(o,f)?"No":"Sí"])}));
+  if(!filas.length){toast("Todavía no hay controles programados para exportar");return}
+  filas.sort((x,y)=>(x[1]+x[3]+x[5]).localeCompare(y[1]+y[3]+y[5]));
+  const prog=[["Clave","Fecha","Semana (lunes)","Contrato","Proceso","Operador","Nombre completo","Foco","Turno del operador","Turno del día","Jefe de faena","Operador no trabaja ese día"],...filas];
+  const lista=[["Operador","Nombre completo","Contrato","Proceso","Turno","Foco","Controles programados","Próximo control"]];
+  ops.forEach(o=>lista.push([nomOp(o),titulo(o.nombre),o.contrato,pn(o.proceso),nomT(o.turno),o.foco?"Sí":"No",o.fechas.length,o.fechas.find(f=>f>=HOY)||""]));
+  const dias=rango(),ini=dias[0]<HOY?dias[0]:HOY,fin=dias[dias.length-1]>filas[filas.length-1][1]?dias[dias.length-1]:filas[filas.length-1][1];
+  const tur=[["Contrato","Fecha","Turno","Jefe de faena","Origen"]];
+  [...new Set([...Object.keys(S.cfg.anclas),...Object.keys(S.jd.d)])].sort(ordC).forEach(c=>{
+    for(let d=ini;d<=fin;d=addDays(d,1)){const j=jefeDia(c,d);tur.push([c,d,turnoDe(c,d),j.n.join(" / "),j.n.length?(j.real?"Tarja":"Proyectado"):""])}});
+  const jef=[["Jefe de faena","Contrato","Turno"]];
+  [...S.jefes.values()].sort((x,y)=>ordC(x.contrato,y.contrato)||x.nombre.localeCompare(y.nombre,"es")).forEach(j=>jef.push([j.nombre,j.contrato,j.turno||"Apoyo o reemplazo"]));
+  const nombre="programacion-controles-"+HOY;
+  if(window.XLSX){
+    const wb=XLSX.utils.book_new(),hoja=(n,aoa,w)=>{const s=XLSX.utils.aoa_to_sheet(aoa);s["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,s,n)};
+    hoja("Programacion",prog,[34,12,14,10,13,22,34,6,12,10,30,14]);hoja("Operadores",lista,[22,34,10,13,10,6,20,15]);
+    if(tur.length>1)hoja("Jefes por dia",tur,[10,12,8,34,12]);if(jef.length>1)hoja("Jefes",jef,[30,10,18]);
+    guardarArchivo(nombre+".xlsx",new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  }else{
+    const csv="\ufeff"+prog.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+    guardarArchivo(nombre+".csv",new Blob([csv],{type:"text/csv"}));
+  }
+});
+
+$("cob-max").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=1&&v<=40)){e.target.value=S.cfg.max;return}if(v===S.cfg.max)return;if(!S.canWrite){e.target.value=S.cfg.max;return}S.cfg.max=v;persistCfg();render();toast(`Máximo: ${pl(v,"control","controles")} por jefe en un turno`)});
+render();iniciar();
+})();
+</script>
+</body>
+</html>
