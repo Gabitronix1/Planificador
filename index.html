@@ -592,10 +592,10 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   <section id="v-acc" hidden>
     <div class="card">
       <h2>Accesos al planificador</h2>
-      <p class="h">Las cuentas son las mismas de la app de Flota Menor. El jefe CDG y el jefe de maquinarias administran el planificador automáticamente. <b>Ver</b> permite mirar sin cambiar nada; <b>Programar</b> permite editar; <b>Administrar</b> además da acceso a esta pestaña.</p>
+      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Programar</b> (editar) o <b>Administrar</b> (editar y manejar esta pestaña), o quitas el acceso. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
       <div class="row" style="margin-bottom:12px">
         <label class="f grow"><span>Buscar persona</span><input type="search" id="acc-q" placeholder="Nombre, RUT o correo" data-keep></label>
-        <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Con acceso o solicitud</option><option value="todos">Todas las cuentas</option></select></label>
+        <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Pueden programar o administrar, y solicitudes</option><option value="sin">Sin acceso</option><option value="todos">Todas las cuentas</option></select></label>
         <button class="btn" type="button" id="acc-re">Actualizar</button>
       </div>
       <div class="accw" id="acc-l"><p class="h">Cargando…</p></div>
@@ -1046,7 +1046,7 @@ async function entrar(){
   if(error)throw error;
   const acc=data||{},nombre=acc.nombre?titulo(acc.nombre):"";
   if(!acc.nivel){
-    A("a-sin-t").innerHTML=(nombre?"Hola, <b>"+esc(nombre)+"</b>. ":"")+"Tu cuenta todavía no tiene acceso al planificador. Elige qué necesitas y envía la solicitud.";
+    A("a-sin-t").innerHTML=(nombre?"Hola, <b>"+esc(nombre)+"</b>. ":"")+"Tu cuenta no tiene acceso al planificador. Si lo necesitas, elige qué y envía la solicitud.";
     const ok=A("a-sin-ok");ok.hidden=!acc.pendiente;ok.textContent=acc.pendiente?"Ya tienes una solicitud pendiente. Puedes cambiarla o esperar a que la aprueben.":"";
     A("a-sol-ok").textContent=acc.pendiente?"Actualizar solicitud":"Solicitar acceso";
     pantalla("a-sin");return;
@@ -1110,26 +1110,26 @@ async function cargarAcc(){
 function renderAcc(){if(ACC)pintarAcc();cargarAcc()}
 function pintarAcc(){
   const q=norm($("acc-q").value),f=$("acc-f").value;
-  let l=ACC.filter(u=>f==="todos"||u.nivel||u.solicitud_nivel);
+  let l=ACC.filter(u=>f==="todos"||(f==="sin"?!u.nivel:(u.nivel==="editor"||u.nivel==="admin"||u.solicitud_nivel)));
   if(q)l=l.filter(u=>norm((u.nombre||"")+" "+(u.usuario||"")+" "+rolTxt(u.rol)).includes(q));
   const pend=ACC.filter(u=>u.solicitud_nivel).length;
-  if(!l.length){$("acc-l").innerHTML='<p class="h">'+(q?"Nadie coincide con la búsqueda.":"Todavía nadie tiene acceso ni solicitudes. Cambia “Mostrar” a “Todas las cuentas” para dar acceso directo.")+'</p>';return}
+  if(!l.length){$("acc-l").innerHTML='<p class="h">'+(q?"Nadie coincide con la búsqueda.":f==="sin"?"Nadie tiene el acceso quitado.":"Nadie más tiene permisos para programar. Cambia “Mostrar” a “Todas las cuentas” para dárselos a alguien.")+'</p>';return}
   const opt=(v,t,sel)=>`<option value="${v}"${sel===v?" selected":""}>${t}</option>`;
   $("acc-l").innerHTML=(pend?`<p class="h" style="margin:0 0 8px"><span class="pill w">${pl(pend,"solicitud pendiente","solicitudes pendientes")}</span></p>`:"")+
   `<table class="acc"><thead><tr><th>Persona</th><th>Usuario</th><th>Rol en Flota Menor</th><th>Solicitud</th><th>Acceso al planificador</th></tr></thead><tbody>`+
   l.map(u=>{
-    const n=u.nombre?titulo(u.nombre):"(sin nombre)",nv=u.nivel||"";
+    const n=u.nombre?titulo(u.nombre):"(sin nombre)",nv=u.nivel||"ninguno";
     const sol=u.solicitud_nivel?`<div class="sol"><span class="pill w">Pide ${esc(NIVEL_TXT[u.solicitud_nivel]||u.solicitud_nivel)}</span>`+
       `<button class="btn" type="button" data-apr="${u.user_id}" data-n="${esc(u.solicitud_nivel)}">Aprobar</button><button class="btn danger" type="button" data-rch="${u.user_id}">Rechazar</button></div>`+
       (u.solicitud_mensaje?`<small>“${esc(u.solicitud_mensaje)}”</small>`:"")+(u.solicitud_fecha?`<small>${corta(String(u.solicitud_fecha).slice(0,10))}</small>`:""):"";
     const ctl=u.nivel_auto?`<span class="pill">Administrar</span><small>Automático por su rol</small>`:
-      `<select data-uid="${u.user_id}" aria-label="Acceso de ${esc(n)}">${opt("","Sin acceso",nv)}${opt("lector","Ver",nv)}${opt("editor","Programar",nv)}${opt("admin","Administrar",nv)}</select>`;
+      `<select data-uid="${u.user_id}" aria-label="Acceso de ${esc(n)}">${opt("ninguno","Sin acceso",nv)}${opt("lector","Ver",nv)}${opt("editor","Programar",nv)}${opt("admin","Administrar",nv)}</select>`;
     return `<tr class="${u.solicitud_nivel?"pend":""}"><td><b>${esc(n)}</b></td><td>${esc(u.usuario||"")}</td><td>${esc(rolTxt(u.rol))}</td><td>${sol}</td><td>${ctl}</td></tr>`;
   }).join("")+`</tbody></table>`;
 }
 async function setAcceso(uid,nivel,nombre){
   try{const {error}=await sb.rpc("plan_set_acceso",{p_user:uid,p_nivel:nivel});if(error)throw error;
-    toast(nivel?`${nombre}: acceso “${NIVEL_TXT[nivel]}”`:`${nombre}: sin acceso`)}
+    toast(nivel&&nivel!=="ninguno"?`${nombre}: acceso “${NIVEL_TXT[nivel]}”`:`${nombre}: sin acceso`)}
   catch(e){toast("No se pudo cambiar el acceso: "+msgAuth(e))}
   await cargarAcc();
 }
@@ -1138,7 +1138,7 @@ $("acc-l").addEventListener("change",e=>{const s=e.target.closest("select[data-u
 $("acc-l").addEventListener("click",e=>{
   const a=e.target.closest("[data-apr]"),r=e.target.closest("[data-rch]");
   if(a)setAcceso(a.dataset.apr,a.dataset.n,nomUid(a.dataset.apr));
-  else if(r)setAcceso(r.dataset.rch,"",nomUid(r.dataset.rch));
+  else if(r)setAcceso(r.dataset.rch,"lector",nomUid(r.dataset.rch));
 });
 $("acc-q").addEventListener("input",()=>{if(ACC)pintarAcc()});
 $("acc-f").addEventListener("change",()=>{if(ACC)pintarAcc()});
