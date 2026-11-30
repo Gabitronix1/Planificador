@@ -332,6 +332,10 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
 .pill.w{background:var(--warn-bg);color:var(--warn)}
 @media (max-width:520px){.auth .dos{grid-template-columns:1fr}.auth .box{padding:20px 16px}.usr b{max-width:14ch}}
+/* exportar imagen */
+.pngv{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:#ECF0EC;max-height:min(52vh,560px);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:8px}
+.pngv img{max-width:100%;height:auto;display:block;box-shadow:0 2px 10px rgba(22,48,42,.12)}
+.pngv p{color:var(--muted);margin:24px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -438,6 +442,7 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
       <label class="check"><input type="checkbox" id="f-jefes"> Mostrar jefes de faena</label>
       <div class="row spacer">
         <button class="btn" id="b-rep">Repetir programación</button>
+        <button class="btn" id="b-png">Exportar imagen</button>
         <button class="btn primary" id="b-exp">Exportar a Excel</button>
       </div>
     </div>
@@ -629,6 +634,24 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </dialog>
 
 <!-- diálogo repetir -->
+<dialog id="d-png" class="wide">
+  <div class="dlg">
+    <h2>Exportar imagen de la programación</h2>
+    <p class="h">Una imagen del calendario solo con los operadores que tienen controles en el período, con los filtros de contrato y proceso que tienes puestos. Sirve para mandarla por WhatsApp o correo.</p>
+    <div class="row">
+      <label class="f"><span>Desde</span><input type="date" id="png-a"></label>
+      <label class="f"><span>Hasta</span><input type="date" id="png-b"></label>
+      <label class="check"><input type="checkbox" id="png-j" checked> Mostrar jefe de faena y controles por turno de jefe</label>
+    </div>
+    <div class="prev" id="png-prev"></div>
+    <div class="pngv" id="png-v"><p>Preparando…</p></div>
+    <div class="foot" style="margin-top:14px">
+      <button class="btn" type="button" id="png-x">Cerrar</button>
+      <button class="btn primary" type="button" id="png-ok">Descargar PNG</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="d-rep">
   <form method="dialog">
     <h2>Repetir programación</h2>
@@ -2266,6 +2289,170 @@ $("b-exp").addEventListener("click",()=>{
     guardarArchivo(nombre+".csv",new Blob([csv],{type:"text/csv"}));
   }
 });
+
+
+/* ---------- exportar imagen (PNG) del calendario, solo operadores con controles ---------- */
+const PNGC={bg:"#FFFFFF",ink:"#16302A",muted:"#5A6D66",line:"#D2DAD4",band:"#F4F7F4",we:"#E6ECE7",accent:"#0F5C4A",tA:"#CFE6DD",tB:"#F4E4BF",
+  warn:"#A34A00",warnBg:"#FFF0D2",bad:"#B3261E",ok:"#1F7A4D",hatch:"rgba(22,48,42,.20)",
+  volteo:"#2E7D4F",madereo:"#A5532B",trozado:"#2A69A8",clasificado:"#7B4BA0"};
+function pngDatos(a,b){
+  const prev=S.soloSin;S.soloSin=false;const todos=visibles(a,b);S.soloSin=prev;
+  const ops=todos.filter(o=>o._n>0),dias=[];
+  for(let d=a;d<=b;d=addDays(d,1))dias.push(d);
+  const porC=new Map();ops.forEach(o=>{if(!porC.has(o.contrato))porC.set(o.contrato,[]);porC.get(o.contrato).push(o)});
+  return {ops,dias,porC,cs:contratos().filter(c=>porC.has(c)),total:ops.reduce((s,o)=>s+o._n,0)};
+}
+function pngRangoDefecto(){
+  const a0=S.desde,b0=addDays(S.desde,S.hor-1);
+  const prev=S.soloSin;S.soloSin=false;const l=visibles(a0,b0);S.soloSin=prev;
+  let mn="",mx="";l.forEach(o=>o.fechas.forEach(f=>{if(f>=a0&&f<=b0){if(!mn||f<mn)mn=f;if(f>mx)mx=f}}));
+  return mn?[mn,mx]:[a0,b0];
+}
+function dibujarPNG(a,b,conJefes){
+  const D=pngDatos(a,b);if(!D.ops.length)return null;
+  const F='"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const LW=236,CW=26,RH=26,HEAD=86,MR=22,DR=34,TR=22,GR=28,CR=26,FOOT=56,PAD=24;
+  const nd=D.dias.length;
+  let alto=HEAD+MR+DR+TR;
+  D.cs.forEach(c=>{alto+=GR+(conJefes?CR:0)+D.porC.get(c).length*RH+8});
+  const ancho=Math.max(860,PAD*2+LW+nd*CW),SC=2;
+  const mx=document.createElement("canvas").getContext("2d"),mw=(t,w,sz,it)=>{mx.font=(it?"italic ":"")+w+" "+sz+"px "+F;return mx.measureText(t).width};
+  const LEY=[...PROCESOS.map(pp=>({k:"p",pp,w:19+mw(pp.n,500,11.5)})),{k:"off",w:21+mw("No trabaja",500,11.5)},{k:"n",w:11+mw("Turno noche",500,11.5)},
+    {k:"tA",w:21+mw("Turno A",500,11.5)},{k:"tB",w:21+mw("Turno B",500,11.5)},{k:"cam",w:8+mw("Cambio de turno",500,11.5)},{k:"cur",w:mw("Cursiva: jefe proyectado",500,11.5,true)}];
+  const lineasL=[[]];let acc=0;LEY.forEach(it=>{if(acc&&acc+it.w>ancho-PAD*2){lineasL.push([]);acc=0}lineasL[lineasL.length-1].push(it);acc+=it.w+18});
+  const FOOTH=24+lineasL.length*22;alto+=FOOTH;
+  const cv=document.createElement("canvas");cv.width=ancho*SC;cv.height=alto*SC;
+  const x=cv.getContext("2d");x.scale(SC,SC);x.textBaseline="middle";
+  const font=(w,sz,it)=>{x.font=(it?"italic ":"")+w+" "+sz+"px "+F};
+  const rect=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(X,Y,W,H)};
+  const line=(x1,y1,x2,y2,col,w)=>{x.strokeStyle=col;x.lineWidth=w||1;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
+  const txt=(t,X,Y,col,maxW,al)=>{x.fillStyle=col;x.textAlign=al||"left";
+    if(maxW&&x.measureText(t).width>maxW){while(t.length>1&&x.measureText(t+"…").width>maxW)t=t.slice(0,-1);t+="…"}x.fillText(t,X,Y)};
+  const rr=(X,Y,W,H,r,col)=>{x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H);x.fill()};
+  // trama para días sin trabajo
+  const pc=document.createElement("canvas");pc.width=pc.height=8*SC;const px=pc.getContext("2d");px.strokeStyle=PNGC.hatch;px.lineWidth=1.2*SC;
+  px.beginPath();px.moveTo(0,8*SC);px.lineTo(8*SC,0);px.moveTo(-2*SC,2*SC);px.lineTo(2*SC,-2*SC);px.moveTo(6*SC,10*SC);px.lineTo(10*SC,6*SC);px.stroke();
+  const pat=x.createPattern(pc,"repeat");if(pat&&pat.setTransform)pat.setTransform(new DOMMatrix().scale(1/SC));
+  rect(0,0,ancho,alto,PNGC.bg);
+  // encabezado
+  const cl=S.contrato==="*"?(D.cs.length===1?"Contrato "+D.cs[0]:"Contratos "+D.cs.join(", ")):"Contrato "+S.contrato;
+  const pr=S.procesos.size===PROCESOS.length?"":" · "+PROCESOS.filter(p=>S.procesos.has(p.id)).map(p=>p.n).join(", ");
+  font(700,11);txt("DOÑA ISIDORA · ÁREA DE PERSONAS",PAD,24,PNGC.accent);
+  font(700,22);txt("Programación de controles a operadores",PAD,48,PNGC.ink,ancho-PAD*2-200);
+  font(400,13);txt(`${cl}${pr} · del ${corta(a)} al ${larga(b)} · ${pl(D.ops.length,"operador","operadores")} · ${pl(D.total,"control","controles")}`,PAD,70,PNGC.muted,ancho-PAD*2);
+  font(400,11.5);txt("Generado el "+larga(HOY)+(S.yo?" por "+S.yo:""),ancho-PAD,24,PNGC.muted,null,"right");
+  const X0=PAD,XD=PAD+LW,XE=XD+nd*CW;let y=HEAD;
+  const camb=cambiosVisibles(D.cs,D.dias);
+  // meses
+  rect(X0,y,XE-X0,MR+DR+TR,PNGC.band);
+  let i=0;font(600,11.5);
+  while(i<nd){const ym=D.dias[i].slice(0,7);let j=i;while(j<nd&&D.dias[j].slice(0,7)===ym)j++;
+    if(i>0)line(XD+i*CW,y,XD+i*CW,y+MR,PNGC.line);
+    txt(j-i>=3?MESES_L[+ym.slice(5)-1]+" "+ym.slice(0,4):"",XD+i*CW+6,y+MR/2,PNGC.muted,(j-i)*CW-8);i=j}
+  y+=MR;
+  D.dias.forEach((d,k)=>{const X=XD+k*CW,w=dow(d);if(w===0||w===6)rect(X,y,CW,DR+TR,PNGC.we);
+    font(600,12.5);txt(String(+d.slice(8)),X+CW/2,y+12,d===HOY?PNGC.accent:PNGC.ink,null,"center");
+    font(500,10);txt(DIAS[w],X+CW/2,y+26,PNGC.muted,null,"center")});
+  const tot=D.dias.map(d=>D.ops.reduce((s,o)=>s+(o.set.has(d)?1:0),0));
+  font(600,11.5);txt("Controles por día",X0+10,y+DR+TR/2,PNGC.muted);
+  D.dias.forEach((d,k)=>txt(tot[k]?String(tot[k]):"·",XD+k*CW+CW/2,y+DR+TR/2,tot[k]?PNGC.ink:PNGC.line,null,"center"));
+  font(700,13);txt(pl(D.ops.length,"operador","operadores"),X0+10,y+DR/2,PNGC.ink);
+  y+=DR+TR;line(X0,y,XE,y,PNGC.line);
+  const yTabla0=HEAD;
+  // grupos por contrato
+  D.cs.forEach(c=>{
+    const l=D.porC.get(c),nc=l.reduce((s,o)=>s+o._n,0),anc=S.cfg.anclas[c];
+    // barra del contrato + franja de jefes
+    rect(X0,y,LW,GR,PNGC.ink);font(700,13.5);txt(c,X0+10,y+GR/2,"#FFFFFF");
+    const wc=x.measureText(c).width;font(400,12);txt(`${pl(l.length,"operador","operadores")}, ${pl(nc,"control","controles")}`,X0+18+wc,y+GR/2,"rgba(255,255,255,.78)",LW-28-wc);
+    const info=D.dias.map(d=>{const j=jefeDia(c,d);return {t:esISO(anc)?turnoCon(anc,d):"",j,k:j.n.join(" / ")+"|"+j.o}});
+    let p=0;
+    while(p<nd){let q=p+1;while(q<nd&&!(esISO(anc)&&esCambio(c,D.dias[q]))&&info[q].k===info[p].k)q++;
+      const it=info[p],X=XD+p*CW,W=(q-p)*CW;
+      rect(X,y,W,GR,it.t==="B"?PNGC.tB:it.t==="A"?PNGC.tA:PNGC.band);line(X,y,X,y+GR,"#FFFFFF",1);
+      const nm=it.j.n.join(" / "),lab=(it.t&&q-p>=2&&(esCambio(c,D.dias[p])||p===0||info[p-1].t!==it.t)?it.t+"  ":"")+(q-p<=2?it.j.n.map(n=>n.split(" ").map(w=>w[0]).join("")).join("/"):nm);
+      font(it.t&&lab.startsWith(it.t+"  ")?600:500,11.5,!it.j.real);txt(lab,X+5,y+GR/2,PNGC.ink,W-9);p=q}
+    y+=GR;
+    // controles por turno de jefe
+    if(conJefes){
+      rect(X0,y,XE-X0,CR,PNGC.band);font(600,11.5);txt("Controles por turno de jefe",X0+10,y+CR/2,PNGC.muted,LW-70);
+      font(500,10.5);txt("máx. "+S.cfg.max,X0+LW-10,y+CR/2,PNGC.muted,null,"right");
+      runsJF(c,a,b).forEach(r=>{
+        const s0=r.ini<a?a:r.ini,e0=r.fin>b?b:r.fin,k=diff(e0,s0)+1,X=XD+diff(s0,a)*CW,W=k*CW;
+        if(r.alto)rect(X,y,W,CR,PNGC.warnBg);line(X,y,X,y+CR,PNGC.line);
+        const est=r.alto?"alto":r.falta.length?"falta":r.tot?"ok":"";
+        x.save();x.beginPath();x.rect(X+1,y,W-2,CR);x.clip();
+        font(700,11.5);const ns=String(r.tot),wn=Math.max(18,x.measureText(ns).width+10);
+        const pill=()=>{x.beginPath();x.roundRect?x.roundRect(X+4.5,y+5.5,wn-1,CR-11,8):x.rect(X+4.5,y+5.5,wn-1,CR-11)};
+        if(est==="ok"||est==="alto"){pill();x.fillStyle=est==="ok"?PNGC.ok:PNGC.warn;x.fill();txt(ns,X+4+wn/2,y+CR/2+.5,"#FFFFFF",null,"center")}
+        else{pill();x.fillStyle="#FFFFFF";x.fill();x.strokeStyle=est==="falta"?PNGC.bad:PNGC.line;x.lineWidth=1.3;if(est==="falta")x.setLineDash([3,2]);x.stroke();x.setLineDash([]);
+          txt(ns,X+4+wn/2,y+CR/2+.5,est==="falta"?PNGC.bad:PNGC.muted,null,"center")}
+        if(k>=3){let cx=X+wn+9;font(600,10.5);
+          PROCESOS.filter(pp=>r.req.includes(pp.id)||r.pc[pp.id]).forEach(pp=>{const t=pp.l+r.pc[pp.id],tw=x.measureText(t).width;if(cx+tw>X+W-6){cx=1e9;return}
+            txt(t,cx,y+CR/2+.5,r.pc[pp.id]?PNGC[pp.id]:"#9AA8A2");cx+=tw+7})}
+        x.restore();
+      });
+      y+=CR;line(X0,y,XE,y,PNGC.line);
+    }
+    // operadores
+    l.forEach((o,ri)=>{
+      const P=PROCESOS[PIDX[o.proceso]],col=PNGC[o.proceso];
+      rect(X0,y,4,RH,col);font(700,12);txt(P.l,X0+14,y+RH/2,col);
+      let right=X0+LW-8;font(700,12);txt(String(o._n),right,y+RH/2,PNGC.ink,null,"right");right-=x.measureText(String(o._n)).width+8;
+      if(o.turno){font(600,10.5);const tw=x.measureText(o.turno).width+8;x.strokeStyle=PNGC.line;x.lineWidth=1;x.strokeRect(right-tw+.5,y+6.5,tw-1,RH-13);txt(o.turno,right-tw/2,y+RH/2,PNGC.muted,null,"center");right-=tw+6}
+      if(o.foco){font(700,10);const fw=x.measureText("Foco").width+8;rr(right-fw,y+6,fw,RH-12,3,PNGC.warnBg);txt("Foco",right-fw/2,y+RH/2,PNGC.warn,null,"center");right-=fw+6}
+      font(500,12.5);txt(nomOp(o),X0+28,y+RH/2,PNGC.ink,right-(X0+28)-4);
+      D.dias.forEach((d,k)=>{const X=XD+k*CW,w=dow(d),st=diaOp(o,d);
+        if(w===0||w===6)rect(X,y,CW,RH,PNGC.we);
+        if(!st.on){x.fillStyle=pat||PNGC.we;x.fillRect(X,y,CW,RH)}
+        if(o.set.has(d))rr(X+5,y+5,CW-10,RH-10,3,col);
+        else if(st.on&&st.n){font(700,9);txt("N",X+CW-4,y+7,PNGC.muted,null,"right")}
+        line(X+CW,y,X+CW,y+RH,PNGC.line,.6)});
+      y+=RH;line(X0,y,XE,y,PNGC.line,.6);
+    });
+    y+=8;
+  });
+  const yTabla1=y-8;
+  // cambios de turno y hoy
+  D.dias.forEach((d,k)=>{if(camb.has(d))line(XD+k*CW,yTabla0+MR,XD+k*CW,yTabla1,PNGC.ink,2);
+    if(d===HOY)line(XD+k*CW+CW-1,yTabla0+MR,XD+k*CW+CW-1,yTabla1,PNGC.accent,1.5)});
+  line(XD,yTabla0,XD,yTabla1,PNGC.line);
+  x.strokeStyle=PNGC.line;x.lineWidth=1;x.strokeRect(X0+.5,yTabla0+.5,XE-X0-1,yTabla1-yTabla0-1);
+  // leyenda
+  lineasL.forEach((ln,li)=>{let lx=PAD;const ly=alto-FOOTH+22+li*22;
+    ln.forEach(it=>{font(500,11.5);
+      if(it.k==="p"){rr(lx,ly-7,14,14,3,PNGC[it.pp.id]);txt(it.pp.n,lx+19,ly,PNGC.ink)}
+      else if(it.k==="off"){x.fillStyle=pat||PNGC.we;x.fillRect(lx,ly-7,16,14);x.strokeStyle=PNGC.line;x.lineWidth=1;x.strokeRect(lx+.5,ly-6.5,15,13);txt("No trabaja",lx+21,ly,PNGC.ink)}
+      else if(it.k==="n"){font(700,10);txt("N",lx,ly,PNGC.muted);font(500,11.5);txt("Turno noche",lx+11,ly,PNGC.ink)}
+      else if(it.k==="tA"||it.k==="tB"){rect(lx,ly-7,16,14,PNGC[it.k]);txt(it.k==="tA"?"Turno A":"Turno B",lx+21,ly,PNGC.ink)}
+      else if(it.k==="cam"){line(lx+1,ly-8,lx+1,ly+8,PNGC.ink,2);txt("Cambio de turno",lx+8,ly,PNGC.ink)}
+      else{font(500,11.5,true);txt("Cursiva: jefe proyectado",lx,ly,PNGC.muted)}
+      lx+=it.w+18})});
+  return {cv,D};
+}
+let pngUrl=null,pngBlob=null,pngT=null;
+function pngNombre(){const a=$("png-a").value,b=$("png-b").value;return `programacion-controles_${S.contrato==="*"?"todos":S.contrato}_${a}_a_${b}.png`}
+async function pngActualizar(){
+  const a=$("png-a").value,b=$("png-b").value,v=$("png-v");
+  pngBlob=null;$("png-ok").disabled=true;
+  if(!esISO(a)||!esISO(b)||b<a){$("png-prev").textContent="Revisa las fechas: “hasta” debe ser igual o posterior a “desde”.";v.innerHTML="";return}
+  if(diff(b,a)>120){$("png-prev").textContent="El período es muy largo para una imagen. Elige 4 meses como máximo.";v.innerHTML="";return}
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  const r=dibujarPNG(a,b,$("png-j").checked);
+  if(!r){$("png-prev").textContent="No hay controles programados entre esas fechas con los filtros de contrato y proceso actuales.";v.innerHTML='<p>Nada que mostrar.</p>';return}
+  $("png-prev").textContent=`Incluye ${pl(r.D.ops.length,"operador","operadores")} con ${pl(r.D.total,"control","controles")}, del ${corta(a)} al ${corta(b)}. Los operadores sin controles en el período no aparecen.`;
+  r.cv.toBlob(bl=>{if(!bl)return;pngBlob=bl;if(pngUrl)URL.revokeObjectURL(pngUrl);pngUrl=URL.createObjectURL(bl);
+    v.innerHTML=`<img alt="Vista previa de la imagen" src="${pngUrl}" style="width:${Math.round(r.cv.width/2)}px">`;$("png-ok").disabled=false},"image/png");
+}
+const pngPedir=()=>{clearTimeout(pngT);pngT=setTimeout(pngActualizar,200)};
+$("b-png").addEventListener("click",()=>{
+  calcCortos();const [a,b]=pngRangoDefecto();$("png-a").value=a;$("png-b").value=b;
+  $("png-v").innerHTML="<p>Preparando…</p>";$("d-png").showModal();pngActualizar();
+});
+["png-a","png-b"].forEach(id=>$(id).addEventListener("change",pngPedir));
+$("png-j").addEventListener("change",pngPedir);
+$("png-x").addEventListener("click",()=>$("d-png").close());
+$("png-ok").addEventListener("click",()=>{if(pngBlob)guardarArchivo(pngNombre(),pngBlob)});
 
 $("cob-max").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=1&&v<=40)){e.target.value=S.cfg.max;return}if(v===S.cfg.max)return;if(!S.canWrite){e.target.value=S.cfg.max;return}S.cfg.max=v;persistCfg();render();toast(`Máximo: ${pl(v,"control","controles")} por jefe en un turno`)});
 render();iniciar();
