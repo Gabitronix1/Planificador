@@ -1399,9 +1399,10 @@ const jefesDe=(c,t)=>[...S.jefes.values()].filter(j=>j.contrato===c&&j.turno===t
 const hayTurnos=()=>Object.keys(S.cfg.anclas).length>0||[...S.tp.values()].some(p=>esISO(p.ancla));
 function jefeDia(c,iso,sinMan){
   const m=S.jd.d[c]||{},mm=S.jd.man[c]||{},nom=l=>l.map(i=>S.jd.nombres[i]);
-  if(mm[iso]&&!sinMan)return {n:nom(mm[iso]),real:true,o:"man"};
+  const pv=tpVigente(c,iso);
+  if(mm[iso]&&!sinMan&&!pv)return {n:nom(mm[iso]),real:true,o:"man"};
   if(m[iso])return {n:nom(m[iso]),real:true,o:"tarja"};
-  const tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"};
+  if(pv){let tj;if(sinMan){const l=tpJefesBase(pv,iso);tj=l.length||pv.modo==="planilla"?l:null}else tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"}}
   if(S.jd.proy[c]!=="habitual"){
     const v=d=>(mm[d]&&mm[d].length?mm[d]:null)||m[d];
     for(let k=1;k<=9;k++){const x=v(addDays(iso,-10*k));if(x)return {n:nom(x),real:false,o:"proy"}}
@@ -1901,39 +1902,58 @@ function prevJefe(){
   if(!djSel)return;const c=djSel.c,a=$("dj-a").value,b=$("dj-b").value;
   $("dj-o1").hidden=$("dj-1").value!=="__otro";$("dj-o2").hidden=$("dj-2").value!=="__otro";
   if(!esISO(a)||!esISO(b)||b<a){$("dj-prev").textContent="Revisa las fechas: “desde” debe ser anterior o igual a “hasta”.";$("dj-ok").disabled=true;$("dj-clr").disabled=true;return}
-  let tarja=0,proy=0,man=0,n=0;for(let d=a;d<=b&&n<400;d=addDays(d,1),n++){const o=jefeDia(c,d).o;if(o==="tarja")tarja++;else if(o==="man")man++;else proy++}
+  let tarja=0,proy=0,man=0,n=0;for(let d=a;d<=b&&n<400;d=addDays(d,1),n++){const o=jefeDia(c,d).o;if(o==="tarja")tarja++;else if(o==="man"||(o==="plan"&&tpVigente(c,d)&&tpVigente(c,d).exJ[d]))man++;else proy++}
   const j1=valJefe("dj-1","dj-o1");
   $("dj-prev").textContent=`${pl(n,"día")}: ${[tarja?tarja+" según la tarja":"",proy?proy+" proyectados":"",man?man+" ya editados a mano":""].filter(Boolean).join(", ")}. `+
     (j1?`Quedarán a cargo de ${j1}${valJefe("dj-2","dj-o2")?" con apoyo de "+valJefe("dj-2","dj-o2"):""}. Lo editado a mano se respeta aunque después subas otra tarja.`:"Elige un jefe de faena.");
   $("dj-ok").disabled=!j1||n>=400;$("dj-clr").disabled=!man;
 }
 ["dj-a","dj-b","dj-1","dj-2","dj-o1","dj-o2"].forEach(id=>$(id).addEventListener("input",prevJefe));
-function cambiarJefes(fn,msg){
+/* días con planificación vigente: lo editado a mano en el calendario se guarda en el plan del contrato */
+function manAPlan(c,prevStr,dias){
+  const p=S.tp.get(c);if(!p||!dias||!dias.length)return null;
+  const prev=JSON.parse(prevStr||"{}"),cur=S.jd.man[c]||{},antesPlan=JSON.stringify(p.exJ);let n=0;
+  dias.forEach(d=>{
+    if(!tpVigente(c,d))return;
+    const base=tpJefesBase(p,d),nu=cur[d]?cur[d].map(i=>S.jd.nombres[i]).filter(Boolean):null,ant=JSON.stringify(p.exJ[d]||null);
+    if(nu&&!(nu.length===base.length&&nu.every((x,k)=>norm(x)===norm(base[k]))))p.exJ[d]=nu;else delete p.exJ[d];
+    if(JSON.stringify(p.exJ[d]||null)!==ant)n++;
+    if(prev[d])cur[d]=prev[d];else delete cur[d];
+  });
+  if(S.jd.man[c]&&!Object.keys(S.jd.man[c]).length)delete S.jd.man[c];
+  if(n)persistTP(c);
+  return n?antesPlan:null;
+}
+function deshacerPlanJ(c,antesPlan){if(!antesPlan)return;const p=S.tp.get(c);if(!p)return;p.exJ=JSON.parse(antesPlan);persistTP(c)}
+const rangoDias=(a,b)=>{const l=[];for(let d=a;d<=b&&l.length<400;d=addDays(d,1))l.push(d);return l};
+function cambiarJefes(fn,msg,dias){
   const c=djSel.c,prev=JSON.stringify(S.jd.man[c]||{});
   S.jd.man[c]=S.jd.man[c]||{};fn(S.jd.man[c]);if(!Object.keys(S.jd.man[c]).length)delete S.jd.man[c];
+  const ap=manAPlan(c,prev,dias);
   persistJd();$("d-jf").close();render();
-  toast(msg,()=>{const p=JSON.parse(prev);if(Object.keys(p).length)S.jd.man[c]=p;else delete S.jd.man[c];persistJd();render();toast("Cambio deshecho")});
+  toast(msg,()=>{const p=JSON.parse(prev);if(Object.keys(p).length)S.jd.man[c]=p;else delete S.jd.man[c];deshacerPlanJ(c,ap);persistJd();render();toast("Cambio deshecho")});
 }
 $("dj-ok").addEventListener("click",()=>{
   const a=$("dj-a").value,b=$("dj-b").value,j1=valJefe("dj-1","dj-o1"),j2=valJefe("dj-2","dj-o2");if(!j1||!esISO(a)||!esISO(b)||b<a)return;
   const c=djSel.c,l=[idxNombre(j1)];if(j2&&norm(j2)!==norm(j1))l.push(idxNombre(j2));
   if(![...S.jefes.values()].some(x=>norm(x.nombre)===norm(j1)&&x.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:j1,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}
-  cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))m[d]=l.slice()},`${j1} quedó a cargo de ${c} del ${corta(a)} al ${corta(b)}`);
+  cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))m[d]=l.slice()},`${j1} quedó a cargo de ${c} del ${corta(a)} al ${corta(b)}`,rangoDias(a,b));
 });
 $("dj-clr").addEventListener("click",()=>{
   const a=$("dj-a").value,b=$("dj-b").value;if(!esISO(a)||!esISO(b))return;
-  cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))delete m[d]},`Se volvió a la tarja o la proyección del ${corta(a)} al ${corta(b)}`);
+  cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))delete m[d]},`Se volvió a lo planificado, la tarja o la proyección del ${corta(a)} al ${corta(b)}`,rangoDias(a,b));
 });
 $("d-jf").addEventListener("close",()=>{djSel=null;if(renderPend){renderPend=false;render()}});
 function clicTurno(e){const td=e.target.closest("td.tb[data-jc]");if(!td)return false;abrirJefe(td.dataset.jc,td.dataset.ja,td.dataset.jb);return true}
 $("tur-cal").addEventListener("click",e=>{const cb=e.target.closest("button.ctlb");if(cb){abrirCtl(cb.dataset.r);return}clicTurno(e)});
 
 /* ---------- editar jefes directo en el calendario ---------- */
-function aplicarMan(c,fn,msg){
+function aplicarMan(c,fn,msg,dias){
   const prev=JSON.stringify(S.jd.man[c]||{});
   S.jd.man[c]=S.jd.man[c]||{};fn(S.jd.man[c]);if(!Object.keys(S.jd.man[c]).length)delete S.jd.man[c];
+  const ap=manAPlan(c,prev,dias);
   persistJd();render();
-  if(msg)toast(msg,()=>{const p=JSON.parse(prev);if(Object.keys(p).length)S.jd.man[c]=p;else delete S.jd.man[c];persistJd();render();toast("Cambio deshecho")});
+  if(msg)toast(msg,()=>{const p=JSON.parse(prev);if(Object.keys(p).length)S.jd.man[c]=p;else delete S.jd.man[c];deshacerPlanJ(c,ap);persistJd();render();toast("Cambio deshecho")});
 }
 function pintarJefe(c,J,dias,modo,apoyo){
   const iJ=idxNombre(J),eq=n=>norm(n)===norm(J),antes=dias.map(d=>jefeDia(c,d).n.join("|")).join(";");
@@ -1943,7 +1963,7 @@ function pintarJefe(c,J,dias,modo,apoyo){
     else nu=modo==="set"?[J,...cur.slice(1).filter(n=>!eq(n))]:cur.filter(n=>!eq(n));
     const base=jefeDia(c,d,true).n,ig=(a,b)=>a.length===b.length&&a.every((x,k)=>norm(x)===norm(b[k]));
     if(ig(nu,base))delete m[d];else m[d]=nu.map(n=>eq(n)?iJ:idxNombre(n));
-  }),dias.length?`${J}: ${modo==="set"?(apoyo?"de apoyo":"a cargo"):(apoyo?"sin apoyo":"fuera")} en ${c} ${dias.length===1?"el "+corta(dias[0]):"del "+corta(dias[0])+" al "+corta(dias[dias.length-1])}`:"");
+  }),dias.length?`${J}: ${modo==="set"?(apoyo?"de apoyo":"a cargo"):(apoyo?"sin apoyo":"fuera")} en ${c} ${dias.length===1?"el "+corta(dias[0]):"del "+corta(dias[0])+" al "+corta(dias[dias.length-1])}`:"",dias);
   if(dias.map(d=>jefeDia(c,d).n.join("|")).join(";")===antes)toast(apoyo?`Sin cambios: ${J} ya está a cargo esos días. Para dejarlo de apoyo, marca primero a quien queda a cargo.`:"Sin cambios.");
   if(!apoyo&&modo==="set"&&![...S.jefes.values()].some(x=>eq(x.nombre)&&x.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:J,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ);render()}
 }
@@ -2688,6 +2708,7 @@ function tpNuevo(c,modo){
     p.cuad=[A,B,N,Q].filter((cu,i)=>i<2||cu.ops.length);
   }else if(modo==="planilla"){p.modo="planilla";p.cuad=[]}
   else p.cuad=[mk("Turno A","A",false),mk("Turno B","B",false)];
+  const mm=S.jd.man[c]||{};for(const d in mm)if(d>=p.desde&&mm[d].length)p.exJ[d]=mm[d].map(i=>S.jd.nombres[i]).filter(Boolean);
   return p;
 }
 function contratoTP(){
