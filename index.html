@@ -444,6 +444,40 @@ details.adv[open]>summary{margin-bottom:12px}
 .uc{display:flex;gap:4px;flex-wrap:wrap}
 .uc button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;cursor:pointer;min-height:26px}
 .uc button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* planilla tipo Excel */
+.tp-modo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--band);border:1px solid var(--line)}
+.tp-modo>b{font-size:13px}
+.tp-modo .seg button{min-width:150px}
+.pl-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--band)}
+.pl-tools>span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.pl-tools .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.pl-tools select{border:1px solid var(--line);border-radius:6px;background:var(--surface);min-height:34px;padding:4px 8px;font-size:13px}
+.bD{background:var(--tA);color:var(--ink)}
+.bN{background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--surface)}
+#pl-grid{max-height:min(78vh,900px)}
+table.g td.pld{width:28px;min-width:28px;height:28px;padding:0;position:relative;cursor:cell;user-select:none;-webkit-user-select:none}
+.ro table.g td.pld{cursor:default}
+td.pld>span{position:absolute;inset:3px 1px;border-radius:3px;display:grid;place-items:center;font-size:10.5px;font-weight:700;pointer-events:none}
+td.pld.on>span{background:var(--cc,var(--tA))}
+td.pld.on.noc>span{background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--surface)}
+td.pld.apo>span{background:none;box-shadow:inset 0 0 0 2px var(--accent)}
+td.pld.exL>span{background:color-mix(in srgb,var(--bad) 18%,var(--surface));color:var(--bad)}
+td.pld.exV>span{background:color-mix(in srgb,var(--trozado) 20%,var(--surface));color:var(--trozado)}
+td.pld.real::after{content:"";position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.6}
+td.pld.pre{opacity:.4}
+td.pld.sel{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+table.g tr.pls th{font-size:11.5px;font-weight:600;color:var(--muted);padding:0 10px;height:22px;background:var(--band)}
+table.g tr.pls td{font-size:11px;color:var(--muted);text-align:center;height:22px;background:var(--band);font-variant-numeric:tabular-nums}
+table.g tr.pls td.cero{color:var(--bad);font-weight:700;background:color-mix(in srgb,var(--bad) 10%,var(--band))}
+table.g tr.plr th{padding:0 4px 0 10px;height:28px;font-weight:500;font-size:13px}
+.plh{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+.plh b{color:var(--pc);font-size:11.5px;flex:none}
+.plh .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plh .cq{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;flex:none}
+.plh .ct{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;min-width:16px;text-align:right}
+.plh select.q{width:28px;height:24px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-weight:700;font-size:14px;padding:0;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;cursor:pointer;flex:none}
+.plh select.q:hover,.plh select.q:focus{border-color:var(--line);background:var(--band);color:var(--ink)}
+table.g tr.pladd th{padding:2px 10px;height:30px}
 @media (max-width:640px){.tp-cards{grid-template-columns:1fr}.brush select{max-width:120px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1339,7 +1373,7 @@ function visibles(a,b){
 }
 /* turnos: la rotación 5x5 de cada contrato se define con un día en que parte un turno A */
 const turnoCon=(ancla,iso)=>mod(Math.floor(diff(iso,ancla)/5),2)===0?"A":"B";
-const anclaDe=c=>{const p=S.tp.get(c);return p&&esISO(p.ancla)&&p.cuad.length?p.ancla:S.cfg.anclas[c]};
+const anclaDe=c=>{const p=S.tp.get(c);return p&&esISO(p.ancla)&&(p.cuad.length||p.modo==="planilla")?p.ancla:S.cfg.anclas[c]};
 const turnoDe=(c,iso)=>{const a=anclaDe(c);return esISO(a)?turnoCon(a,iso):""};
 const esCambio=(c,iso)=>{const a=anclaDe(c);return esISO(a)&&mod(diff(iso,a),5)===0};
 function diaOp(op,iso,sinPlan){
@@ -1348,8 +1382,9 @@ function diaOp(op,iso,sinPlan){
   if(hay&&cov[iso])return {on:false,n:false,real:true};
   if(!sinPlan){const p=tpVigente(op.contrato,iso);
     if(p){const cu=cuadDe(p,op.id),ex=p.exO[op.id]&&p.exO[op.id][iso];
-      if(ex)return {on:ex==="T",n:!!(cu&&cu.noche),real:false,ex};
-      if(cu)return {on:cuadTrabaja(p,cu,iso),n:cu.noche,real:false,plan:true}}}
+      if(ex)return {on:ex==="T"||ex==="D"||ex==="N",n:ex==="N"||(ex==="T"&&!!(cu&&cu.noche)),real:false,ex};
+      if(cu)return {on:cuadTrabaja(p,cu,iso),n:cu.noche,real:false,plan:true};
+      if(p.modo==="planilla")return {on:false,n:false,real:false,plan:true}}}
   if(op.turno==="5x2"){const w=dow(iso);return {on:w!==0&&w!==6,n:false,real:false}}
   if(hay){
     for(const sg of [-1,1]){let si=0,obs=0,nn=0;
@@ -2601,7 +2636,8 @@ $("png-ok").addEventListener("click",()=>{if(pngBlob)guardarArchivo(pngNombre(),
 
 /* ---------- planificación de turnos por contrato (supervisores) ---------- */
 const CICLOS=[["A","5x5 · Turno A"],["B","5x5 · Turno B"],["5x2","5x2 · lunes a viernes"],["todos","Todos los días"]];
-const EXC={T:{l:"Trabaja día extra",c:"+",cls:"bT"},L:{l:"Licencia",c:"L",cls:"bL"},V:{l:"Vacaciones",c:"V",cls:"bV"},X:{l:"Libre o permiso",c:"–",cls:"bX"}};
+const EXC={T:{l:"Trabaja día extra",c:"+",cls:"bT"},L:{l:"Licencia",c:"L",cls:"bL"},V:{l:"Vacaciones",c:"V",cls:"bV"},X:{l:"Libre o permiso",c:"–",cls:"bX"},D:{l:"Trabaja de día",c:"",cls:"bD"},N:{l:"Trabaja de noche",c:"N",cls:"bN"}};
+const BR_C=["T","L","V","X"];
 function mkTP(o){
   const cuad=(Array.isArray(o.cuad)?o.cuad:[]).map((x,i)=>({id:String(x.id||"cq"+i),nombre:String(x.nombre||"Cuadrilla").slice(0,40),
     ciclo:["A","B","5x2","todos"].includes(x.ciclo)?x.ciclo:"A",noche:!!x.noche,
@@ -2610,10 +2646,11 @@ function mkTP(o){
   const exJ={};if(o.exJ&&typeof o.exJ==="object")for(const f in o.exJ)if(esISO(f)&&Array.isArray(o.exJ[f]))exJ[f]=o.exJ[f].map(String);
   const exO={};if(o.exO&&typeof o.exO==="object")for(const id in o.exO){const m=o.exO[id];if(!m||typeof m!=="object")continue;const r={};
     for(const f in m)if(esISO(f)&&EXC[m[f]])r[f]=m[f];if(Object.keys(r).length)exO[id]=r}
-  return {id:o.id,ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
+  return {id:o.id,modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
 }
-const bodyTP=p=>({ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
-const tpVigente=(c,iso)=>{const p=S.tp.get(c);return p&&p.cuad.length&&(!p.desde||iso>=p.desde)?p:null};
+const bodyTP=p=>({modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
+const tpActivo=p=>!!p&&(p.cuad.length>0||p.modo==="planilla");
+const tpVigente=(c,iso)=>{const p=S.tp.get(c);return tpActivo(p)&&(!p.desde||iso>=p.desde)?p:null};
 const cuadDe=(p,id)=>p.cuad.find(cu=>cu.ops.includes(id));
 function cuadTrabaja(p,cu,iso){
   if(cu.ciclo==="5x2"){const w=dow(iso);return w!==0&&w!==6}
@@ -2625,7 +2662,7 @@ function tpJefesBase(p,iso){
   const l=p.cuad.filter(cu=>cu.jefes.length&&cuadTrabaja(p,cu,iso)).sort((a,b)=>(a.noche-b.noche)||(ORDC[a.ciclo]-ORDC[b.ciclo]));
   return [...new Set(l.flatMap(cu=>cu.jefes))];
 }
-function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].slice();const l=tpJefesBase(p,iso);return l.length?l:null}
+function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].slice();const l=tpJefesBase(p,iso);return l.length||p.modo==="planilla"?l:null}
 function turnoEf(o){
   const p=S.tp.get(o.contrato),cu=p&&cuadDe(p,o.id);
   if(!cu)return o.turno||"";
@@ -2649,7 +2686,8 @@ function tpNuevo(c,modo){
     opsDe(c).forEach(o=>{const t=o.turno;(t==="A"?A:t==="B"?B:t==="N"?N:t==="5x2"?Q:null)?.ops.push(o.id)});
     [...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>{if(j.turno==="A")A.jefes.push(j.nombre);else if(j.turno==="B")B.jefes.push(j.nombre)});
     p.cuad=[A,B,N,Q].filter((cu,i)=>i<2||cu.ops.length);
-  }else p.cuad=[mk("Turno A","A",false),mk("Turno B","B",false)];
+  }else if(modo==="planilla"){p.modo="planilla";p.cuad=[]}
+  else p.cuad=[mk("Turno A","A",false),mk("Turno B","B",false)];
   return p;
 }
 function contratoTP(){
@@ -2660,15 +2698,16 @@ function contratoTP(){
 function renderTP(){
   const cs=contratos(),c=contratoTP(),dis=S.canTurnos?"":" disabled";
   const mios=S.misC.filter(x=>cs.includes(x)),orden=[...mios,...cs.filter(x=>!mios.includes(x))];
-  $("tp-cs").innerHTML=orden.map(x=>{const p=S.tp.get(x);return `<button class="chip" role="tab" data-tpc="${esc(x)}" aria-pressed="${x===c}" title="${p&&p.cuad.length?"Tiene planificación":"Sin planificación"}"><span class="est${p&&p.cuad.length?" si":""}"></span>${esc(x)}${mios.includes(x)?'<span class="mio">tuyo</span>':""}</button>`}).join("");
+  $("tp-cs").innerHTML=orden.map(x=>{const p=S.tp.get(x);return `<button class="chip" role="tab" data-tpc="${esc(x)}" aria-pressed="${x===c}" title="${tpActivo(p)?"Tiene planificación":"Sin planificación"}"><span class="est${tpActivo(p)?" si":""}"></span>${esc(x)}${mios.includes(x)?'<span class="mio">tuyo</span>':""}</button>`}).join("");
   const B=$("tp-body");
   if(!c){B.innerHTML=`<div class="tp-vacio"><p>Todavía no hay contratos. Carga los operadores primero.</p></div>`;return}
   const p=S.tp.get(c);
-  if(!p||!p.cuad.length){
+  if(!tpActivo(p)){
     B.innerHTML=`<div class="tp-vacio"><h3>${esc(c)} todavía no tiene planificación de turnos</h3>`+
       (S.canTurnos?`<p>Crea las cuadrillas del contrato, elige el jefe de faena de cada una y asigna a los operadores. Después ajusta día a día las coberturas, licencias y vacaciones.</p>
       <div class="acts"><button class="btn primary" type="button" data-crear="actual">Partir con lo que hay hoy<small>Arma Turno A, Turno B, noche y 5x2 con los turnos que ya tienen los operadores y jefes.</small></button>
-      <button class="btn" type="button" data-crear="cero">Crear desde cero<small>Dos cuadrillas vacías (Turno A y Turno B) para completar.</small></button></div>`
+      <button class="btn" type="button" data-crear="cero">Crear desde cero<small>Dos cuadrillas vacías (Turno A y Turno B) para completar.</small></button>
+      <button class="btn" type="button" data-crear="planilla">Planilla tipo Excel<small>Todos los nombres en una planilla: arrastra sobre los días que trabaja cada uno.</small></button></div>`
       :`<p>Los supervisores la crean aquí. Mientras tanto, el calendario usa los turnos de la tarja.</p>`)+`</div>`;
     return;
   }
@@ -2684,6 +2723,7 @@ function renderTP(){
     <label class="f"><span>Rige desde</span><input type="date" data-tpk="desde" value="${p.desde}"${dis}></label>
     <div><div class="tp-strip" aria-label="Próximos 20 días">${strip}</div><div class="tp-meta" style="margin-top:6px">${prox}</div></div></div>
     <div class="tp-meta" style="margin-top:10px"><span>${meta}</span>${S.canTurnos?`<button type="button" class="btn link danger" data-tpdel="1">Borrar la planificación de ${esc(c)}</button>`:""}</div></div>`;
+  const h1=modoSeg(p)+h;h="";
   // 2. cuadrillas
   h+=`<div class="tp-sec"><h3><span class="n">2</span>Cuadrillas, jefes y operadores</h3><p class="h">Cada cuadrilla tiene su tipo de turno, su jefe de faena y sus operadores. Un operador solo puede estar en una cuadrilla.</p><div class="tp-cards">`;
   p.cuad.forEach(cu=>{
@@ -2703,12 +2743,13 @@ function renderTP(){
   });
   if(S.canTurnos)h+=`<button type="button" class="tp-new" data-newc="1"><span>+ Nueva cuadrilla<small>Por ejemplo: noche, 5x2 o un equipo de apoyo</small></span></button>`;
   h+=`</div>`;
-  if(sinC.length){
+  if(sinC.length&&p.modo!=="planilla"){
     h+=`<div class="tp-sin"><h4>${pl(sinC.length,"operador","operadores")} de ${esc(c)} sin cuadrilla</h4>`+
       sinC.map(o=>`<div class="r"><span class="nm p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b>${esc(nomOp(o))}</span>${S.canTurnos?p.cuad.map(cu=>`<button type="button" data-asg="${o.id}" data-cq="${cu.id}">${esc(cu.nombre)}</button>`).join(""):""}</div>`).join("")+
       `<p class="tp-meta" style="margin:6px 0 0">Mientras no tengan cuadrilla, el calendario los proyecta con la tarja como hasta ahora.</p></div>`;
   }
   h+=`</div>`;
+  const hC=h;h="";
   // 3. calendario
   h+=`<div class="tp-sec"><h3><span class="n">3</span>Calendario del contrato</h3><p class="h">Así queda cada día según las cuadrillas. Elige un pincel y toca o arrastra sobre los días de un operador, o sobre la fila del jefe de faena, para marcar coberturas, licencias, vacaciones o días extra.</p>
     <div class="row" style="margin-bottom:10px"><label class="f"><span>Desde</span><input type="date" id="tp-desde" value="${S.tpDesde||weekStart(HOY)}"></label>
@@ -2716,17 +2757,21 @@ function renderTP(){
   if(S.canTurnos){
     const bj=S.tpBrushJ&&jn.some(n=>norm(n)===norm(S.tpBrushJ))?S.tpBrushJ:(jn[0]||"");S.tpBrushJ=bj;
     h+=`<div class="tp-tools" role="toolbar" aria-label="Pincel"><span>Pincel</span>`+
-      Object.entries(EXC).map(([k,e])=>`<button type="button" class="brush" data-br="${k}" aria-pressed="${S.tpBrush===k}"><i class="${e.cls}">${e.c}</i>${e.l}</button>`).join("")+
+      BR_C.map(k=>[k,EXC[k]]).map(([k,e])=>`<button type="button" class="brush" data-br="${k}" aria-pressed="${S.tpBrush===k}"><i class="${e.cls}">${e.c}</i>${e.l}</button>`).join("")+
       (jn.length?`<span class="brush" data-br="J" aria-pressed="${S.tpBrush==="J"}" role="button" tabindex="0"><i class="bJ">J</i>Jefe que cubre:<select id="tp-bj" aria-label="Jefe que cubre">${jn.map(n=>`<option${norm(n)===norm(bj)?" selected":""}>${esc(n)}</option>`).join("")}</select></span>`:"")+
       `<button type="button" class="brush" data-br="P" aria-pressed="${S.tpBrush==="P"}"><i class="bP">↺</i>Volver a lo planificado</button></div>`;
   }
   h+=`<div class="grid" id="tp-grid"></div>
     <div class="ley2"><span><i style="background:var(--tA)"></i>Trabaja (Turno A)</span><span><i style="background:var(--tB)"></i>Trabaja (Turno B)</span><span><i style="background:var(--accent-soft)"></i>Trabaja (5x2)</span>
     <span><i style="background:color-mix(in srgb,var(--ink) 78%,transparent)"></i>Noche</span><span><i style="background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 6px)"></i>Descanso</span>
-    ${Object.values(EXC).map(e=>`<span><i class="${e.cls}" style="display:inline-grid;place-items:center;font-style:normal;font-size:10px;font-weight:700">${e.c}</i>${e.l}</span>`).join("")}
+    ${BR_C.map(k=>EXC[k]).map(e=>`<span><i class="${e.cls}" style="display:inline-grid;place-items:center;font-style:normal;font-size:10px;font-weight:700">${e.c}</i>${e.l}</span>`).join("")}
     <span><i class="bJ" style="box-shadow:inset 0 -2px 0 var(--warn)"></i>Jefe que cubre</span><span>● Día con tarja: se muestra lo real</span></div></div>`;
-  B.innerHTML=h;
-  renderTPGrid();
+  const hK=h;
+  if(p.modo==="planilla"){
+    B.innerHTML=h1+htmlPlanilla(p,c)+hC.replace('<span class="n">2</span>Cuadrillas, jefes y operadores','<span class="n">3</span>Cuadrillas (opcional)')
+      .replace('Cada cuadrilla tiene su tipo de turno, su jefe de faena y sus operadores. Un operador solo puede estar en una cuadrilla.','Si alguien sigue siempre el mismo turno, ponlo en una cuadrilla y sus días se completan solos en la planilla. Lo que marques a mano encima manda sobre la cuadrilla.');
+    renderPLGrid();
+  }else{B.innerHTML=h1+hC+hK;renderTPGrid()}
 }
 function renderTPGrid(){
   const c=S.tpC,p=S.tp.get(c),g=$("tp-grid");if(!p||!g)return;
@@ -2741,8 +2786,8 @@ function renderTPGrid(){
   const fila=(o,cu)=>{const P=PROCESOS[PIDX[o.proceso]],exs=p.exO[o.id]||{};
     return `<tr class="tpo p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><b>${P.l}</b>${esc(nomOp(o))}</th>`+dias.map(d=>{const w=dow(d),st=diaOp(o,d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?exs[d]:"";
       const cls=["d","tpd"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
-      if(ex)cls.push("ex"+ex);else{cls.push(st.on?"on":"off");if(st.on&&st.n)cls.push("noc")}
-      const txt=ex?EXC[ex].c:(st.on&&st.n?"N":""),cc=cu&&!cu.noche?colCiclo(cu):"var(--tA)";
+      if(ex&&ex!=="D"&&ex!=="N")cls.push("ex"+ex);else{cls.push(st.on?"on":"off");if(st.on&&st.n)cls.push("noc")}
+      const txt=ex&&ex!=="D"&&ex!=="N"?EXC[ex].c:(st.on&&st.n?"N":""),cc=cu&&!cu.noche?colCiclo(cu):"var(--tA)";
       const lab=nomOp(o)+", "+corta(d)+": "+(ex?EXC[ex].l:st.on?(st.n?"trabaja de noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":"");
       return `<td class="${cls.join(" ")}" data-tpd="${o.id}" data-d="${d}" style="--cc:${cc}" title="${esc(lab)}"><span>${txt}</span></td>`}).join("")+`</tr>`};
   const ops=opsDe(c),asig=new Set();
@@ -2756,12 +2801,166 @@ function renderTPGrid(){
   if(sin.length){h+=`<tr class="tpq"><th scope="rowgroup">Sin cuadrilla<span>proyectados con la tarja</span></th><td colspan="${dias.length}"></td></tr>`;sin.forEach(o=>{h+=fila(o,null)})}
   const sx=g.scrollLeft;g.innerHTML=h+"</tbody></table>";g.scrollLeft=sx;
 }
+/* ---------- planilla tipo Excel ---------- */
+const BR_P=[["D","Día"],["N","Noche"],["L","Licencia"],["V","Vacaciones"],["X","Descanso / borrar"]];
+S.plBrush="D";S.plCiclo=10;
+let PLR=[],PLD=[];
+function modoSeg(p){
+  const dis=S.canTurnos?"":" disabled";
+  return `<div class="tp-modo"><b>Cómo planificar</b><div class="seg" role="group" aria-label="Forma de planificar"><button type="button" data-modo="cuadrillas" aria-pressed="${p.modo!=="planilla"}"${dis}>Por cuadrillas</button><button type="button" data-modo="planilla" aria-pressed="${p.modo==="planilla"}"${dis}>Planilla tipo Excel</button></div>
+    <span class="tp-meta">${p.modo==="planilla"?"Marcas a mano los días de cada persona, como en el Excel. Lo que no marques queda de descanso.":"Los días salen solos del turno de cada cuadrilla; después ajustas las excepciones."}</span></div>`;
+}
+function baseOp(p,o,d){const cu=cuadDe(p,o.id);if(cu)return {on:cuadTrabaja(p,cu,d),n:cu.noche};if(p.modo==="planilla")return {on:false,n:false};const x=diaOp(o,d,true);return {on:x.on,n:x.n}}
+function plSetOp(p,o,d,k){
+  if(p.desde&&d<p.desde)return 0;if(diaOp(o,d).real)return 0;
+  const b=baseOp(p,o,d),m=p.exO[o.id]||{};let v=k==="L"||k==="V"?k:k;
+  if((k==="D"&&b.on&&!b.n)||(k==="N"&&b.on&&b.n)||(k==="X"&&!b.on))v="";
+  if((m[d]||"")===v)return 0;
+  if(v)m[d]=v;else delete m[d];
+  if(Object.keys(m).length)p.exO[o.id]=m;else delete p.exO[o.id];
+  return 1;
+}
+function plSetJefe(p,c,name,d,on){
+  if(p.desde&&d<p.desde)return 0;if((S.jd.d[c]||{})[d])return 0;
+  const base=tpJefesBase(p,d),cur=p.exJ[d]?p.exJ[d].slice():base.slice(),has=cur.some(n=>norm(n)===norm(name));
+  if(on===has)return 0;
+  const nl=on?[...cur,name]:cur.filter(n=>norm(n)!==norm(name));
+  const igual=nl.length===base.length&&nl.every(n=>base.some(b=>norm(b)===norm(n)));
+  if(igual)delete p.exJ[d];else p.exJ[d]=nl;
+  return 1;
+}
+function plJefes(c,p){
+  const s=new Map();jefesNombres(c,p).forEach(n=>s.set(norm(n),n));
+  Object.values(p.exJ).forEach(l=>l.forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)}));
+  return [...s.values()].sort((a,b)=>a.localeCompare(b,"es"));
+}
+function htmlPlanilla(p,c){
+  const anc=esISO(p.ancla);
+  let h=`<div class="tp-sec"><h3><span class="n">2</span>Planilla de turnos</h3><p class="h">Como en el Excel: elige un pincel y arrastra sobre los días que trabaja cada persona. Puedes arrastrar sobre varias filas a la vez para marcar a toda una cuadrilla. Los jefes de faena van arriba y los operadores abajo, ordenados por proceso. Con el botón ⋯ de cada fila la rellenas de una vez con un turno.</p>
+    <div class="row" style="margin-bottom:10px"><label class="f"><span>Desde</span><input type="date" id="pl-desde" value="${S.tpDesde||weekStart(HOY)}"></label>
+    <label class="f"><span>Ver</span><select id="pl-hor">${[14,21,35,49,63].map(n=>`<option value="${n}"${n===S.tpHor?" selected":""}>${n/7} semanas</option>`).join("")}</select></label></div>`;
+  if(S.canTurnos){
+    h+=`<div class="pl-tools" role="toolbar" aria-label="Pincel"><span>Pincel</span>`+
+      BR_P.map(([k,l])=>`<button type="button" class="brush" data-brpl="${k}" aria-pressed="${S.plBrush===k}"><i class="${EXC[k].cls}">${EXC[k].c}</i>${l}</button>`).join("")+
+      `<span class="sep"></span><span>Repetir</span><select id="pl-ciclo" aria-label="Largo del ciclo"><option value="10"${S.plCiclo===10?" selected":""}>ciclo 5x5 (10 días)</option><option value="7"${S.plCiclo===7?" selected":""}>semana (7 días)</option></select>
+      <button type="button" class="btn" data-plrep="1" title="Copia lo marcado en el primer ciclo del período a todos los días siguientes">Repetir hasta el final</button></div>`;
+  }
+  h+=`<div class="grid" id="pl-grid"></div>
+    <div class="ley2"><span><i style="background:var(--tA)"></i>Trabaja de día (día de Turno A)</span><span><i style="background:var(--tB)"></i>Trabaja de día (día de Turno B)</span>
+    <span><i style="background:color-mix(in srgb,var(--ink) 78%,transparent)"></i>Noche</span><span><i class="bL"></i>Licencia</span><span><i class="bV"></i>Vacaciones</span>
+    <span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Jefe de apoyo</span><span>Vacío: descanso</span><span>● Día con tarja: se muestra lo real</span>${anc?"":"<span>Define arriba el día en que parte el Turno A para ver los colores del 5x5.</span>"}</div></div>`;
+  return h;
+}
+function renderPLGrid(){
+  const c=S.tpC,p=S.tp.get(c),g=$("pl-grid");if(!p||!g)return;
+  const d0=esISO(S.tpDesde)?S.tpDesde:weekStart(HOY);PLD=[];for(let i=0;i<S.tpHor;i++)PLD.push(addDays(d0,i));
+  const dias=PLD,camb=cambiosVisibles([c],dias),cov=S.jd.d[c]||{},anc=esISO(p.ancla)?p.ancla:"",dis=S.canTurnos?"":" disabled";
+  const cc=d=>{const t=anc?turnoCon(anc,d):"";return t==="B"?"var(--tB)":"var(--tA)"};
+  const menu=(ri,jefe)=>S.canTurnos?`<select class="q" data-plq="${ri}" aria-label="Rellenar la fila" title="Rellenar la fila"><option value="">⋯</option>${anc?`<option value="A">Turno A (día)</option><option value="B">Turno B (día)</option><option value="NA">Turno A de noche</option><option value="NB">Turno B de noche</option>`:""}<option value="5x2">5x2: lunes a viernes</option><option value="todos">Todos los días</option><option value="clr">Limpiar fila</option></select>`:"";
+  PLR=[];
+  let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>${esc(c)}</strong><span class="ayuda">Rige desde el ${corta(p.desde||HOY)}</span>`,2)}</thead><tbody>`;
+  // jefes
+  const js=plJefes(c,p),jd=dias.map(d=>jefeDia(c,d));
+  h+=`<tr class="tpq"><th scope="rowgroup">Jefes de faena<span>${pl(js.length,"jefe","jefes")}</span></th><td colspan="${dias.length}"></td></tr>`;
+  js.forEach(n=>{const ri=PLR.push({t:"j",n})-1;let nd=0;
+    const cel=dias.map((d,i)=>{const k=jd[i].n.findIndex(x=>norm(x)===norm(n)),w=dow(d),real=!!cov[d],pre=p.desde&&d<p.desde;if(k===0)nd++;
+      const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(real)cls.push("real");if(pre)cls.push("pre");if(k===0)cls.push("on");else if(k>0)cls.push("apo");
+      return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(n+", "+corta(d)+": "+(k===0?"a cargo":k>0?"de apoyo":"no está")+(real?" (según la tarja)":""))}"><span></span></td>`}).join("");
+    h+=`<tr class="plr"><th scope="row"><div class="plh"><span class="nm">${esc(n)}</span><span class="ct" title="Días a cargo en el período">${nd}</span>${menu(ri,true)}</div></th>${cel}</tr>`});
+  if(S.canTurnos)h+=`<tr class="pladd"><th scope="row"><button type="button" class="btn link" data-pladdj="1">+ Agregar jefe de faena</button></th><td colspan="${dias.length}"></td></tr>`;
+  h+=`<tr class="pls"><th scope="row">Jefes a cargo</th>${jd.map(x=>`<td class="${x.n.length?"":"cero"}" title="${esc(x.n.join(" / ")||"Sin jefe")}">${x.n.length?esc(iniciales(x.n[0])):"!"}</td>`).join("")}</tr>`;
+  // operadores por proceso
+  const ops=opsDe(c),cnt={};PROCESOS.forEach(pp=>cnt[pp.id]=dias.map(()=>0));
+  PROCESOS.forEach(pp=>{
+    const l=ops.filter(o=>o.proceso===pp.id);if(!l.length)return;
+    h+=`<tr class="tpq p-${pp.id}"><th scope="rowgroup" style="box-shadow:inset 4px 0 0 var(--pc)">${pp.n}<span>${pl(l.length,"operador","operadores")}</span></th><td colspan="${dias.length}"></td></tr>`;
+    l.forEach(o=>{const ri=PLR.push({t:"o",id:o.id})-1,cu=cuadDe(p,o.id);let nd=0;
+      const cel=dias.map((d,i)=>{const st=diaOp(o,d),w=dow(d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(p.exO[o.id]||{})[d]:"";
+        if(st.on){nd++;cnt[pp.id][i]++}
+        const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
+        if(ex==="L"||ex==="V")cls.push("ex"+ex);else if(ex==="X"&&!st.on){}else if(st.on){cls.push("on");if(st.n)cls.push("noc")}
+        const txt=ex==="L"||ex==="V"?ex:(st.on&&st.n?"N":"");
+        return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(nomOp(o)+", "+corta(d)+": "+(ex==="L"?"licencia":ex==="V"?"vacaciones":st.on?(st.n?"noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":""))}"><span>${txt}</span></td>`}).join("");
+      h+=`<tr class="plr p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><div class="plh"><b>${pp.l}</b><span class="nm">${esc(nomOp(o))}</span>${cu?`<span class="cq" title="Cuadrilla ${esc(cu.nombre)}">${esc(cu.nombre.length>8?cu.nombre.slice(0,7)+"…":cu.nombre)}</span>`:""}<span class="ct" title="Días de turno en el período">${nd}</span>${menu(ri,false)}</div></th>${cel}</tr>`});
+  });
+  if(ops.length){
+    h+=`<tr class="pls"><th scope="row">Operadores en turno</th>${dias.map((d,i)=>{const n=PROCESOS.reduce((s,pp)=>s+cnt[pp.id][i],0);return `<td class="${n?"":"cero"}">${n}</td>`}).join("")}</tr>`;
+    PROCESOS.forEach(pp=>{if(!ops.some(o=>o.proceso===pp.id))return;h+=`<tr class="pls"><th scope="row">${pp.n}</th>${cnt[pp.id].map(n=>`<td class="${n?"":"cero"}">${n}</td>`).join("")}</tr>`});
+  }
+  const sx=g.scrollLeft,sy=g.scrollTop;g.innerHTML=h+"</tbody></table>";g.scrollLeft=sx;g.scrollTop=sy;
+}
+function plAplicarCelda(p,c,r,d,k){
+  if(r.t==="j")return plSetJefe(p,c,r.n,d,k==="D"||k==="N");
+  const o=S.ops.get(r.id);return o?plSetOp(p,o,d,k):0;
+}
+const plFoto=p=>JSON.stringify({exO:p.exO,exJ:p.exJ});
+function plDeshacible(c,antes,msg){
+  toast(msg,()=>{const p=S.tp.get(c);if(!p)return;const x=JSON.parse(antes);p.exO=x.exO;p.exJ=x.exJ;persistTP(c);render();toast("Cambio deshecho")});
+}
+/* selección rectangular con el mouse, como en Excel */
+let plSel=null;
+function plMarcar(){
+  document.querySelectorAll("#pl-grid td.sel").forEach(td=>td.classList.remove("sel"));
+  if(!plSel)return;const r0=Math.min(plSel.r0,plSel.r1),r1=Math.max(plSel.r0,plSel.r1),c0=Math.min(plSel.c0,plSel.c1),c1=Math.max(plSel.c0,plSel.c1);
+  for(let r=r0;r<=r1;r++)for(let i=c0;i<=c1;i++){const td=plSel.m[r]&&plSel.m[r][i];if(td)td.classList.add("sel")}
+}
+$("tp-body").addEventListener("pointerdown",e=>{
+  const td=e.target.closest("#pl-grid td.pld");if(!td||!S.canTurnos||e.button>0)return;
+  if(e.pointerType==="mouse")e.preventDefault();
+  const m=[];document.querySelectorAll("#pl-grid td.pld").forEach(x=>{const r=+x.dataset.ri,i=+x.dataset.di;(m[r]=m[r]||[])[i]=x});
+  plSel={r0:+td.dataset.ri,c0:+td.dataset.di,r1:+td.dataset.ri,c1:+td.dataset.di,m};plMarcar();
+});
+document.addEventListener("pointermove",e=>{
+  if(!plSel||e.pointerType!=="mouse")return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest("#pl-grid td.pld");
+  if(td&&(+td.dataset.ri!==plSel.r1||+td.dataset.di!==plSel.c1)){plSel.r1=+td.dataset.ri;plSel.c1=+td.dataset.di;plMarcar()}
+});
+const plFin=()=>{
+  if(!plSel)return;const x=plSel;plSel=null;const c=S.tpC,p=S.tp.get(c);if(!p){plMarcar();return}
+  const r0=Math.min(x.r0,x.r1),r1=Math.max(x.r0,x.r1),c0=Math.min(x.c0,x.c1),c1=Math.max(x.c0,x.c1),antes=plFoto(p);let n=0,saltados=0;
+  for(let r=r0;r<=r1;r++){const R=PLR[r];if(!R)continue;for(let i=c0;i<=c1;i++){const d=PLD[i];const k=plAplicarCelda(p,c,R,d,S.plBrush);n+=k;if(!k&&((p.desde&&d<p.desde)||(S.jd.d[c]||{})[d]))saltados++}}
+  if(n){persistTP(c);renderPend=false;render();const celdas=(r1-r0+1)*(c1-c0+1);if(celdas>6)plDeshacible(c,antes,`${pl(n,"día marcado","días marcados")}`)}
+  else{plMarcar();if(saltados)toast(p.desde&&PLD[c0]<p.desde?`Esta planificación rige desde el ${corta(p.desde)}. Cambia “Rige desde” para editar días anteriores.`:"Esos días ya tienen tarja: se muestra lo que pasó realmente.")}
+};
+document.addEventListener("pointerup",plFin);document.addEventListener("pointercancel",plFin);
+$("tp-body").addEventListener("click",e=>{
+  const t=e.target,c=S.tpC;
+  const md=t.closest("[data-modo]");if(md&&S.canTurnos){const p=S.tp.get(c);if(!p||p.modo===md.dataset.modo)return;
+    if(md.dataset.modo==="planilla"){const sin=opsDe(c).filter(o=>!cuadDe(p,o.id)).length;
+      if(sin&&!confirm(`En la planilla, los ${pl(sin,"operador","operadores")} sin cuadrilla quedan de descanso los días que no marques. ¿Cambiar a planilla?`))return}
+    tpEditar(p=>{p.modo=md.dataset.modo;if(p.modo==="cuadrillas"&&!p.cuad.length)p.cuad=[{id:nuevoId("cq"),nombre:"Turno A",ciclo:"A",noche:false,jefes:[],ops:[]},{id:nuevoId("cq"),nombre:"Turno B",ciclo:"B",noche:false,jefes:[],ops:[]}]},
+      md.dataset.modo==="planilla"?"Ahora planificas en la planilla":"Ahora planificas por cuadrillas");return}
+  const bp=t.closest("[data-brpl]");if(bp){S.plBrush=bp.dataset.brpl;document.querySelectorAll("#tp-body [data-brpl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.brpl===S.plBrush));return}
+  if(t.closest("[data-pladdj]")&&S.canTurnos){const n=titulo(prompt(`Nombre y apellido del jefe de faena de ${c}:`)||"");if(!n)return;
+    if(![...S.jefes.values()].some(j=>norm(j.nombre)===norm(n)&&j.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:n,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}
+    render();toast(`${n} agregado. Marca sus días en su fila.`);return}
+  if(t.closest("[data-plrep]")&&S.canTurnos){const p=S.tp.get(c);if(!p)return;const L=S.plCiclo,dias=PLD;if(dias.length<=L){toast("Muestra más semanas para poder repetir.");return}
+    if(!confirm(`Se copiará lo marcado del ${corta(dias[0])} al ${corta(dias[L-1])} a todos los días siguientes hasta el ${corta(dias[dias.length-1])}, para jefes y operadores. ¿Continuar?`))return;
+    const antes=plFoto(p);let n=0;
+    PLR.forEach(R=>{
+      if(R.t==="j"){const src=dias.slice(0,L).map(d=>jefeDia(c,d).n.some(x=>norm(x)===norm(R.n)));for(let i=L;i<dias.length;i++)n+=plSetJefe(p,c,R.n,dias[i],src[i%L])}
+      else{const o=S.ops.get(R.id);if(!o)return;const src=dias.slice(0,L).map(d=>{const st=diaOp(o,d);return st.on?(st.n?"N":"D"):"X"});for(let i=L;i<dias.length;i++)n+=plSetOp(p,o,dias[i],src[i%L])}
+    });
+    if(n){persistTP(c);render();plDeshacible(c,antes,`Patrón repetido: ${pl(n,"día cambiado","días cambiados")}`)}else toast("No había nada distinto que copiar.");return}
+});
+$("tp-body").addEventListener("change",e=>{
+  const t=e.target,c=S.tpC;
+  if(t.id==="pl-desde"){if(esISO(t.value)){S.tpDesde=t.value;renderPLGrid()}return}
+  if(t.id==="pl-hor"){S.tpHor=+t.value;renderPLGrid();return}
+  if(t.id==="pl-ciclo"){S.plCiclo=+t.value;return}
+  if(t.dataset.plq!==undefined&&S.canTurnos){const v=t.value;t.value="";if(!v)return;const p=S.tp.get(c),R=PLR[+t.dataset.plq];if(!p||!R)return;
+    const antes=plFoto(p);let n=0;
+    PLD.forEach(d=>{const w=dow(d),tt=esISO(p.ancla)?turnoCon(p.ancla,d):"";
+      const k=v==="clr"?"X":v==="todos"?"D":v==="5x2"?(w!==0&&w!==6?"D":"X"):v==="A"||v==="B"?(tt===v?"D":"X"):(tt===v.slice(1)?"N":"X");
+      n+=plAplicarCelda(p,c,R,d,k)});
+    if(n){persistTP(c);render();plDeshacible(c,antes,`Fila rellenada: ${pl(n,"día","días")}`)}else toast("La fila ya estaba así.");return}
+});
+
 /* edición */
 function tpEditar(fn,msg){const c=S.tpC,p=S.tp.get(c);if(!p||!S.canTurnos)return;fn(p);persistTP(c);render();if(msg)toast(msg)}
 $("tp-cs").addEventListener("click",e=>{const b=e.target.closest("[data-tpc]");if(b){S.tpC=b.dataset.tpc;render()}});
 $("tp-body").addEventListener("click",e=>{
   const t=e.target,c=S.tpC;
-  const cr=t.closest("[data-crear]");if(cr&&S.canTurnos){const p=tpNuevo(c,cr.dataset.crear);S.tp.set(c,p);persistTP(c);render();toast(cr.dataset.crear==="actual"?`Planificación de ${c} creada con los turnos actuales. Revisa las cuadrillas.`:`Planificación de ${c} creada. Completa las cuadrillas.`);return}
+  const cr=t.closest("[data-crear]");if(cr&&S.canTurnos){const p=tpNuevo(c,cr.dataset.crear);S.tp.set(c,p);persistTP(c);render();toast(cr.dataset.crear==="actual"?`Planificación de ${c} creada con los turnos actuales. Revisa las cuadrillas.`:cr.dataset.crear==="planilla"?`Planilla de ${c} creada. Elige un pincel y arrastra sobre los días.`:`Planificación de ${c} creada. Completa las cuadrillas.`);return}
   if(t.closest("[data-tpdel]")){if(!S.canTurnos||!confirm(`Se borrará la planificación de turnos de ${c}. El calendario volverá a usar la tarja. ¿Continuar?`))return;S.tp.delete(c);persist(c,true,"turnosplan");render();toast(`Planificación de ${c} borrada`);return}
   if(t.closest("[data-newc]")){tpEditar(p=>p.cuad.push({id:nuevoId("cq"),nombre:"Cuadrilla "+(p.cuad.length+1),ciclo:"A",noche:false,jefes:[],ops:[]}),"Cuadrilla agregada");return}
   const card=t.closest("[data-cq]"),cq=card&&card.dataset.cq;
