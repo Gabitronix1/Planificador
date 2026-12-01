@@ -336,6 +336,115 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pngv{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:#ECF0EC;max-height:min(52vh,560px);overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:8px}
 .pngv img{max-width:100%;height:auto;display:block;box-shadow:0 2px 10px rgba(22,48,42,.12)}
 .pngv p{color:var(--muted);margin:24px 0}
+
+/* ---- planificación de turnos ---- */
+.tp-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
+.tp-top h2{margin:0 0 4px}
+.tp-cs{margin:12px 0 4px}
+.chip .mio{font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--accent);margin-left:2px}
+.chip[aria-pressed="true"] .mio{color:var(--surface);opacity:.8}
+.chip .est{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.chip .est.si{background:var(--ok)}
+.tp-vacio{border:1.5px dashed var(--line);border-radius:12px;padding:30px 20px;text-align:center;margin-top:14px}
+.tp-vacio h3{margin:0 0 6px;font-size:18px}
+.tp-vacio p{color:var(--muted);margin:0 auto 16px;max-width:62ch;font-size:14px}
+.tp-vacio .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tp-vacio .acts .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;max-width:280px}
+.tp-vacio .acts .btn small{font-weight:400;font-size:12.5px;opacity:.85}
+.tp-sec{margin-top:22px}
+.tp-sec>h3{font-size:15.5px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+.tp-sec>h3 .n{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:12.5px;flex:none}
+.tp-sec>p.h{margin:0 0 12px;color:var(--muted);font-size:13.5px;max-width:80ch}
+.tp-meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.tp-ciclo{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.tp-strip{display:flex;gap:2px;flex-wrap:wrap;align-items:flex-end}
+.tp-strip span{width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;line-height:1.05;text-align:center}
+.tp-strip span small{display:block;font-weight:500;font-size:9px;opacity:.75}
+.tp-strip .A{background:var(--tA)}.tp-strip .B{background:var(--tB)}
+.tp-strip .hoy{box-shadow:inset 0 -3px 0 var(--accent)}
+.tp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tpc{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.tpc>header{padding:8px 8px 8px 10px;background:var(--tc,var(--band));display:flex;gap:6px;align-items:center}
+.tpc.cA{--tc:var(--tA)}.tpc.cB{--tc:var(--tB)}.tpc.c5x2{--tc:var(--accent-soft)}.tpc.ctodos{--tc:var(--band)}
+.tpc.noche>header{background:var(--ink);color:var(--surface)}
+.tpc header input{flex:1;min-width:0;border:1px solid transparent;background:transparent;font-weight:700;font-size:15px;padding:5px 6px;border-radius:6px;color:inherit}
+.tpc header input:hover:not(:disabled),.tpc header input:focus{border-color:rgba(127,127,127,.45);background:rgba(255,255,255,.35)}
+.tpc header .x{border:0;background:none;color:inherit;opacity:.6;cursor:pointer;width:30px;height:30px;border-radius:6px;font-size:18px}
+.tpc header .x:hover{opacity:1;background:rgba(127,127,127,.2)}
+.tpc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:12px;flex:1}
+.tpc .fl{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.tpc .fl .f{flex:1 1 140px}
+.tpc .fl .f select{width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);padding:6px 11px;font-weight:600;font-size:13px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:disabled{cursor:not-allowed}
+.tp-lab{font-size:12px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill2{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 3px 2px 9px;font-size:13px;background:var(--surface);max-width:100%;min-height:28px}
+.pill2 b{color:var(--pc);font-size:11.5px}
+.pill2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill2 button{border:0;background:none;cursor:pointer;color:var(--muted);width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;flex:none}
+.pill2 button:hover{background:var(--band);color:var(--bad)}
+.pill2.jf{background:var(--accent-soft);border-color:transparent;font-weight:600}
+.tpc .lst{max-height:210px;overflow:auto;padding:1px}
+select.add{border:1px dashed var(--muted);background:var(--band);border-radius:8px;padding:6px 8px;min-height:34px;font-size:13px;width:100%;color:var(--ink);margin-top:6px}
+.mix{display:flex;gap:10px;font-size:12px;color:var(--muted);font-weight:500}
+.mix i{font-style:normal;font-weight:700;color:var(--pc)}
+.tp-warn{color:var(--warn);font-size:12.5px;font-weight:600}
+.tp-new{border:1.5px dashed var(--line);border-radius:12px;background:none;min-height:140px;font-weight:600;color:var(--accent);cursor:pointer;font-size:14.5px;display:grid;place-items:center;gap:4px}
+.tp-new:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tp-new small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.tp-sin{margin-top:12px;border-radius:12px;padding:10px 12px;background:var(--warn-bg)}
+.tp-sin h4{margin:0 0 6px;font-size:13.5px;color:var(--warn)}
+.tp-sin .r{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:5px 0;border-top:1px solid rgba(127,127,127,.18);font-size:13.5px}
+.tp-sin .r:first-of-type{border-top:0}
+.tp-sin .r .nm{flex:1 1 170px;display:flex;gap:6px;align-items:center}
+.tp-sin .r .nm b{color:var(--pc);font-size:12px}
+.tp-sin .r button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;cursor:pointer;min-height:28px}
+.tp-sin .r button:hover{border-color:var(--ink)}
+.tp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--band)}
+.tp-tools>span{font-size:12.5px;font-weight:600;color:var(--muted);margin-right:2px}
+.brush{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px 4px 6px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.brush[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.brush i{width:20px;height:20px;border-radius:5px;display:inline-grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.brush select{border:0;background:transparent;font-weight:600;font-size:13px;max-width:170px;padding:2px}
+.bT{background:var(--accent);color:var(--on-accent)}
+.bL{background:color-mix(in srgb,var(--bad) 18%,var(--surface));color:var(--bad)}
+.bV{background:color-mix(in srgb,var(--trozado) 20%,var(--surface));color:var(--trozado)}
+.bX{background:var(--surface);color:var(--muted);border:1.5px dashed var(--muted)}
+.bJ{background:var(--warn-bg);color:var(--warn)}
+.bP{background:var(--band);color:var(--ink);border:1px solid var(--line)}
+#tp-grid{max-height:none}
+table.g td.tpd{width:28px;min-width:28px;height:30px;padding:0;position:relative;cursor:cell;user-select:none;-webkit-user-select:none}
+.ro table.g td.tpd{cursor:default}
+td.tpd>span{position:absolute;inset:4px 2px;border-radius:4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;pointer-events:none}
+td.tpd.on>span{background:var(--cc,var(--tA))}
+td.tpd.on.noc>span{background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--surface)}
+td.tpd.off{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 6px)}
+td.tpd.exT>span{background:var(--accent);color:var(--on-accent)}
+td.tpd.exL>span{background:color-mix(in srgb,var(--bad) 18%,var(--surface));color:var(--bad)}
+td.tpd.exV>span{background:color-mix(in srgb,var(--trozado) 20%,var(--surface));color:var(--trozado)}
+td.tpd.exX>span{border:1.5px dashed var(--muted);color:var(--muted)}
+td.tpd.real::after{content:"";position:absolute;top:3px;left:3px;width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.6}
+td.tpd.pre{opacity:.45}
+td.tpd.jd>span{font-size:9.5px;font-weight:700;background:var(--cc,var(--band));letter-spacing:-.02em}
+td.tpd.jd.exJ>span{background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 -2px 0 var(--warn)}
+td.tpd.jd.sinj>span{background:none;color:var(--bad)}
+table.g tr.tpq th{background:var(--band);font-size:12.5px;font-weight:700;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.g tr.tpq th span{font-weight:500;color:var(--muted);margin-left:6px}
+table.g tr.tpq td{background:var(--band);border-right-color:transparent}
+table.g tr.tpo th{font-weight:500;font-size:13px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:30px}
+table.g tr.tpo th b{color:var(--pc);font-size:11.5px;margin-right:6px}
+table.g tr.tpj th{font-weight:700;font-size:13px;padding:0 10px;height:30px}
+details.adv>summary{cursor:pointer;font-weight:700;font-size:15px;list-style-position:outside}
+details.adv>summary small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+details.adv[open]>summary{margin-bottom:12px}
+.uc{display:flex;gap:4px;flex-wrap:wrap}
+.uc button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;cursor:pointer;min-height:26px}
+.uc button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media (max-width:640px){.tp-cards{grid-template-columns:1fr}.brush select{max-width:120px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -509,12 +618,25 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
   <!-- TURNOS Y JEFES -->
   <section id="v-tur" hidden>
-    <div class="card">
+    <div class="card" id="tp">
+      <div class="tp-top">
+        <div>
+          <h2>Planificación de turnos</h2>
+          <p class="h" style="margin:0">Arma desde cero los turnos de cada contrato: las cuadrillas con su jefe de faena y sus operadores, y los cambios día a día (coberturas, licencias, vacaciones). Lo planificado se usa en el calendario de controles desde la fecha en que rige; los días que ya tienen tarja muestran lo que pasó realmente.</p>
+        </div>
+      </div>
+      <div class="chips tp-cs" id="tp-cs" role="tablist" aria-label="Contrato"></div>
+      <div id="tp-body"></div>
+    </div>
+    <details class="card adv" id="tur-adv">
+      <summary>Tarja, rotación y jefes <small>Lectura de la tarja y ajustes del Área de Personas</small></summary>
+
+    <div class="card" style="box-shadow:none">
       <h2>Leer turnos y jefes desde la tarja</h2>
       <p class="h">La rotación 5x5 se reconoce mirando qué operadores trabajan cada día (columna OPERADOR): los que entran y salen juntos cada 5 días forman el turno A o el B. Los operadores con jornada de 9 horas quedan como 5x2. El jefe de faena de cada día es quien registró la tarja ese día en el contrato (columna USUARIO); para los días que todavía no tienen tarja se proyecta el jefe del mismo día del ciclo anterior.</p>
       <label class="btn primary" style="display:inline-flex;align-items:center">Subir tarja de producción<input type="file" id="tj-file2" accept=".xlsx,.xls" hidden></label>
     </div>
-    <div class="card">
+    <div class="card" style="box-shadow:none">
       <div class="row" style="margin-bottom:10px">
         <h2 style="margin:0">Calendario de turnos</h2>
         <label class="f spacer"><span>Desde</span><input type="date" id="t-desde"></label>
@@ -538,12 +660,12 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
         <span>Haz clic o arrastra en la fila de un jefe para cambiar sus días; con Mayús lo marcas de apoyo. La letra junto al nombre es su turno habitual: tócala para cambiarla.</span>
       </div>
     </div>
-    <div class="card">
+    <div class="card" style="box-shadow:none">
       <h2>Rotación 5x5 por contrato</h2>
       <p class="h">Basta con indicar un día cualquiera en que parte un turno A; desde ahí el calendario alterna A y B cada 5 días, hacia atrás y hacia adelante. Para los días sin tarja, el jefe de faena se proyecta repitiendo el ciclo anterior de 10 días o según el turno habitual de cada jefe (tabla de abajo).</p>
       <div class="scrollx" id="tur-rot"></div>
     </div>
-    <div class="card">
+    <div class="card" style="box-shadow:none">
       <h2 id="jef-tit">Jefes de faena</h2>
       <p class="h">El jefe de faena de cada control es el que estuvo ese día en el contrato según la tarja. El turno habitual solo se usa cuando un contrato todavía no tiene ningún día con tarja.</p>
       <div class="row" style="margin-bottom:12px">
@@ -554,6 +676,7 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
       </div>
       <div class="scrollx" id="jef-t"></div>
     </div>
+      </details>
   </section>
 
   <!-- INDICADORES -->
@@ -597,10 +720,10 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   <section id="v-acc" hidden>
     <div class="card">
       <h2>Accesos al planificador</h2>
-      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Programar</b> (editar) o <b>Administrar</b> (editar y manejar esta pestaña), o quitas el acceso. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
+      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Planificar turnos</b> (solo cuadrillas, jefes y turnos, como los supervisores), <b>Programar</b> (controles y todo lo demás) o <b>Administrar</b> (además maneja esta pestaña), o quitas el acceso. “Sus contratos” solo marca cuáles aparecen primero para esa persona; pueden planificar cualquiera. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
       <div class="row" style="margin-bottom:12px">
         <label class="f grow"><span>Buscar persona</span><input type="search" id="acc-q" placeholder="Nombre, RUT o correo" data-keep></label>
-        <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Pueden programar o administrar, y solicitudes</option><option value="sin">Sin acceso</option><option value="todos">Todas las cuentas</option></select></label>
+        <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Planifican turnos, programan o administran, y solicitudes</option><option value="sin">Sin acceso</option><option value="todos">Todas las cuentas</option></select></label>
         <button class="btn" type="button" id="acc-re">Actualizar</button>
       </div>
       <div class="accw" id="acc-l"><p class="h">Cargando…</p></div>
@@ -784,7 +907,8 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 /* ---------- estado ---------- */
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
-  canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"}};
+  canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
+  tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[]};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -842,7 +966,7 @@ const dirty=new Set(), borrar=new Set(); let pumping=false, writing=null;
 function setSave(cls,txt){const el=$("save");el.className="save "+cls;el.lastElementChild.textContent=txt}
 function saveOk(){setSave("ok",db?"Guardado en línea":"Guardado solo en este navegador")}
 function saveLocal(){
-  try{localStorage.setItem(LS_KEY,JSON.stringify({v:2,ops:[...S.ops.values()].map(o=>({id:o.id,...body(o)})),jefes:[...S.jefes.values()].map(j=>({id:j.id,...bodyJ(j)})),cfg:S.cfg,real:S.real,jd:bodyJd()}));saveOk()}
+  try{localStorage.setItem(LS_KEY,JSON.stringify({v:2,ops:[...S.ops.values()].map(o=>({id:o.id,...body(o)})),jefes:[...S.jefes.values()].map(j=>({id:j.id,...bodyJ(j)})),cfg:S.cfg,real:S.real,jd:bodyJd(),tp:[...S.tp.values()].map(p=>({id:p.id,...bodyTP(p)}))}));saveOk()}
   catch(e){setSave("err","No se pudo guardar en este navegador")}
 }
 function persist(id,del,col){
@@ -858,6 +982,7 @@ function cuerpo(col,id){
   if(col===COLJ){const j=S.jefes.get(id);return j?bodyJ(j):null}
   if(col==="realizados")return realDocs.get(id)||null;
   if(col==="config"&&id==="jefesdia")return bodyJd();
+  if(col==="turnosplan"){const p=S.tp.get(id);return p?bodyTP(p):null}
   return {anclas:S.cfg.anclas,max:S.cfg.max};
 }
 async function escribir(fn){
@@ -913,7 +1038,7 @@ function sembrar(nuevo){
 /* ---------- en línea: Supabase (mismo proyecto que Flota Menor) ---------- */
 const SB_URL="https://oyisqgqnkldcfsrroswv.supabase.co",SB_KEY="sb_publishable_akewxhs62PqiqMZPQh0KqA_NFYoxOct";
 const DOM_RUT="rut.isidorachile.cl",DOM_EMP="isidorachile.cl";
-const NIVEL_TXT={lector:"Ver",editor:"Programar",admin:"Administrar"};
+const NIVEL_TXT={lector:"Ver",turnos:"Planificar turnos",editor:"Programar",admin:"Administrar"};
 let sb=null;
 const limpiarRut=v=>String(v||"").replace(/[^0-9kK]/g,"").toUpperCase();
 function rutValido(l){
@@ -934,7 +1059,7 @@ function errSb(e){
   return x;
 }
 function sbDb(sb){
-  const L={operadores:new Set(),jefes:new Set(),realizados:new Set(),cfg:new Map()};
+  const L={operadores:new Set(),jefes:new Set(),realizados:new Set(),tplan:new Set(),cfg:new Map()};
   const snap=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.d})),metadata:{fromCache:false}});
   const cargas={
     async operadores(){
@@ -950,8 +1075,12 @@ function sbDb(sb){
       const {data,error}=await sb.from("plan_config").select("clave,valor").like("clave","realizados/%").limit(1000);
       if(error)throw errSb(error);return data.map(r=>({id:r.clave.slice(11),d:r.valor}));
     },
+    async tplan(){
+      const {data,error}=await sb.from("plan_config").select("clave,valor").like("clave","turnos_plan/%").limit(200);
+      if(error)throw errSb(error);return data.map(r=>({id:r.clave.slice(12),d:r.valor}));
+    },
     async cfg(){
-      const {data,error}=await sb.from("plan_config").select("clave,valor").not("clave","like","realizados/%").limit(100);
+      const {data,error}=await sb.from("plan_config").select("clave,valor").not("clave","like","realizados/%").not("clave","like","turnos_plan/%").limit(100);
       if(error)throw errSb(error);return data;
     }
   };
@@ -967,8 +1096,8 @@ function sbDb(sb){
     corriendo[g]=false;if(otraVez[g]){otraVez[g]=false;cargar(g)}
   }
   const pedir=(g,ms)=>{clearTimeout(tim[g]);tim[g]=setTimeout(()=>cargar(g),ms==null?250:ms)};
-  const todo=()=>["operadores","jefes","realizados","cfg"].forEach(g=>pedir(g,0));
-  const enCfg=p=>{const k=(p.new&&p.new.clave)||(p.old&&p.old.clave)||"";if(!k||k.startsWith("realizados/"))pedir("realizados");if(!k||!k.startsWith("realizados/"))pedir("cfg")};
+  const todo=()=>["operadores","jefes","realizados","tplan","cfg"].forEach(g=>pedir(g,0));
+  const enCfg=p=>{const k=(p.new&&p.new.clave)||(p.old&&p.old.clave)||"";if(!k||k.startsWith("realizados/"))pedir("realizados");if(!k||k.startsWith("turnos_plan/"))pedir("tplan");if(!k||(!k.startsWith("realizados/")&&!k.startsWith("turnos_plan/")))pedir("cfg")};
   sb.channel("planificador")
     .on("postgres_changes",{event:"*",schema:"public",table:"plan_operadores"},()=>pedir("operadores"))
     .on("postgres_changes",{event:"*",schema:"public",table:"plan_controles"},()=>pedir("operadores"))
@@ -981,18 +1110,18 @@ function sbDb(sb){
   function collection(col){
     const api={
       limit(){return api},
-      onSnapshot(ok,err){const g=col==="realizados"?"realizados":col;L[g].add({ok,err});pedir(g,0);return ()=>{}},
+      onSnapshot(ok,err){const g=col==="realizados"?"realizados":col==="turnosplan"?"tplan":col;L[g].add({ok,err});pedir(g,0);return ()=>{}},
       doc(id){return {
         onSnapshot(ok,err){if(!L.cfg.has(id))L.cfg.set(id,new Set());L.cfg.get(id).add({ok,err});pedir("cfg",0);return ()=>{}},
         set(b){
           if(col===COL)return chk(sb.rpc("plan_guardar_operador",{p:{id,...b}}));
           if(col===COLJ)return chk(sb.from("plan_jefes").upsert({id,nombre:b.nombre,contrato:b.contrato,turno:b.turno||""}));
-          return chk(sb.from("plan_config").upsert({clave:col==="realizados"?"realizados/"+id:id,valor:b}));
+          return chk(sb.from("plan_config").upsert({clave:col==="realizados"?"realizados/"+id:col==="turnosplan"?"turnos_plan/"+id:id,valor:b}));
         },
         delete(){
           if(col===COL)return chk(sb.from("plan_operadores").delete().eq("id",id));
           if(col===COLJ)return chk(sb.from("plan_jefes").delete().eq("id",id));
-          return chk(sb.from("plan_config").delete().eq("clave",col==="realizados"?"realizados/"+id:id));
+          return chk(sb.from("plan_config").delete().eq("clave",col==="realizados"?"realizados/"+id:col==="turnosplan"?"turnos_plan/"+id:id));
         }
       }}
     };
@@ -1064,6 +1193,7 @@ A("a-salir2").addEventListener("click",salir);
 $("b-salir").addEventListener("click",salir);
 
 let dentro=false;
+const avisoNivel=()=>S.canWrite?"":S.canTurnos?"Puedes planificar los turnos, jefes de faena y cuadrillas en la pestaña “Turnos y jefes”. Los controles los programa el Área de Personas.":"Tu acceso es para ver: puedes revisar la programación y los indicadores, pero no cambiarlos.";
 async function entrar(){
   const {data,error}=await sb.rpc("plan_mi_acceso");
   if(error)throw error;
@@ -1074,10 +1204,11 @@ async function entrar(){
     A("a-sol-ok").textContent=acc.pendiente?"Actualizar solicitud":"Solicitar acceso";
     pantalla("a-sin");return;
   }
-  S.nivel=acc.nivel;S.canWrite=acc.nivel!=="lector";S.yo=nombre;
+  S.nivel=acc.nivel;S.canWrite=acc.nivel==="editor"||acc.nivel==="admin";S.canTurnos=S.canWrite||acc.nivel==="turnos";S.yo=nombre;
+  S.misC=Array.isArray(acc.contratos)?acc.contratos.map(String):[];if(acc.nivel==="turnos"&&!dentro)S.view="tur";
   $("usr-n").textContent=nombre||"Mi cuenta";$("usr-l").textContent=NIVEL_TXT[acc.nivel]||acc.nivel;$("usr").hidden=false;
   $("tab-acc").hidden=acc.nivel!=="admin";
-  aviso(S.canWrite?"":"Tu acceso es para ver: puedes revisar la programación y los indicadores, pero no cambiarlos.");
+  aviso(avisoNivel());
   pantalla(null);
   if(!dentro){dentro=true;conectar();setInterval(revisarNivel,300000)}else render();
 }
@@ -1088,7 +1219,7 @@ function conectar(){
   db=sbDb(sb);
   const t=setTimeout(()=>{if(!S.cargado){setSave("err","Sin conexión con los datos");aviso("Todavía no se pudo leer la programación. La página seguirá intentando; no hace falta recargar.")}},10000);
   db.collection(COL).limit(1000).onSnapshot(s=>{
-    clearTimeout(t);if($("aviso").textContent.startsWith("Todavía"))aviso(S.canWrite?"":"Tu acceso es para ver: puedes revisar la programación y los indicadores, pero no cambiarlos.");
+    clearTimeout(t);if($("aviso").textContent.startsWith("Todavía"))aviso(avisoNivel());
     S.ops=fusion(COL,s,S.ops,mkOp);S.cargado=true;if(!pumping)saveOk();renderSuave()},
     e=>{clearTimeout(t);S.cargado=true;setSave("err","No se pudo leer la programación");render()});
   db.collection(COLJ).limit(300).onSnapshot(s=>{S.jefes=fusion(COLJ,s,S.jefes,mkJefe);renderSuave()},()=>{});
@@ -1097,6 +1228,7 @@ function conectar(){
     let d=null;try{d=s.data()}catch(e){}
     S.cfg=mkCfg(d||{});renderSuave()},()=>{});
   db.collection("realizados").limit(200).onSnapshot(onReal,()=>{});
+  db.collection("turnosplan").limit(200).onSnapshot(s=>{S.tp=fusion("turnosplan",s,S.tp,mkTP);renderSuave()},()=>{});
   db.collection("config").doc("jefesdia").onSnapshot(s=>{
     if(dirty.has("config/jefesdia")||writing==="config/jefesdia")return;
     let d=null;try{d=s.data()}catch(e){}
@@ -1133,21 +1265,22 @@ async function cargarAcc(){
 function renderAcc(){if(ACC)pintarAcc();cargarAcc()}
 function pintarAcc(){
   const q=norm($("acc-q").value),f=$("acc-f").value;
-  let l=ACC.filter(u=>f==="todos"||(f==="sin"?!u.nivel:(u.nivel==="editor"||u.nivel==="admin"||u.solicitud_nivel)));
+  let l=ACC.filter(u=>f==="todos"||(f==="sin"?!u.nivel:(u.nivel==="turnos"||u.nivel==="editor"||u.nivel==="admin"||u.solicitud_nivel)));
   if(q)l=l.filter(u=>norm((u.nombre||"")+" "+(u.usuario||"")+" "+rolTxt(u.rol)).includes(q));
   const pend=ACC.filter(u=>u.solicitud_nivel).length;
   if(!l.length){$("acc-l").innerHTML='<p class="h">'+(q?"Nadie coincide con la búsqueda.":f==="sin"?"Nadie tiene el acceso quitado.":"Nadie más tiene permisos para programar. Cambia “Mostrar” a “Todas las cuentas” para dárselos a alguien.")+'</p>';return}
   const opt=(v,t,sel)=>`<option value="${v}"${sel===v?" selected":""}>${t}</option>`;
   $("acc-l").innerHTML=(pend?`<p class="h" style="margin:0 0 8px"><span class="pill w">${pl(pend,"solicitud pendiente","solicitudes pendientes")}</span></p>`:"")+
-  `<table class="acc"><thead><tr><th>Persona</th><th>Usuario</th><th>Rol en Flota Menor</th><th>Solicitud</th><th>Acceso al planificador</th></tr></thead><tbody>`+
+  `<table class="acc"><thead><tr><th>Persona</th><th>Usuario</th><th>Rol en Flota Menor</th><th>Solicitud</th><th>Acceso al planificador</th><th>Sus contratos</th></tr></thead><tbody>`+
   l.map(u=>{
     const n=u.nombre?titulo(u.nombre):"(sin nombre)",nv=u.nivel||"ninguno";
     const sol=u.solicitud_nivel?`<div class="sol"><span class="pill w">Pide ${esc(NIVEL_TXT[u.solicitud_nivel]||u.solicitud_nivel)}</span>`+
       `<button class="btn" type="button" data-apr="${u.user_id}" data-n="${esc(u.solicitud_nivel)}">Aprobar</button><button class="btn danger" type="button" data-rch="${u.user_id}">Rechazar</button></div>`+
       (u.solicitud_mensaje?`<small>“${esc(u.solicitud_mensaje)}”</small>`:"")+(u.solicitud_fecha?`<small>${corta(String(u.solicitud_fecha).slice(0,10))}</small>`:""):"";
     const ctl=u.nivel_auto?`<span class="pill">Administrar</span><small>Automático por su rol</small>`:
-      `<select data-uid="${u.user_id}" aria-label="Acceso de ${esc(n)}">${opt("ninguno","Sin acceso",nv)}${opt("lector","Ver",nv)}${opt("editor","Programar",nv)}${opt("admin","Administrar",nv)}</select>`;
-    return `<tr class="${u.solicitud_nivel?"pend":""}"><td><b>${esc(n)}</b></td><td>${esc(u.usuario||"")}</td><td>${esc(rolTxt(u.rol))}</td><td>${sol}</td><td>${ctl}</td></tr>`;
+      `<select data-uid="${u.user_id}" aria-label="Acceso de ${esc(n)}">${opt("ninguno","Sin acceso",nv)}${opt("lector","Ver",nv)}${opt("turnos","Planificar turnos",nv)}${opt("editor","Programar",nv)}${opt("admin","Administrar",nv)}</select>`;
+    const mc=new Set(u.contratos||[]),cc=(u.nivel==="turnos"||u.nivel==="editor"||u.nivel==="admin")?`<div class="uc">${contratos().map(c=>`<button type="button" data-ucon="${u.user_id}" data-c="${esc(c)}" aria-pressed="${mc.has(c)}">${esc(c)}</button>`).join("")}</div>`:`<small>—</small>`;
+    return `<tr class="${u.solicitud_nivel?"pend":""}"><td><b>${esc(n)}</b></td><td>${esc(u.usuario||"")}</td><td>${esc(rolTxt(u.rol))}</td><td>${sol}</td><td>${ctl}</td><td>${cc}</td></tr>`;
   }).join("")+`</tbody></table>`;
 }
 async function setAcceso(uid,nivel,nombre){
@@ -1158,7 +1291,12 @@ async function setAcceso(uid,nivel,nombre){
 }
 const nomUid=uid=>{const u=(ACC||[]).find(x=>x.user_id===uid);return u&&u.nombre?titulo(u.nombre):"Usuario"};
 $("acc-l").addEventListener("change",e=>{const s=e.target.closest("select[data-uid]");if(s)setAcceso(s.dataset.uid,s.value,nomUid(s.dataset.uid))});
-$("acc-l").addEventListener("click",e=>{
+$("acc-l").addEventListener("click",async e=>{
+  const uc=e.target.closest("[data-ucon]");
+  if(uc){const u=(ACC||[]).find(x=>x.user_id===uc.dataset.ucon);if(!u)return;const st=new Set(u.contratos||[]),c=uc.dataset.c;st.has(c)?st.delete(c):st.add(c);
+    u.contratos=contratos().filter(x=>st.has(x));uc.setAttribute("aria-pressed",st.has(c));
+    try{const {error}=await sb.rpc("plan_set_contratos",{p_user:u.user_id,p_contratos:u.contratos});if(error)throw error;toast(`${nomUid(u.user_id)}: ${u.contratos.length?u.contratos.join(", "):"sin contratos asignados"}`)}
+    catch(x){toast("No se pudo guardar: "+msgAuth(x));cargarAcc()}return}
   const a=e.target.closest("[data-apr]"),r=e.target.closest("[data-rch]");
   if(a)setAcceso(a.dataset.apr,a.dataset.n,nomUid(a.dataset.apr));
   else if(r)setAcceso(r.dataset.rch,"lector",nomUid(r.dataset.rch));
@@ -1195,18 +1333,23 @@ function visibles(a,b){
   l.forEach(o=>o._n=enRango(o,a,b));
   if(S.soloSin)l=l.filter(o=>o._n===0);
   const nom=(x,y)=>nomOp(x).localeCompare(nomOp(y),"es");
-  const cmp={foco:(x,y)=>(y.foco-x.foco)||(PIDX[x.proceso]-PIDX[y.proceso])||x.turno.localeCompare(y.turno)||nom(x,y),
+  const cmp={foco:(x,y)=>(y.foco-x.foco)||(PIDX[x.proceso]-PIDX[y.proceso])||turnoEf(x).localeCompare(turnoEf(y))||nom(x,y),
     menos:(x,y)=>(x._n-y._n)||nom(x,y),mas:(x,y)=>(y._n-x._n)||nom(x,y),nombre:nom}[S.orden];
   return l.sort(cmp);
 }
 /* turnos: la rotación 5x5 de cada contrato se define con un día en que parte un turno A */
 const turnoCon=(ancla,iso)=>mod(Math.floor(diff(iso,ancla)/5),2)===0?"A":"B";
-const turnoDe=(c,iso)=>{const a=S.cfg.anclas[c];return esISO(a)?turnoCon(a,iso):""};
-const esCambio=(c,iso)=>{const a=S.cfg.anclas[c];return esISO(a)&&mod(diff(iso,a),5)===0};
-function diaOp(op,iso){
+const anclaDe=c=>{const p=S.tp.get(c);return p&&esISO(p.ancla)&&p.cuad.length?p.ancla:S.cfg.anclas[c]};
+const turnoDe=(c,iso)=>{const a=anclaDe(c);return esISO(a)?turnoCon(a,iso):""};
+const esCambio=(c,iso)=>{const a=anclaDe(c);return esISO(a)&&mod(diff(iso,a),5)===0};
+function diaOp(op,iso,sinPlan){
   const t=op.tr||{},cov=S.jd.d[op.contrato]||{},hay=Object.keys(t).length>0;
   if(t[iso])return {on:true,n:t[iso]==="N",real:true};
   if(hay&&cov[iso])return {on:false,n:false,real:true};
+  if(!sinPlan){const p=tpVigente(op.contrato,iso);
+    if(p){const cu=cuadDe(p,op.id),ex=p.exO[op.id]&&p.exO[op.id][iso];
+      if(ex)return {on:ex==="T",n:!!(cu&&cu.noche),real:false,ex};
+      if(cu)return {on:cuadTrabaja(p,cu,iso),n:cu.noche,real:false,plan:true}}}
   if(op.turno==="5x2"){const w=dow(iso);return {on:w!==0&&w!==6,n:false,real:false}}
   if(hay){
     for(const sg of [-1,1]){let si=0,obs=0,nn=0;
@@ -1218,11 +1361,12 @@ function diaOp(op,iso){
 }
 const enTurno=(op,iso)=>diaOp(op,iso).on;
 const jefesDe=(c,t)=>[...S.jefes.values()].filter(j=>j.contrato===c&&j.turno===t).map(j=>j.nombre).sort((a,b)=>a.localeCompare(b,"es"));
-const hayTurnos=()=>Object.keys(S.cfg.anclas).length>0;
+const hayTurnos=()=>Object.keys(S.cfg.anclas).length>0||[...S.tp.values()].some(p=>esISO(p.ancla));
 function jefeDia(c,iso,sinMan){
   const m=S.jd.d[c]||{},mm=S.jd.man[c]||{},nom=l=>l.map(i=>S.jd.nombres[i]);
   if(mm[iso]&&!sinMan)return {n:nom(mm[iso]),real:true,o:"man"};
   if(m[iso])return {n:nom(m[iso]),real:true,o:"tarja"};
+  const tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"};
   if(S.jd.proy[c]!=="habitual"){
     const v=d=>(mm[d]&&mm[d].length?mm[d]:null)||m[d];
     for(let k=1;k<=9;k++){const x=v(addDays(iso,-10*k));if(x)return {n:nom(x),real:false,o:"proy"}}
@@ -1273,16 +1417,16 @@ function encabezado(dias,camb,esquina,filas){
   return `<tr class="m"><th class="corner" rowspan="${filas}">${esquina}</th>${m}</tr><tr class="dd">${dd}</tr>`;
 }
 function filaTurnos(c,dias){
-  const a=S.cfg.anclas[c];
-  if(!esISO(a)&&!S.jd.d[c]&&!S.jd.man[c])return `<td colspan="${dias.length}"></td>`;
+  const a=anclaDe(c);
+  if(!esISO(a)&&!S.jd.d[c]&&!S.jd.man[c]&&!S.tp.get(c))return `<td colspan="${dias.length}"></td>`;
   const info=dias.map(d=>{const j=jefeDia(c,d);return {t:esISO(a)?turnoCon(a,d):"",j,k:j.n.join(" / ")+"|"+j.o}});
   let h="",i=0;
   while(i<dias.length){
     let j=i+1;while(j<dias.length&&!(esISO(a)&&esCambio(c,dias[j]))&&info[j].k===info[i].k)j++;
     const x=info[i],ini=esISO(a)&&(esCambio(c,dias[i])||i===0||info[i-1].t!==x.t),nm=x.j.n.join(" / ");
-    const ori=x.j.o==="man"?" (editado a mano)":x.j.o==="tarja"?" (según la tarja)":(S.jd.proy[c]==="habitual"?" (proyectado según el turno habitual)":" (proyectado desde el ciclo anterior)");
+    const ori=x.j.o==="man"?" (editado a mano)":x.j.o==="tarja"?" (según la tarja)":x.j.o==="plan"?" (planificado por el supervisor)":(S.jd.proy[c]==="habitual"?" (proyectado según el turno habitual)":" (proyectado desde el ciclo anterior)");
     const tit=(x.t?"Turno "+x.t+". ":"")+(nm?"Jefe de faena: "+nm+ori:"Sin jefe de faena conocido")+`. Del ${corta(dias[i])} al ${corta(dias[j-1])}.`+(S.canWrite?" Haz clic para cambiarlo.":"");
-    h+=`<td class="tb${x.t?" t"+x.t:""}${esISO(a)&&esCambio(c,dias[i])?" ini":""}${x.j.real?"":" proy"}${x.j.o==="man"?" man":""}" colspan="${j-i}" title="${esc(tit)}" data-jc="${esc(c)}" data-ja="${dias[i]}" data-jb="${dias[j-1]}"><span style="max-width:${(j-i)*28-8}px">${ini&&x.t&&j-i>=2?`<b>${x.t}</b>`:""}${esc(j-i<=2?x.j.n.map(n=>n.split(" ").map(w=>w[0]).join("")).join("/"):nm)}</span></td>`;
+    h+=`<td class="tb${x.t?" t"+x.t:""}${esISO(a)&&esCambio(c,dias[i])?" ini":""}${x.j.real||x.j.o==="plan"?"":" proy"}${x.j.o==="man"?" man":""}" colspan="${j-i}" title="${esc(tit)}" data-jc="${esc(c)}" data-ja="${dias[i]}" data-jb="${dias[j-1]}"><span style="max-width:${(j-i)*28-8}px">${ini&&x.t&&j-i>=2?`<b>${x.t}</b>`:""}${esc(j-i<=2?x.j.n.map(n=>n.split(" ").map(w=>w[0]).join("")).join("/"):nm)}</span></td>`;
     i=j;
   }
   return h;
@@ -1323,7 +1467,7 @@ function statsRun(r,ops){
   return r;
 }
 function runsJF(c,a,b){
-  const out=[],anc=esISO(S.cfg.anclas[c]);let cur=null;
+  const out=[],anc=esISO(anclaDe(c));let cur=null;
   for(let d=addDays(a,-12);d<=addDays(b,12);d=addDays(d,1)){
     const j=jefePrincipal(c,d);
     if(!cur||cur.j!==j||(anc&&esCambio(c,d)&&cur.n>=5)){cur={c,j,ini:d,fin:d,n:0};out.push(cur)}
@@ -1390,7 +1534,7 @@ function renderCal(){
     if(S.verJefes)h+=filasJefes(c,dias);
     l.forEach(o=>{
       const p=PROCESOS[PIDX[o.proceso]];
-      h+=`<tr class="p-${o.proceso}" data-row="${o.id}"><th scope="row"><button class="opb" data-op="${o.id}" title="${esc(titulo(o.nombre))} (${p.n}${o.turno?", "+nomT(o.turno).toLowerCase():""})"><span class="pr">${p.l}</span><span class="nm">${esc(nomOp(o))}</span>${o.foco?'<span class="fc">Foco</span>':""}${o.turno?`<span class="tu">${o.turno}</span>`:""}<span class="ct">${o._n}</span></button></th>`;
+      h+=`<tr class="p-${o.proceso}" data-row="${o.id}"><th scope="row"><button class="opb" data-op="${o.id}" title="${esc(titulo(o.nombre))} (${p.n}${turnoEf(o)?", "+nomT(turnoEf(o)).toLowerCase():""})"><span class="pr">${p.l}</span><span class="nm">${esc(nomOp(o))}</span>${o.foco?'<span class="fc">Foco</span>':""}${turnoEf(o)?`<span class="tu">${turnoEf(o)}</span>`:""}<span class="ct">${o._n}</span></button></th>`;
       for(const d of dias){const w=dow(d),st=diaOp(o,d);
         h+=`<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${d<HOY?" past":""}${st.on?"":" off"}${st.on&&st.n?" noc":""}"><button class="c" data-o="${o.id}" data-d="${d}" aria-pressed="${o.set.has(d)}" aria-label="${esc(nomOp(o))}, ${corta(d)}${st.on?(st.n?", turno noche":""):", no trabaja"}"></button></td>`}
       h+="</tr>";
@@ -1405,7 +1549,7 @@ function renderEstado(ops,dias){
   if(!ops)ops=visibles(a,b);
   let ult="",total=0,con=0,desc=0;
   ops.forEach(o=>{if(o.fechas.length&&o.fechas[o.fechas.length-1]>ult)ult=o.fechas[o.fechas.length-1];const n=enRango(o,a,b);total+=n;if(n)con++;
-    if(o.turno)for(const f of o.fechas){if(f>b)break;if(f>=a&&!enTurno(o,f))desc++}});
+    if(turnoEf(o))for(const f of o.fechas){if(f>b)break;if(f>=a&&!enTurno(o,f))desc++}});
   const dAd=ult?diff(ult,HOY):-1;
   const vacios=dias.filter(d=>d>=HOY&&!ops.some(o=>o.set.has(d))).length;
   const w1=!ult||dAd<14;
@@ -1427,7 +1571,7 @@ function renderCob(dias){
   const cs=contratos().filter(c=>(S.contrato==="*"||c===S.contrato)&&todos.some(o=>o.contrato===c));
   $("cob-max").value=S.cfg.max;
   if(!cs.length){$("cob-p").textContent="";$("cob-t").innerHTML=`<p>Aún no hay operadores para revisar.</p>`;return}
-  const anc=cs.map(c=>S.cfg.anclas[c]).filter(esISO);
+  const anc=cs.map(c=>anclaDe(c)).filter(esISO);
   const porTurno=anc.length===cs.length&&anc.every(x=>mod(diff(x,anc[0]),5)===0);
   const per=[];
   if(porTurno){for(let w=addDays(a,-mod(diff(a,anc[0]),5));w<=b;w=addDays(w,5))per.push([w,addDays(w,4)])}
@@ -1443,7 +1587,7 @@ function renderCob(dias){
       const t=porTurno?turnoDe(c,w):"",jf=jefesEntre(c,w,f);
       const pj=new Map(),pd=new Map();for(let d=w;d<=f;d=addDays(d,1)){const j=jefePrincipal(c,d)||"Sin jefe";let n=0;oc.forEach(o=>{if(o.set.has(d))n++});pj.set(j,(pj.get(j)||0)+n);pd.set(j,(pd.get(j)||0)+1)}
       h+=`<td title="${t?"Turno "+t+". ":""}${jf.length?"Jefes de faena: "+esc(jf.join(", ")):"Sin jefe de faena conocido"}">${t?`<span class="tl t${t}">${t}</span>`:""}<span class="pk">`+PROCESOS.map(p=>{
-        const l=oc.filter(o=>o.proceso===p.id&&(!t||o.turno===t||o.turno===""||o.turno==="5x2"||o.turno==="N"));
+        const l=oc.filter(o=>o.proceso===p.id&&(!t||turnoEf(o)===t||turnoEf(o)===""||turnoEf(o)==="5x2"||turnoEf(o)==="N"));
         const n=oc.filter(o=>o.proceso===p.id).reduce((s,o)=>s+enRango(o,w,f),0);
         if(!l.length&&!n)return `<i class="na" title="${p.n}: sin operadores en este turno">–</i>`;
         return `<i class="${n?"ok":"falta"} p-${p.id}" title="${p.n}: ${pl(n,"control programado","controles programados")}">${p.l}${n}</i>`}).join("")+`</span>`+
@@ -1476,6 +1620,7 @@ function renderOps(){
 }
 
 function renderTur(){
+  renderTP();
   const dias=rango(),cs=contratos(),todos=[...S.ops.values()],dis=S.canWrite?"":" disabled";
   const act=cs.filter(c=>todos.some(o=>o.contrato===c)||[...S.jefes.values()].some(j=>j.contrato===c)||S.cfg.anclas[c]);
   // calendario de turnos
@@ -2032,7 +2177,7 @@ function buscador(lista){
 }
 function ventana(o,f){
   if(S.ind.crit==="dia")return [f,f];
-  const a=S.cfg.anclas[o.contrato];
+  const a=anclaDe(o.contrato);
   if(S.ind.crit==="turno"&&esISO(a)){const i=addDays(f,-mod(diff(f,a),5));return [i,addDays(i,4)]}
   const w=weekStart(f);return [w,addDays(w,6)];
 }
@@ -2266,12 +2411,12 @@ $("b-exp").addEventListener("click",()=>{
   const pn=id=>PROCESOS[PIDX[id]].n;
   const filas=[];
   ops.forEach(o=>o.fechas.forEach(f=>{const t=turnoDe(o.contrato,f);
-    filas.push([f.replace(/-/g,"")+"|"+norm(o.nombre),f,weekStart(f),o.contrato,pn(o.proceso),nomOp(o),titulo(o.nombre),o.foco?"Sí":"No",nomT(o.turno),t,jefeDia(o.contrato,f).n.join(" / "),enTurno(o,f)?"No":"Sí"])}));
+    filas.push([f.replace(/-/g,"")+"|"+norm(o.nombre),f,weekStart(f),o.contrato,pn(o.proceso),nomOp(o),titulo(o.nombre),o.foco?"Sí":"No",nomT(turnoEf(o)),t,jefeDia(o.contrato,f).n.join(" / "),enTurno(o,f)?"No":"Sí"])}));
   if(!filas.length){toast("Todavía no hay controles programados para exportar");return}
   filas.sort((x,y)=>(x[1]+x[3]+x[5]).localeCompare(y[1]+y[3]+y[5]));
   const prog=[["Clave","Fecha","Semana (lunes)","Contrato","Proceso","Operador","Nombre completo","Foco","Turno del operador","Turno del día","Jefe de faena","Operador no trabaja ese día"],...filas];
   const lista=[["Operador","Nombre completo","Contrato","Proceso","Turno","Foco","Controles programados","Próximo control"]];
-  ops.forEach(o=>lista.push([nomOp(o),titulo(o.nombre),o.contrato,pn(o.proceso),nomT(o.turno),o.foco?"Sí":"No",o.fechas.length,o.fechas.find(f=>f>=HOY)||""]));
+  ops.forEach(o=>lista.push([nomOp(o),titulo(o.nombre),o.contrato,pn(o.proceso),nomT(turnoEf(o)),o.foco?"Sí":"No",o.fechas.length,o.fechas.find(f=>f>=HOY)||""]));
   const dias=rango(),ini=dias[0]<HOY?dias[0]:HOY,fin=dias[dias.length-1]>filas[filas.length-1][1]?dias[dias.length-1]:filas[filas.length-1][1];
   const tur=[["Contrato","Fecha","Turno","Jefe de faena","Origen"]];
   [...new Set([...Object.keys(S.cfg.anclas),...Object.keys(S.jd.d)])].sort(ordC).forEach(c=>{
@@ -2361,7 +2506,7 @@ function dibujarPNG(a,b,conJefes){
   const yTabla0=HEAD;
   // grupos por contrato
   D.cs.forEach(c=>{
-    const l=D.porC.get(c),nc=l.reduce((s,o)=>s+o._n,0),anc=S.cfg.anclas[c];
+    const l=D.porC.get(c),nc=l.reduce((s,o)=>s+o._n,0),anc=anclaDe(c);
     // barra del contrato + franja de jefes
     rect(X0,y,LW,GR,PNGC.ink);font(700,13.5);txt(c,X0+10,y+GR/2,"#FFFFFF");
     const wc=x.measureText(c).width;font(400,12);txt(`${pl(l.length,"operador","operadores")}, ${pl(nc,"control","controles")}`,X0+18+wc,y+GR/2,"rgba(255,255,255,.78)",LW-28-wc);
@@ -2399,7 +2544,7 @@ function dibujarPNG(a,b,conJefes){
       const P=PROCESOS[PIDX[o.proceso]],col=PNGC[o.proceso];
       rect(X0,y,4,RH,col);font(700,12);txt(P.l,X0+14,y+RH/2,col);
       let right=X0+LW-8;font(700,12);txt(String(o._n),right,y+RH/2,PNGC.ink,null,"right");right-=x.measureText(String(o._n)).width+8;
-      if(o.turno){font(600,10.5);const tw=x.measureText(o.turno).width+8;x.strokeStyle=PNGC.line;x.lineWidth=1;x.strokeRect(right-tw+.5,y+6.5,tw-1,RH-13);txt(o.turno,right-tw/2,y+RH/2,PNGC.muted,null,"center");right-=tw+6}
+      if(turnoEf(o)){font(600,10.5);const tw=x.measureText(turnoEf(o)).width+8;x.strokeStyle=PNGC.line;x.lineWidth=1;x.strokeRect(right-tw+.5,y+6.5,tw-1,RH-13);txt(turnoEf(o),right-tw/2,y+RH/2,PNGC.muted,null,"center");right-=tw+6}
       if(o.foco){font(700,10);const fw=x.measureText("Foco").width+8;rr(right-fw,y+6,fw,RH-12,3,PNGC.warnBg);txt("Foco",right-fw/2,y+RH/2,PNGC.warn,null,"center");right-=fw+6}
       font(500,12.5);txt(nomOp(o),X0+28,y+RH/2,PNGC.ink,right-(X0+28)-4);
       D.dias.forEach((d,k)=>{const X=XD+k*CW,w=dow(d),st=diaOp(o,d);
@@ -2453,6 +2598,236 @@ $("b-png").addEventListener("click",()=>{
 $("png-j").addEventListener("change",pngPedir);
 $("png-x").addEventListener("click",()=>$("d-png").close());
 $("png-ok").addEventListener("click",()=>{if(pngBlob)guardarArchivo(pngNombre(),pngBlob)});
+
+/* ---------- planificación de turnos por contrato (supervisores) ---------- */
+const CICLOS=[["A","5x5 · Turno A"],["B","5x5 · Turno B"],["5x2","5x2 · lunes a viernes"],["todos","Todos los días"]];
+const EXC={T:{l:"Trabaja día extra",c:"+",cls:"bT"},L:{l:"Licencia",c:"L",cls:"bL"},V:{l:"Vacaciones",c:"V",cls:"bV"},X:{l:"Libre o permiso",c:"–",cls:"bX"}};
+function mkTP(o){
+  const cuad=(Array.isArray(o.cuad)?o.cuad:[]).map((x,i)=>({id:String(x.id||"cq"+i),nombre:String(x.nombre||"Cuadrilla").slice(0,40),
+    ciclo:["A","B","5x2","todos"].includes(x.ciclo)?x.ciclo:"A",noche:!!x.noche,
+    jefes:[...new Set((Array.isArray(x.jefes)?x.jefes:[]).map(v=>String(v).trim()).filter(Boolean))],
+    ops:[...new Set((Array.isArray(x.ops)?x.ops:[]).map(String))]}));
+  const exJ={};if(o.exJ&&typeof o.exJ==="object")for(const f in o.exJ)if(esISO(f)&&Array.isArray(o.exJ[f]))exJ[f]=o.exJ[f].map(String);
+  const exO={};if(o.exO&&typeof o.exO==="object")for(const id in o.exO){const m=o.exO[id];if(!m||typeof m!=="object")continue;const r={};
+    for(const f in m)if(esISO(f)&&EXC[m[f]])r[f]=m[f];if(Object.keys(r).length)exO[id]=r}
+  return {id:o.id,ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
+}
+const bodyTP=p=>({ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
+const tpVigente=(c,iso)=>{const p=S.tp.get(c);return p&&p.cuad.length&&(!p.desde||iso>=p.desde)?p:null};
+const cuadDe=(p,id)=>p.cuad.find(cu=>cu.ops.includes(id));
+function cuadTrabaja(p,cu,iso){
+  if(cu.ciclo==="5x2"){const w=dow(iso);return w!==0&&w!==6}
+  if(cu.ciclo==="todos")return true;
+  return esISO(p.ancla)?turnoCon(p.ancla,iso)===cu.ciclo:true;
+}
+const ORDC={A:0,B:0,"5x2":1,todos:2};
+function tpJefesBase(p,iso){
+  const l=p.cuad.filter(cu=>cu.jefes.length&&cuadTrabaja(p,cu,iso)).sort((a,b)=>(a.noche-b.noche)||(ORDC[a.ciclo]-ORDC[b.ciclo]));
+  return [...new Set(l.flatMap(cu=>cu.jefes))];
+}
+function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].slice();const l=tpJefesBase(p,iso);return l.length?l:null}
+function turnoEf(o){
+  const p=S.tp.get(o.contrato),cu=p&&cuadDe(p,o.id);
+  if(!cu)return o.turno||"";
+  return cu.ciclo==="5x2"?"5x2":cu.noche?"N":cu.ciclo==="todos"?"":cu.ciclo;
+}
+function persistTP(c){const p=S.tp.get(c);if(!p)return;p.por=S.yo||p.por||"";p.en=new Date().toISOString();persist(c,false,"turnosplan")}
+const opsDe=c=>[...S.ops.values()].filter(o=>o.contrato===c).sort((x,y)=>(PIDX[x.proceso]-PIDX[y.proceso])||nomOp(x).localeCompare(nomOp(y),"es"));
+function jefesNombres(c,p){
+  const s=new Map();[...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>s.set(norm(j.nombre),j.nombre));
+  if(p)p.cuad.forEach(cu=>cu.jefes.forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)}));
+  return [...s.values()].sort((a,b)=>a.localeCompare(b,"es"));
+}
+const iniciales=n=>String(n).split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const colCiclo=cu=>cu.noche?"":cu.ciclo==="A"?"var(--tA)":cu.ciclo==="B"?"var(--tB)":cu.ciclo==="5x2"?"var(--accent-soft)":"color-mix(in srgb,var(--muted) 22%,var(--surface))";
+function tpNuevo(c,modo){
+  const anc=esISO(S.cfg.anclas[c])?S.cfg.anclas[c]:weekStart(HOY);
+  const p={id:c,ancla:anc,desde:HOY,cuad:[],exJ:{},exO:{},por:"",en:""};
+  const mk=(nombre,ciclo,noche)=>({id:nuevoId("cq"),nombre,ciclo,noche,jefes:[],ops:[]});
+  if(modo==="actual"){
+    const A=mk("Turno A","A",false),B=mk("Turno B","B",false),N=mk("Noche","todos",true),Q=mk("5x2","5x2",false);
+    opsDe(c).forEach(o=>{const t=o.turno;(t==="A"?A:t==="B"?B:t==="N"?N:t==="5x2"?Q:null)?.ops.push(o.id)});
+    [...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>{if(j.turno==="A")A.jefes.push(j.nombre);else if(j.turno==="B")B.jefes.push(j.nombre)});
+    p.cuad=[A,B,N,Q].filter((cu,i)=>i<2||cu.ops.length);
+  }else p.cuad=[mk("Turno A","A",false),mk("Turno B","B",false)];
+  return p;
+}
+function contratoTP(){
+  const cs=contratos();
+  if(!S.tpC||!cs.includes(S.tpC))S.tpC=S.misC.find(c=>cs.includes(c))||(S.contrato!=="*"&&cs.includes(S.contrato)?S.contrato:cs[0]||"");
+  return S.tpC;
+}
+function renderTP(){
+  const cs=contratos(),c=contratoTP(),dis=S.canTurnos?"":" disabled";
+  const mios=S.misC.filter(x=>cs.includes(x)),orden=[...mios,...cs.filter(x=>!mios.includes(x))];
+  $("tp-cs").innerHTML=orden.map(x=>{const p=S.tp.get(x);return `<button class="chip" role="tab" data-tpc="${esc(x)}" aria-pressed="${x===c}" title="${p&&p.cuad.length?"Tiene planificación":"Sin planificación"}"><span class="est${p&&p.cuad.length?" si":""}"></span>${esc(x)}${mios.includes(x)?'<span class="mio">tuyo</span>':""}</button>`}).join("");
+  const B=$("tp-body");
+  if(!c){B.innerHTML=`<div class="tp-vacio"><p>Todavía no hay contratos. Carga los operadores primero.</p></div>`;return}
+  const p=S.tp.get(c);
+  if(!p||!p.cuad.length){
+    B.innerHTML=`<div class="tp-vacio"><h3>${esc(c)} todavía no tiene planificación de turnos</h3>`+
+      (S.canTurnos?`<p>Crea las cuadrillas del contrato, elige el jefe de faena de cada una y asigna a los operadores. Después ajusta día a día las coberturas, licencias y vacaciones.</p>
+      <div class="acts"><button class="btn primary" type="button" data-crear="actual">Partir con lo que hay hoy<small>Arma Turno A, Turno B, noche y 5x2 con los turnos que ya tienen los operadores y jefes.</small></button>
+      <button class="btn" type="button" data-crear="cero">Crear desde cero<small>Dos cuadrillas vacías (Turno A y Turno B) para completar.</small></button></div>`
+      :`<p>Los supervisores la crean aquí. Mientras tanto, el calendario usa los turnos de la tarja.</p>`)+`</div>`;
+    return;
+  }
+  const ops=opsDe(c),asig=new Map();p.cuad.forEach(cu=>cu.ops.forEach(id=>asig.set(id,cu)));
+  const sinC=ops.filter(o=>!asig.has(o.id)),jn=jefesNombres(c,p);
+  // 1. ciclo
+  let prox="",strip="";
+  if(esISO(p.ancla)){const d1=addDays(HOY,mod(-diff(HOY,p.ancla),5)||5);prox=`Próximo cambio: ${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][dow(d1)]} ${corta(d1)}, entra el turno ${turnoCon(p.ancla,d1)}.`;
+    for(let k=0;k<20;k++){const d=addDays(HOY,k),t=turnoCon(p.ancla,d);strip+=`<span class="${t}${d===HOY?" hoy":""}" title="${larga(d)}: turno ${t}">${+d.slice(8)}<small>${t}</small></span>`}}
+  const meta=p.en?`Última modificación${p.por?" por <b>"+esc(titulo(p.por))+"</b>":""} el ${corta(p.en.slice(0,10))} a las ${new Date(p.en).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}`:"Aún sin guardar cambios";
+  let h=`<div class="tp-sec"><h3><span class="n">1</span>Ciclo de turnos</h3><p class="h">El 5x5 alterna Turno A y Turno B cada 5 días. Indica un día en que parte el Turno A y desde qué fecha rige esta planificación.</p>
+    <div class="tp-ciclo"><label class="f"><span>Un día en que parte el Turno A</span><input type="date" data-tpk="ancla" value="${p.ancla}"${dis}></label>
+    <label class="f"><span>Rige desde</span><input type="date" data-tpk="desde" value="${p.desde}"${dis}></label>
+    <div><div class="tp-strip" aria-label="Próximos 20 días">${strip}</div><div class="tp-meta" style="margin-top:6px">${prox}</div></div></div>
+    <div class="tp-meta" style="margin-top:10px"><span>${meta}</span>${S.canTurnos?`<button type="button" class="btn link danger" data-tpdel="1">Borrar la planificación de ${esc(c)}</button>`:""}</div></div>`;
+  // 2. cuadrillas
+  h+=`<div class="tp-sec"><h3><span class="n">2</span>Cuadrillas, jefes y operadores</h3><p class="h">Cada cuadrilla tiene su tipo de turno, su jefe de faena y sus operadores. Un operador solo puede estar en una cuadrilla.</p><div class="tp-cards">`;
+  p.cuad.forEach(cu=>{
+    const mix=PROCESOS.map(pp=>{const n=cu.ops.filter(id=>{const o=S.ops.get(id);return o&&o.proceso===pp.id}).length;return n?`<span class="p-${pp.id}"><i>${pp.l}</i> ${n}</span>`:""}).join("");
+    const libres=sinC,otros=ops.filter(o=>asig.has(o.id)&&asig.get(o.id)!==cu);
+    const optO=(l,lab)=>l.length?`<optgroup label="${lab}">${l.map(o=>`<option value="${o.id}">${esc(PROCESOS[PIDX[o.proceso]].l+" · "+nomOp(o))}${asig.has(o.id)?" ("+esc(asig.get(o.id).nombre)+")":""}</option>`).join("")}</optgroup>`:"";
+    h+=`<div class="tpc c${cu.ciclo}${cu.noche?" noche":""}" data-cq="${cu.id}"><header><input type="text" value="${esc(cu.nombre)}" data-cqk="nombre" aria-label="Nombre de la cuadrilla" data-keep${dis}>${S.canTurnos?`<button type="button" class="x" data-delc="${cu.id}" title="Quitar cuadrilla" aria-label="Quitar ${esc(cu.nombre)}">×</button>`:""}</header>
+      <div class="bd"><div class="fl"><label class="f"><span>Tipo de turno</span><select data-cqk="ciclo"${dis}>${CICLOS.map(([v,t])=>`<option value="${v}"${v===cu.ciclo?" selected":""}>${t}</option>`).join("")}</select></label>
+        <div class="seg" role="group" aria-label="Horario"><button type="button" data-noche="0" aria-pressed="${!cu.noche}"${dis}>Día</button><button type="button" data-noche="1" aria-pressed="${cu.noche}"${dis}>Noche</button></div></div>
+      <div><div class="tp-lab"><span>Jefe de faena</span>${cu.jefes.length?"":'<span class="tp-warn">Sin jefe</span>'}</div>
+        <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}</span>${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
+        ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Nuevo jefe de faena…</option></select>`:""}</div>
+      <div><div class="tp-lab"><span>Operadores (${cu.ops.length})</span><span class="mix">${mix}</span></div>
+        <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=S.ops.get(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
+        ${S.canTurnos?`<select class="add" data-addo="1" aria-label="Agregar operador"><option value="">+ Agregar operador…</option>${optO(libres,"Sin cuadrilla")}${optO(otros,"Mover desde otra cuadrilla")}</select>`:""}</div>
+      </div></div>`;
+  });
+  if(S.canTurnos)h+=`<button type="button" class="tp-new" data-newc="1"><span>+ Nueva cuadrilla<small>Por ejemplo: noche, 5x2 o un equipo de apoyo</small></span></button>`;
+  h+=`</div>`;
+  if(sinC.length){
+    h+=`<div class="tp-sin"><h4>${pl(sinC.length,"operador","operadores")} de ${esc(c)} sin cuadrilla</h4>`+
+      sinC.map(o=>`<div class="r"><span class="nm p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b>${esc(nomOp(o))}</span>${S.canTurnos?p.cuad.map(cu=>`<button type="button" data-asg="${o.id}" data-cq="${cu.id}">${esc(cu.nombre)}</button>`).join(""):""}</div>`).join("")+
+      `<p class="tp-meta" style="margin:6px 0 0">Mientras no tengan cuadrilla, el calendario los proyecta con la tarja como hasta ahora.</p></div>`;
+  }
+  h+=`</div>`;
+  // 3. calendario
+  h+=`<div class="tp-sec"><h3><span class="n">3</span>Calendario del contrato</h3><p class="h">Así queda cada día según las cuadrillas. Elige un pincel y toca o arrastra sobre los días de un operador, o sobre la fila del jefe de faena, para marcar coberturas, licencias, vacaciones o días extra.</p>
+    <div class="row" style="margin-bottom:10px"><label class="f"><span>Desde</span><input type="date" id="tp-desde" value="${S.tpDesde||weekStart(HOY)}"></label>
+    <label class="f"><span>Ver</span><select id="tp-hor">${[21,35,49,63].map(n=>`<option value="${n}"${n===S.tpHor?" selected":""}>${n/7} semanas</option>`).join("")}</select></label></div>`;
+  if(S.canTurnos){
+    const bj=S.tpBrushJ&&jn.some(n=>norm(n)===norm(S.tpBrushJ))?S.tpBrushJ:(jn[0]||"");S.tpBrushJ=bj;
+    h+=`<div class="tp-tools" role="toolbar" aria-label="Pincel"><span>Pincel</span>`+
+      Object.entries(EXC).map(([k,e])=>`<button type="button" class="brush" data-br="${k}" aria-pressed="${S.tpBrush===k}"><i class="${e.cls}">${e.c}</i>${e.l}</button>`).join("")+
+      (jn.length?`<span class="brush" data-br="J" aria-pressed="${S.tpBrush==="J"}" role="button" tabindex="0"><i class="bJ">J</i>Jefe que cubre:<select id="tp-bj" aria-label="Jefe que cubre">${jn.map(n=>`<option${norm(n)===norm(bj)?" selected":""}>${esc(n)}</option>`).join("")}</select></span>`:"")+
+      `<button type="button" class="brush" data-br="P" aria-pressed="${S.tpBrush==="P"}"><i class="bP">↺</i>Volver a lo planificado</button></div>`;
+  }
+  h+=`<div class="grid" id="tp-grid"></div>
+    <div class="ley2"><span><i style="background:var(--tA)"></i>Trabaja (Turno A)</span><span><i style="background:var(--tB)"></i>Trabaja (Turno B)</span><span><i style="background:var(--accent-soft)"></i>Trabaja (5x2)</span>
+    <span><i style="background:color-mix(in srgb,var(--ink) 78%,transparent)"></i>Noche</span><span><i style="background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 6px)"></i>Descanso</span>
+    ${Object.values(EXC).map(e=>`<span><i class="${e.cls}" style="display:inline-grid;place-items:center;font-style:normal;font-size:10px;font-weight:700">${e.c}</i>${e.l}</span>`).join("")}
+    <span><i class="bJ" style="box-shadow:inset 0 -2px 0 var(--warn)"></i>Jefe que cubre</span><span>● Día con tarja: se muestra lo real</span></div></div>`;
+  B.innerHTML=h;
+  renderTPGrid();
+}
+function renderTPGrid(){
+  const c=S.tpC,p=S.tp.get(c),g=$("tp-grid");if(!p||!g)return;
+  const d0=esISO(S.tpDesde)?S.tpDesde:weekStart(HOY),dias=[];for(let i=0;i<S.tpHor;i++)dias.push(addDays(d0,i));
+  const camb=cambiosVisibles([c],dias),cov=S.jd.d[c]||{};
+  let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>${esc(c)}</strong><span class="ayuda">Rige desde el ${corta(p.desde||HOY)}</span>`,2)}</thead><tbody>`;
+  h+=`<tr class="grp"><th scope="row">Turno y jefe<span>resultado</span></th>${filaTurnos(c,dias)}</tr>`;
+  // fila del jefe (pincel J)
+  h+=`<tr class="tpj"><th scope="row">Jefe de faena por día</th>`+dias.map(d=>{const w=dow(d),j=jefeDia(c,d),real=!!cov[d],pre=p.desde&&d<p.desde,ex=!real&&!pre&&p.exJ[d];
+      const t=anclaDe(c)&&esISO(anclaDe(c))?turnoCon(anclaDe(c),d):"",cc=t==="A"?"var(--tA)":t==="B"?"var(--tB)":"var(--band)";
+      return `<td class="d tpd jd${w===0||w===6?" we":""}${d===HOY?" hoy":""}${real?" real":""}${pre?" pre":""}${ex?" exJ":""}${j.n.length?"":" sinj"}" data-tpd="__j" data-d="${d}" style="--cc:${cc}" title="${esc(corta(d)+": "+(j.n.length?j.n.join(" / "):"sin jefe")+(real?" (según la tarja)":ex?" (cubre)":""))}"><span>${j.n.length?esc(iniciales(j.n[0])):"?"}</span></td>`}).join("")+`</tr>`;
+  const fila=(o,cu)=>{const P=PROCESOS[PIDX[o.proceso]],exs=p.exO[o.id]||{};
+    return `<tr class="tpo p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><b>${P.l}</b>${esc(nomOp(o))}</th>`+dias.map(d=>{const w=dow(d),st=diaOp(o,d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?exs[d]:"";
+      const cls=["d","tpd"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
+      if(ex)cls.push("ex"+ex);else{cls.push(st.on?"on":"off");if(st.on&&st.n)cls.push("noc")}
+      const txt=ex?EXC[ex].c:(st.on&&st.n?"N":""),cc=cu&&!cu.noche?colCiclo(cu):"var(--tA)";
+      const lab=nomOp(o)+", "+corta(d)+": "+(ex?EXC[ex].l:st.on?(st.n?"trabaja de noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":"");
+      return `<td class="${cls.join(" ")}" data-tpd="${o.id}" data-d="${d}" style="--cc:${cc}" title="${esc(lab)}"><span>${txt}</span></td>`}).join("")+`</tr>`};
+  const ops=opsDe(c),asig=new Set();
+  p.cuad.forEach(cu=>{cu.ops.forEach(id=>asig.add(id));
+    const l=cu.ops.map(id=>S.ops.get(id)).filter(Boolean);
+    h+=`<tr class="tpq"><th scope="rowgroup">${esc(cu.nombre)}<span>${esc(CICLOS.find(x=>x[0]===cu.ciclo)[1])}${cu.noche?" · noche":""} · ${cu.jefes.length?esc(cu.jefes.join(", ")):"sin jefe"}</span></th><td colspan="${dias.length}"></td></tr>`;
+    if(!l.length)h+=`<tr class="tpo"><th scope="row" style="color:var(--muted);font-style:italic">Sin operadores</th><td colspan="${dias.length}"></td></tr>`;
+    l.forEach(o=>{h+=fila(o,cu)});
+  });
+  const sin=ops.filter(o=>!asig.has(o.id));
+  if(sin.length){h+=`<tr class="tpq"><th scope="rowgroup">Sin cuadrilla<span>proyectados con la tarja</span></th><td colspan="${dias.length}"></td></tr>`;sin.forEach(o=>{h+=fila(o,null)})}
+  const sx=g.scrollLeft;g.innerHTML=h+"</tbody></table>";g.scrollLeft=sx;
+}
+/* edición */
+function tpEditar(fn,msg){const c=S.tpC,p=S.tp.get(c);if(!p||!S.canTurnos)return;fn(p);persistTP(c);render();if(msg)toast(msg)}
+$("tp-cs").addEventListener("click",e=>{const b=e.target.closest("[data-tpc]");if(b){S.tpC=b.dataset.tpc;render()}});
+$("tp-body").addEventListener("click",e=>{
+  const t=e.target,c=S.tpC;
+  const cr=t.closest("[data-crear]");if(cr&&S.canTurnos){const p=tpNuevo(c,cr.dataset.crear);S.tp.set(c,p);persistTP(c);render();toast(cr.dataset.crear==="actual"?`Planificación de ${c} creada con los turnos actuales. Revisa las cuadrillas.`:`Planificación de ${c} creada. Completa las cuadrillas.`);return}
+  if(t.closest("[data-tpdel]")){if(!S.canTurnos||!confirm(`Se borrará la planificación de turnos de ${c}. El calendario volverá a usar la tarja. ¿Continuar?`))return;S.tp.delete(c);persist(c,true,"turnosplan");render();toast(`Planificación de ${c} borrada`);return}
+  if(t.closest("[data-newc]")){tpEditar(p=>p.cuad.push({id:nuevoId("cq"),nombre:"Cuadrilla "+(p.cuad.length+1),ciclo:"A",noche:false,jefes:[],ops:[]}),"Cuadrilla agregada");return}
+  const card=t.closest("[data-cq]"),cq=card&&card.dataset.cq;
+  const dc=t.closest("[data-delc]");if(dc){const p=S.tp.get(c),cu=p&&p.cuad.find(x=>x.id===dc.dataset.delc);if(!cu)return;
+    if(cu.ops.length&&!confirm(`${cu.nombre} tiene ${pl(cu.ops.length,"operador","operadores")}. Quedarán sin cuadrilla. ¿Quitarla?`))return;
+    tpEditar(p=>{p.cuad=p.cuad.filter(x=>x.id!==cu.id)},`${cu.nombre} quitada`);return}
+  const nb=t.closest("[data-noche]");if(nb&&cq){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.noche=nb.dataset.noche==="1"});return}
+  const rj=t.closest("[data-rmj]");if(rj&&cq){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.jefes.splice(+rj.dataset.rmj,1)});return}
+  const ro=t.closest("[data-rmo]");if(ro&&cq){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ops=cu.ops.filter(id=>id!==ro.dataset.rmo)});return}
+  const ag=t.closest("[data-asg]");if(ag){const o=S.ops.get(ag.dataset.asg);tpEditar(p=>{const cu=p.cuad.find(x=>x.id===ag.dataset.cq);if(cu&&!cu.ops.includes(ag.dataset.asg))cu.ops.push(ag.dataset.asg)},o?`${nomOp(o)} → ${ag.textContent}`:"");return}
+  const br=t.closest("[data-br]");if(br&&t.tagName!=="SELECT"){S.tpBrush=br.dataset.br;document.querySelectorAll("#tp-body [data-br]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.br===S.tpBrush));return}
+});
+$("tp-body").addEventListener("change",e=>{
+  const t=e.target,c=S.tpC,card=t.closest("[data-cq]"),cq=card&&card.dataset.cq;
+  if(t.id==="tp-desde"){if(esISO(t.value)){S.tpDesde=t.value;renderTPGrid()}return}
+  if(t.id==="tp-hor"){S.tpHor=+t.value;renderTPGrid();return}
+  if(t.id==="tp-bj"){S.tpBrushJ=t.value;S.tpBrush="J";document.querySelectorAll("#tp-body [data-br]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.br==="J"));return}
+  if(!S.canTurnos)return;
+  if(t.dataset.tpk){const k=t.dataset.tpk;if(t.value&&!esISO(t.value))return;tpEditar(p=>{p[k]=t.value||""},k==="ancla"?"Ciclo de turnos actualizado":"Fecha de inicio actualizada");return}
+  if(!cq)return;
+  if(t.dataset.cqk==="nombre"){const v=t.value.trim().slice(0,40);if(v)tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.nombre=v});return}
+  if(t.dataset.cqk==="ciclo"){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ciclo=t.value});return}
+  if(t.dataset.addj){let n=t.value;if(!n)return;
+    if(n==="__nuevo"){n=titulo(prompt(`Nombre y apellido del nuevo jefe de faena de ${c}:`)||"");if(!n){t.value="";return}
+      if(![...S.jefes.values()].some(j=>norm(j.nombre)===norm(n)&&j.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:n,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}}
+    tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu&&!cu.jefes.some(x=>norm(x)===norm(n)))cu.jefes.push(n)},`${n} es jefe de faena de esa cuadrilla`);return}
+  if(t.dataset.addo){const id=t.value;if(!id)return;const o=S.ops.get(id);
+    tpEditar(p=>{p.cuad.forEach(cu=>{cu.ops=cu.ops.filter(x=>x!==id)});const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ops.push(id)},o?`${nomOp(o)} agregado`:"");return}
+});
+/* pincel sobre el calendario del contrato */
+let tpPaint=null;
+function tpAplicar(td){
+  const c=S.tpC,p=S.tp.get(c),d=td.dataset.d,k=td.dataset.tpd+"|"+d;if(!p||tpPaint.seen.has(k))return;tpPaint.seen.add(k);
+  if(p.desde&&d<p.desde){tpPaint.msg=`Esta planificación rige desde el ${corta(p.desde)}. Cambia “Rige desde” para editar días anteriores.`;return}
+  const b=S.tpBrush;
+  if(td.dataset.tpd==="__j"){
+    if((S.jd.d[c]||{})[d]){tpPaint.msg="Ese día ya tiene tarja: se muestra el jefe real.";return}
+    if(b==="P"){if(p.exJ[d]){delete p.exJ[d];tpPaint.n++}return}
+    if(b!=="J"){tpPaint.msg="Para la fila del jefe usa el pincel “Jefe que cubre” o “Volver a lo planificado”.";return}
+    const base=tpJefesBase(p,d);
+    if(base.length===1&&norm(base[0])===norm(S.tpBrushJ)){if(p.exJ[d]){delete p.exJ[d];tpPaint.n++}}
+    else{p.exJ[d]=[S.tpBrushJ];tpPaint.n++}
+    return;
+  }
+  const o=S.ops.get(td.dataset.tpd);if(!o)return;
+  const st=diaOp(o,d);if(st.real){tpPaint.msg="Ese día ya tiene tarja: se muestra lo que pasó realmente.";return}
+  if(b==="J"){tpPaint.msg="El pincel de jefe se usa en la fila “Jefe de faena por día”.";return}
+  const cu=cuadDe(p,o.id),base=cu?cuadTrabaja(p,cu,d):diaOp(o,d,true).on,m=p.exO[o.id]||(p.exO[o.id]={});
+  const quitar=()=>{if(m[d]){delete m[d];tpPaint.n++}};
+  if(b==="P")quitar();
+  else if(b==="T"){if(base)quitar();else if(m[d]!=="T"){m[d]="T";tpPaint.n++}}
+  else{if(!base){quitar();if(!tpPaint.msg)tpPaint.msg="Ese día el operador ya está de descanso.";}else if(m[d]!==b){m[d]=b;tpPaint.n++}}
+  if(!Object.keys(m).length)delete p.exO[o.id];
+}
+$("tp-body").addEventListener("pointerdown",e=>{
+  const td=e.target.closest("td[data-tpd]");if(!td||!S.canTurnos||e.button>0)return;
+  if(e.pointerType==="mouse")e.preventDefault();
+  tpPaint={seen:new Set(),n:0,msg:""};tpAplicar(td);if(tpPaint.n)renderTPGrid();
+});
+document.addEventListener("pointermove",e=>{
+  if(!tpPaint||e.pointerType!=="mouse")return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest("#tp-grid td[data-tpd]");
+  if(td){const n=tpPaint.n;tpAplicar(td);if(tpPaint.n!==n)renderTPGrid()}
+});
+const tpFin=()=>{if(!tpPaint)return;const x=tpPaint;tpPaint=null;if(x.n){persistTP(S.tpC);renderPend=false;render()}else if(x.msg)toast(x.msg)};
+document.addEventListener("pointerup",tpFin);document.addEventListener("pointercancel",tpFin);
+$("tp-body").addEventListener("keydown",e=>{const b=e.target.closest("span.brush[data-br]");if(b&&(e.key==="Enter"||e.key===" ")&&e.target===b){e.preventDefault();b.click()}});
 
 $("cob-max").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=1&&v<=40)){e.target.value=S.cfg.max;return}if(v===S.cfg.max)return;if(!S.canWrite){e.target.value=S.cfg.max;return}S.cfg.max=v;persistCfg();render();toast(`Máximo: ${pl(v,"control","controles")} por jefe en un turno`)});
 render();iniciar();
