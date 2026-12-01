@@ -2666,9 +2666,11 @@ function mkTP(o){
   const exJ={};if(o.exJ&&typeof o.exJ==="object")for(const f in o.exJ)if(esISO(f)&&Array.isArray(o.exJ[f]))exJ[f]=o.exJ[f].map(String);
   const exO={};if(o.exO&&typeof o.exO==="object")for(const id in o.exO){const m=o.exO[id];if(!m||typeof m!=="object")continue;const r={};
     for(const f in m)if(esISO(f)&&EXC[m[f]])r[f]=m[f];if(Object.keys(r).length)exO[id]=r}
-  return {id:o.id,modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
+  const ausJ={};if(o.ausJ&&typeof o.ausJ==="object")for(const n in o.ausJ){const m=o.ausJ[n];if(!m||typeof m!=="object")continue;const r={};
+    for(const f in m)if(esISO(f)&&(m[f]==="L"||m[f]==="V"))r[f]=m[f];if(Object.keys(r).length)ausJ[n]=r}
+  return {id:o.id,ausJ,modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
 }
-const bodyTP=p=>({modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
+const bodyTP=p=>({ausJ:p.ausJ||{},modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
 const tpActivo=p=>!!p&&(p.cuad.length>0||p.modo==="planilla");
 const tpVigente=(c,iso)=>{const p=S.tp.get(c);return tpActivo(p)&&(!p.desde||iso>=p.desde)?p:null};
 const cuadDe=(p,id)=>p.cuad.find(cu=>cu.ops.includes(id));
@@ -2678,11 +2680,14 @@ function cuadTrabaja(p,cu,iso){
   return esISO(p.ancla)?turnoCon(p.ancla,iso)===cu.ciclo:true;
 }
 const ORDC={A:0,B:0,"5x2":1,todos:2};
+function ausJefe(p,n,d){if(!p||!p.ausJ)return "";for(const k in p.ausJ)if(norm(k)===norm(n)&&p.ausJ[k][d])return p.ausJ[k][d];return ""}
+function setAusJefe(p,n,d,v){p.ausJ=p.ausJ||{};let k=Object.keys(p.ausJ).find(x=>norm(x)===norm(n));if(!k){if(!v)return;k=n;p.ausJ[k]={}}
+  if(v)p.ausJ[k][d]=v;else delete p.ausJ[k][d];if(!Object.keys(p.ausJ[k]).length)delete p.ausJ[k]}
 function tpJefesBase(p,iso){
   const l=p.cuad.filter(cu=>cu.jefes.length&&cuadTrabaja(p,cu,iso)).sort((a,b)=>(a.noche-b.noche)||(ORDC[a.ciclo]-ORDC[b.ciclo]));
-  return [...new Set(l.flatMap(cu=>cu.jefes))];
+  return [...new Set(l.flatMap(cu=>cu.jefes))].filter(n=>!ausJefe(p,n,iso));
 }
-function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].slice();const l=tpJefesBase(p,iso);return l.length||p.modo==="planilla"?l:null}
+function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].filter(n=>!ausJefe(p,n,iso));const l=tpJefesBase(p,iso);return l.length||p.modo==="planilla"?l:null}
 function turnoEf(o){
   const p=S.tp.get(o.contrato),cu=p&&cuadDe(p,o.id);
   if(!cu)return o.turno||"";
@@ -2841,10 +2846,17 @@ function plSetOp(p,o,d,k){
   if(Object.keys(m).length)p.exO[o.id]=m;else delete p.exO[o.id];
   return 1;
 }
-function plSetJefe(p,c,name,d,on){
+function plSetJefe(p,c,name,d,k){
   if(p.desde&&d<p.desde)return 0;if((S.jd.d[c]||{})[d])return 0;
+  if(k===true)k="D";else if(k===false)k="X";
+  const ausA=ausJefe(p,name,d),ausN=k==="L"||k==="V"?k:"";
+  let ch=0;if(ausA!==ausN){setAusJefe(p,name,d,ausN);ch=1}
+  const on=k==="D"||k==="N";
+  if(ausN){const cur=p.exJ[d];if(cur&&cur.some(n=>norm(n)===norm(name))){const nl=cur.filter(n=>norm(n)!==norm(name)),base=tpJefesBase(p,d);
+      if(nl.length===base.length&&nl.every(n=>base.some(b=>norm(b)===norm(n))))delete p.exJ[d];else p.exJ[d]=nl;ch=1}
+    return ch}
   const base=tpJefesBase(p,d),cur=p.exJ[d]?p.exJ[d].slice():base.slice(),has=cur.some(n=>norm(n)===norm(name));
-  if(on===has)return 0;
+  if(on===has)return ch;
   const nl=on?[...cur,name]:cur.filter(n=>norm(n)!==norm(name));
   const igual=nl.length===base.length&&nl.every(n=>base.some(b=>norm(b)===norm(n)));
   if(igual)delete p.exJ[d];else p.exJ[d]=nl;
@@ -2853,6 +2865,7 @@ function plSetJefe(p,c,name,d,on){
 function plJefes(c,p){
   const s=new Map();jefesNombres(c,p).forEach(n=>s.set(norm(n),n));
   Object.values(p.exJ).forEach(l=>l.forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)}));
+  Object.keys(p.ausJ||{}).forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)});
   return [...s.values()].sort((a,b)=>a.localeCompare(b,"es"));
 }
 function htmlPlanilla(p,c){
@@ -2869,7 +2882,7 @@ function htmlPlanilla(p,c){
   h+=`<div class="grid" id="pl-grid"></div>
     <div class="ley2"><span><i style="background:var(--tA)"></i>Trabaja de día (día de Turno A)</span><span><i style="background:var(--tB)"></i>Trabaja de día (día de Turno B)</span>
     <span><i style="background:color-mix(in srgb,var(--ink) 78%,transparent)"></i>Noche</span><span><i class="bL"></i>Licencia</span><span><i class="bV"></i>Vacaciones</span>
-    <span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Jefe de apoyo</span><span>Vacío: descanso</span><span>● Día con tarja: se muestra lo real</span>${anc?"":"<span>Define arriba el día en que parte el Turno A para ver los colores del 5x5.</span>"}</div></div>`;
+    <span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Jefe de apoyo</span><span>Vacío: descanso</span><span>Licencia y vacaciones también sirven para los jefes: sacan al jefe de ese día</span><span>● Día con tarja: se muestra lo real</span>${anc?"":"<span>Define arriba el día en que parte el Turno A para ver los colores del 5x5.</span>"}</div></div>`;
   return h;
 }
 function renderPLGrid(){
@@ -2884,9 +2897,10 @@ function renderPLGrid(){
   const js=plJefes(c,p),jd=dias.map(d=>jefeDia(c,d));
   h+=`<tr class="tpq"><th scope="rowgroup">Jefes de faena<span>${pl(js.length,"jefe","jefes")}</span></th><td colspan="${dias.length}"></td></tr>`;
   js.forEach(n=>{const ri=PLR.push({t:"j",n})-1;let nd=0;
-    const cel=dias.map((d,i)=>{const k=jd[i].n.findIndex(x=>norm(x)===norm(n)),w=dow(d),real=!!cov[d],pre=p.desde&&d<p.desde;if(k===0)nd++;
-      const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(real)cls.push("real");if(pre)cls.push("pre");if(k===0)cls.push("on");else if(k>0)cls.push("apo");
-      return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(n+", "+corta(d)+": "+(k===0?"a cargo":k>0?"de apoyo":"no está")+(real?" (según la tarja)":""))}"><span></span></td>`}).join("");
+    const cel=dias.map((d,i)=>{const k=jd[i].n.findIndex(x=>norm(x)===norm(n)),w=dow(d),real=!!cov[d],pre=p.desde&&d<p.desde,au=!real&&!pre?ausJefe(p,n,d):"";if(k===0)nd++;
+      const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(real)cls.push("real");if(pre)cls.push("pre");
+      if(au)cls.push("ex"+au);else if(k===0)cls.push("on");else if(k>0)cls.push("apo");
+      return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(n+", "+corta(d)+": "+(au==="L"?"licencia":au==="V"?"vacaciones":k===0?"a cargo":k>0?"de apoyo":"no está")+(real?" (según la tarja)":""))}"><span>${au}</span></td>`}).join("");
     h+=`<tr class="plr"><th scope="row"><div class="plh"><span class="nm">${esc(n)}</span><span class="ct" title="Días a cargo en el período">${nd}</span>${menu(ri,true)}</div></th>${cel}</tr>`});
   if(S.canTurnos)h+=`<tr class="pladd"><th scope="row"><button type="button" class="btn link" data-pladdj="1">+ Agregar jefe de faena</button></th><td colspan="${dias.length}"></td></tr>`;
   h+=`<tr class="pls"><th scope="row">Jefes a cargo</th>${jd.map(x=>`<td class="${x.n.length?"":"cero"}" title="${esc(x.n.join(" / ")||"Sin jefe")}">${x.n.length?esc(iniciales(x.n[0])):"!"}</td>`).join("")}</tr>`;
@@ -2911,12 +2925,12 @@ function renderPLGrid(){
   const sx=g.scrollLeft,sy=g.scrollTop;g.innerHTML=h+"</tbody></table>";g.scrollLeft=sx;g.scrollTop=sy;
 }
 function plAplicarCelda(p,c,r,d,k){
-  if(r.t==="j")return plSetJefe(p,c,r.n,d,k==="D"||k==="N");
+  if(r.t==="j")return plSetJefe(p,c,r.n,d,k);
   const o=S.ops.get(r.id);return o?plSetOp(p,o,d,k):0;
 }
-const plFoto=p=>JSON.stringify({exO:p.exO,exJ:p.exJ});
+const plFoto=p=>JSON.stringify({exO:p.exO,exJ:p.exJ,ausJ:p.ausJ||{}});
 function plDeshacible(c,antes,msg){
-  toast(msg,()=>{const p=S.tp.get(c);if(!p)return;const x=JSON.parse(antes);p.exO=x.exO;p.exJ=x.exJ;persistTP(c);render();toast("Cambio deshecho")});
+  toast(msg,()=>{const p=S.tp.get(c);if(!p)return;const x=JSON.parse(antes);p.exO=x.exO;p.exJ=x.exJ;p.ausJ=x.ausJ||{};persistTP(c);render();toast("Cambio deshecho")});
 }
 /* selección rectangular con el mouse, como en Excel */
 let plSel=null;
@@ -2958,7 +2972,7 @@ $("tp-body").addEventListener("click",e=>{
     if(!confirm(`Se copiará lo marcado del ${corta(dias[0])} al ${corta(dias[L-1])} a todos los días siguientes hasta el ${corta(dias[dias.length-1])}, para jefes y operadores. ¿Continuar?`))return;
     const antes=plFoto(p);let n=0;
     PLR.forEach(R=>{
-      if(R.t==="j"){const src=dias.slice(0,L).map(d=>jefeDia(c,d).n.some(x=>norm(x)===norm(R.n)));for(let i=L;i<dias.length;i++)n+=plSetJefe(p,c,R.n,dias[i],src[i%L])}
+      if(R.t==="j"){const src=dias.slice(0,L).map(d=>jefeDia(c,d).n.some(x=>norm(x)===norm(R.n))?"D":"X");for(let i=L;i<dias.length;i++)n+=plSetJefe(p,c,R.n,dias[i],src[i%L])}
       else{const o=S.ops.get(R.id);if(!o)return;const src=dias.slice(0,L).map(d=>{const st=diaOp(o,d);return st.on?(st.n?"N":"D"):"X"});for(let i=L;i<dias.length;i++)n+=plSetOp(p,o,dias[i],src[i%L])}
     });
     if(n){persistTP(c);render();plDeshacible(c,antes,`Patrón repetido: ${pl(n,"día cambiado","días cambiados")}`)}else toast("No había nada distinto que copiar.");return}
