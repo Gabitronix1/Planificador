@@ -1434,7 +1434,7 @@ function contratos(){
 const enRango=(op,a,b)=>{let n=0;for(const f of op.fechas){if(f>b)break;if(f>=a)n++}return n};
 function visibles(a,b){
   const fuente=S.rolCal==="operador"?[...S.ops.values()]:[...S.ops.values(),...S.pers.values()].filter(o=>S.rolCal==="*"||o.rol===S.rolCal);
-  let l=fuente.filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&S.procesos.has(o.proceso)&&(S.cc==="*"||(S.cc==="__sin"?!o.ccosto:o.ccosto===S.cc)));
+  let l=fuente.filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&(o.rol!=="operador"||S.procesos.has(o.proceso))&&(S.cc==="*"||(S.cc==="__sin"?!o.ccosto:o.ccosto===S.cc)));
   l.forEach(o=>o._n=enRango(o,a,b));
   if(S.soloSin)l=l.filter(o=>o._n===0);
   const nom=(x,y)=>nomOp(x).localeCompare(nomOp(y),"es");
@@ -1504,8 +1504,10 @@ function opciones(sel,html){const v=sel.value;sel.innerHTML=html;if(v)sel.value=
 function renderFiltros(){
   const cs=contratos();
   $("f-contrato").innerHTML=["*",...cs].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.contrato===c}">${c==="*"?"Todos":esc(c)}</button>`).join("");
-  const haySin=[...S.ops.values()].some(o=>o.proceso==="sin");
-  $("f-proceso").innerHTML=PROCESOS.filter(p=>p.id!=="sin"||haySin).map(p=>`<button class="chip proc p-${p.id}" data-p="${p.id}" aria-pressed="${S.procesos.has(p.id)}"><span class="sw"></span>${p.n}</button>`).join("");
+  const opsVis=S.rolCal==="operador"||S.rolCal==="*"?[...S.ops.values()].filter(o=>S.contrato==="*"||o.contrato===S.contrato):[];
+  const procVis=new Set(opsVis.map(o=>o.proceso));
+  $("f-proceso").closest(".f").hidden=!procVis.size;$("cob").hidden=!procVis.size;
+  $("f-proceso").innerHTML=PROCESOS.filter(p=>procVis.has(p.id)).map(p=>`<button class="chip proc p-${p.id}" data-p="${p.id}" aria-pressed="${S.procesos.has(p.id)}"><span class="sw"></span>${p.n}</button>`).join("");
   {const cnt=new Map();let sinc=0;[...S.ops.values()].filter(o=>S.contrato==="*"||o.contrato===S.contrato).forEach(o=>{if(o.ccosto)cnt.set(o.ccosto,(cnt.get(o.ccosto)||0)+1);else sinc++});
    const ks=[...cnt.keys()].sort();if(S.cc!=="*"&&S.cc!=="__sin"&&!cnt.has(S.cc))S.cc="*";
    $("f-cc").innerHTML=`<option value="*">Todos</option>`+ks.map(k=>`<option value="${esc(k)}"${k===S.cc?" selected":""}>${esc(k)}${S.ccmap[k]?" · "+esc(S.ccmap[k]):""} (${cnt.get(k)})</option>`).join("")+(sinc&&ks.length?`<option value="__sin"${S.cc==="__sin"?" selected":""}>Sin centro de costo (${sinc})</option>`:"");
