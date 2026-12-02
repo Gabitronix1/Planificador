@@ -12,7 +12,7 @@
   --bg:#ECF0EC; --surface:#FFFFFF; --ink:#16302A; --muted:#5A6D66; --line:#D2DAD4;
   --band:#F4F7F4; --weekend:#E6ECE7; --accent:#0F5C4A; --on-accent:#FFFFFF; --accent-soft:#DDEBE5;
   --warn:#A34A00; --warn-bg:#FFF0D2; --bad:#B3261E; --ok:#1F7A4D;
-  --volteo:#2E7D4F; --madereo:#A5532B; --trozado:#2A69A8; --clasificado:#7B4BA0;
+  --volteo:#2E7D4F; --madereo:#A5532B; --trozado:#2A69A8; --clasificado:#7B4BA0; --sin:#87918C;
   --shadow:0 12px 40px rgba(22,48,42,.22);
   --tA:#CFE6DD; --tB:#F4E4BF; --hatch:rgba(22,48,42,.17);
   color-scheme:light;
@@ -24,7 +24,7 @@
     --bg:#0F1916; --surface:#17231F; --ink:#E4EDE8; --muted:#9BADA5; --line:#2C3B35;
     --band:#1B2924; --weekend:#12201B; --accent:#5FC2A3; --on-accent:#08201A; --accent-soft:#1F3A32;
     --warn:#F2B15C; --warn-bg:#3A2A10; --bad:#F2877F; --ok:#6FD19B;
-    --volteo:#5DBB83; --madereo:#DE8A5E; --trozado:#6AA9E6; --clasificado:#B88BDB;
+    --volteo:#5DBB83; --madereo:#DE8A5E; --trozado:#6AA9E6; --clasificado:#B88BDB; --sin:#9AA5A0;
     --shadow:0 12px 40px rgba(0,0,0,.55);
   --tA:#1F4A3E; --tB:#4D3F1F; --hatch:rgba(228,237,232,.16);
     color-scheme:dark;
@@ -34,7 +34,7 @@
   --bg:#0F1916; --surface:#17231F; --ink:#E4EDE8; --muted:#9BADA5; --line:#2C3B35;
   --band:#1B2924; --weekend:#12201B; --accent:#5FC2A3; --on-accent:#08201A; --accent-soft:#1F3A32;
   --warn:#F2B15C; --warn-bg:#3A2A10; --bad:#F2877F; --ok:#6FD19B;
-  --volteo:#5DBB83; --madereo:#DE8A5E; --trozado:#6AA9E6; --clasificado:#B88BDB;
+  --volteo:#5DBB83; --madereo:#DE8A5E; --trozado:#6AA9E6; --clasificado:#B88BDB; --sin:#9AA5A0;
   --shadow:0 12px 40px rgba(0,0,0,.55);
   --tA:#1F4A3E; --tB:#4D3F1F; --hatch:rgba(228,237,232,.16);
   color-scheme:dark;
@@ -79,7 +79,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .check{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink);min-height:36px;cursor:pointer}
 .check input{width:17px;height:17px;accent-color:var(--accent)}
 
-.p-volteo{--pc:var(--volteo)} .p-madereo{--pc:var(--madereo)} .p-trozado{--pc:var(--trozado)} .p-clasificado{--pc:var(--clasificado)}
+.p-volteo{--pc:var(--volteo)} .p-madereo{--pc:var(--madereo)} .p-trozado{--pc:var(--trozado)} .p-clasificado{--pc:var(--clasificado)} .p-sin{--pc:var(--sin)}
 
 /* estado */
 .estado{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
@@ -444,6 +444,21 @@ details.adv[open]>summary{margin-bottom:12px}
 .uc{display:flex;gap:4px;flex-wrap:wrap}
 .uc button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;cursor:pointer;min-height:26px}
 .uc button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+table.ops tr.pa td{background:var(--warn-bg)}
+/* recomendación por centro de costo */
+.tp-reco{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tp-reco>summary{cursor:pointer;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}
+.tp-reco>summary span{color:var(--muted);font-size:13px}
+.tp-reco>summary em{font-style:normal;color:var(--warn);font-weight:600}
+.tp-reco .rb{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.tp-reco p{margin:0;font-size:13.5px}
+.tp-reco p.ok{color:var(--ok);font-weight:600}
+.tp-reco .blk{border-top:1px solid var(--line);padding-top:10px}
+.tp-reco .blk p{margin-bottom:8px}
+.sinp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 12px}
+.sinp label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 10px}
+.sinp label small{display:block;color:var(--muted);font-size:11.5px}
+.sinp select{border:1px solid var(--line);border-radius:6px;background:var(--surface);min-height:30px;font-size:13px}
 /* planilla tipo Excel */
 .tp-modo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--band);border:1px solid var(--line)}
 .tp-modo>b{font-size:13px}
@@ -569,6 +584,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
     <div class="bar">
       <div class="f"><span>Contrato</span><div class="chips" id="f-contrato"></div></div>
       <div class="f"><span>Proceso</span><div class="chips" id="f-proceso"></div></div>
+      <label class="f"><span>Centro de costo</span><select id="f-cc"></select></label>
       <label class="f"><span>Desde</span><input type="date" id="f-desde"></label>
       <label class="f"><span>Ver</span>
         <select id="f-hor"><option value="30">30 días</option><option value="45">45 días</option><option value="60">60 días</option><option value="90">90 días</option></select>
@@ -579,6 +595,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
           <option value="menos">Menos controles programados</option>
           <option value="mas">Más controles programados</option>
           <option value="nombre">Nombre</option>
+          <option value="cc">Centro de costo</option>
         </select>
       </label>
       <label class="check"><input type="checkbox" id="f-sin"> Solo sin controles en el período</label>
@@ -647,6 +664,15 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
         <button class="btn danger" id="b-ej" hidden>Quitar operadores de ejemplo</button>
       </div>
       <div class="scrollx" id="ops-t"></div>
+    </div>
+    <div class="card" id="pers-card">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0" id="pers-tit">Otras personas</h2>
+        <label class="f spacer"><span>Buscar</span><input type="text" id="pers-q" autocomplete="off"></label>
+        <label class="f"><span>Mostrar</span><select id="pers-f"></select></label>
+      </div>
+      <p class="h" style="margin-top:0">Personas de la nómina que no son operadores: administración (contrato ADM), jefes de faena, supervisores, transporte y otros. Las marcadas <b>por asignar</b> esperan que les elijas un rol y un contrato. Si eliges el rol “Operador”, pasa a la lista de operadores para programarle controles y turnos.</p>
+      <div class="scrollx" id="pers-t"></div>
     </div>
   </section>
 
@@ -830,6 +856,24 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
   </form>
 </dialog>
 
+<dialog id="d-nom" class="wide">
+  <div class="dlg">
+    <h2>Nómina por centro de costo</h2>
+    <p class="h" id="nom-s"></p>
+    <h3 class="sub" style="margin-top:0">1. ¿A qué contrato corresponde cada centro de costo?</h3>
+    <div class="tjl" id="nom-cc" style="max-height:min(30vh,260px)"></div>
+    <h3 class="sub">2. Personas nuevas <small style="font-weight:400;color:var(--muted)">se carga toda la empresa. Revisa el rol: los operadores quedan “Sin proceso” hasta definirlo (o se completa solo con la tarja); el resto queda en “Otras personas”. Administración va al contrato ADM.</small></h3>
+    <div class="tjl" id="nom-nu" style="max-height:min(34vh,320px)"></div>
+    <h3 class="sub">3. Ya están en el planificador</h3>
+    <div class="tjl" id="nom-ex" style="max-height:min(28vh,260px)"></div>
+    <div class="prev" id="nom-prev"></div>
+    <div class="foot" style="margin-top:14px">
+      <button class="btn" type="button" id="nom-x">Cancelar</button>
+      <button class="btn primary" type="button" id="nom-ok">Guardar</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="d-tj" class="wide">
   <div class="dlg">
     <h2>Lo que se encontró en la tarja</h2>
@@ -912,8 +956,10 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
 (function(){
 "use strict";
 /* ---------- constantes ---------- */
-const PROCESOS=[{id:"volteo",n:"Volteo",l:"V"},{id:"madereo",n:"Madereo",l:"M"},{id:"trozado",n:"Trozado",l:"T"},{id:"clasificado",n:"Clasificado",l:"C"}];
+const PROCESOS=[{id:"volteo",n:"Volteo",l:"V"},{id:"madereo",n:"Madereo",l:"M"},{id:"trozado",n:"Trozado",l:"T"},{id:"clasificado",n:"Clasificado",l:"C"},{id:"sin",n:"Sin proceso",l:"?"}];
 const PIDX=Object.fromEntries(PROCESOS.map((p,i)=>[p.id,i]));
+const ROLES=[["operador","Operador"],["jefe_faena","Jefe de faena"],["supervisor","Supervisor"],["mecanico","Mecánico / mantención"],["transporte","Transporte"],["administracion","Administración"],["otro","Otro"],["sin","Por asignar"]];
+const ROLN=Object.fromEntries(ROLES);const C_ADM="ADM",C_PA="POR ASIGNAR";
 const CONTRATOS_BASE=["AP","P1","P2","P4","P5"];
 const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -942,7 +988,7 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
   canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
-  tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[]};
+  pers:new Map(),qp:"",fp:"*",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[]};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -954,7 +1000,7 @@ function corto(n,completo){
   let s=String(n||"").replace(/\s-\s*FOR\b/gi," ").replace(/\s+/g," ").trim();
   if(s.includes(",")){const i=s.indexOf(",");s=s.slice(i+1).trim()+" "+s.slice(0,i).trim()}
   const t=s.split(" ").filter(Boolean);if(t.length<=2)return titulo(t.join(" "));
-  const i=t.length-2;let j=i;while(j-1>0&&PARTIC.has(norm(t[j-1])))j--;
+  let i=t.length-2;if(i-1>0&&PARTIC.has(norm(t[i])))i--;let j=i;while(j-1>0&&PARTIC.has(norm(t[j-1])))j--;
   return titulo([t[0],...t.slice(j,completo?t.length:i+1)].join(" "));
 }
 function calcCortos(){
@@ -970,9 +1016,9 @@ function mkOp(o){
   return {id:o.id,nombre:String(o.nombre||"").trim(),contrato:String(o.contrato||"").trim().toUpperCase()||"SIN CONTRATO",
     cr:(()=>{const r={};if(o.cr&&typeof o.cr==="object")for(const k in o.cr)if(esISO(k)&&esISO(o.cr[k])&&fechas.includes(k))r[k]=o.cr[k];return r})(),
     tr:(()=>{const r={};if(o.tr&&typeof o.tr==="object")for(const k in o.tr)if(esISO(k)&&(o.tr[k]==="D"||o.tr[k]==="N"))r[k]=o.tr[k];return r})(),
-    proceso:PIDX[o.proceso]!==undefined?o.proceso:"trozado",turno:["A","B","N","5x2"].includes(o.turno)?o.turno:"",foco:!!o.foco,ejemplo:!!o.ejemplo,fechas,set:new Set(fechas)};
+    rol:ROLN[o.rol]?o.rol:"operador",rut:String(o.rut||"").trim(),ccosto:String(o.ccosto||"").trim().toUpperCase(),proceso:PIDX[o.proceso]!==undefined?o.proceso:"trozado",turno:["A","B","N","5x2"].includes(o.turno)?o.turno:"",foco:!!o.foco,ejemplo:!!o.ejemplo,fechas,set:new Set(fechas)};
 }
-const body=op=>({nombre:op.nombre,contrato:op.contrato,proceso:op.proceso,turno:op.turno,foco:op.foco,ejemplo:op.ejemplo,fechas:op.fechas,cr:op.cr,tr:op.tr||{}});
+const body=op=>({rol:op.rol||"operador",rut:op.rut||"",ccosto:op.ccosto||"",nombre:op.nombre,contrato:op.contrato,proceso:op.proceso,turno:op.turno,foco:op.foco,ejemplo:op.ejemplo,fechas:op.fechas,cr:op.cr,tr:op.tr||{}});
 function setFechas(op,arr){
   const nuevas=[...new Set(arr)].sort(),cr={};op.cr=op.cr||{};
   nuevas.forEach(f=>{if(op.cr[f])cr[f]=op.cr[f];else if(!op.set||!op.set.has(f))cr[f]=HOY});
@@ -1012,11 +1058,12 @@ function persist(id,del,col){
 const persistCfg=()=>persist("turnos",false,"config");
 const persistJd=()=>persist("jefesdia",false,"config");
 function cuerpo(col,id){
-  if(col===COL){const o=S.ops.get(id);return o?body(o):null}
+  if(col===COL){const o=S.ops.get(id)||S.pers.get(id);return o?body(o):null}
   if(col===COLJ){const j=S.jefes.get(id);return j?bodyJ(j):null}
   if(col==="realizados")return realDocs.get(id)||null;
   if(col==="config"&&id==="jefesdia")return bodyJd();
   if(col==="turnosplan"){const p=S.tp.get(id);return p?bodyTP(p):null}
+  if(col==="config"&&id==="ccostos")return {map:S.ccmap};
   return {anclas:S.cfg.anclas,max:S.cfg.max};
 }
 async function escribir(fn){
@@ -1097,9 +1144,9 @@ function sbDb(sb){
   const snap=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.d})),metadata:{fromCache:false}});
   const cargas={
     async operadores(){
-      const {data,error}=await sb.from("plan_operadores_v").select("id,nombre,contrato,proceso,turno,foco,ejemplo,dias_tarja,fechas,programado_el").limit(5000);
+      const {data,error}=await sb.from("plan_operadores_v").select("id,nombre,contrato,proceso,turno,foco,ejemplo,dias_tarja,fechas,programado_el,rut,ccosto,rol").limit(5000);
       if(error)throw errSb(error);
-      return data.map(r=>({id:r.id,d:{nombre:r.nombre,contrato:r.contrato,proceso:r.proceso,turno:r.turno||"",foco:!!r.foco,ejemplo:!!r.ejemplo,fechas:r.fechas||[],cr:r.programado_el||{},tr:r.dias_tarja||{}}}));
+      return data.map(r=>({id:r.id,d:{rol:r.rol||"operador",rut:r.rut||"",ccosto:r.ccosto||"",nombre:r.nombre,contrato:r.contrato,proceso:r.proceso,turno:r.turno||"",foco:!!r.foco,ejemplo:!!r.ejemplo,fechas:r.fechas||[],cr:r.programado_el||{},tr:r.dias_tarja||{}}}));
     },
     async jefes(){
       const {data,error}=await sb.from("plan_jefes").select("id,nombre,contrato,turno").limit(1000);
@@ -1254,7 +1301,7 @@ function conectar(){
   const t=setTimeout(()=>{if(!S.cargado){setSave("err","Sin conexión con los datos");aviso("Todavía no se pudo leer la programación. La página seguirá intentando; no hace falta recargar.")}},10000);
   db.collection(COL).limit(1000).onSnapshot(s=>{
     clearTimeout(t);if($("aviso").textContent.startsWith("Todavía"))aviso(avisoNivel());
-    S.ops=fusion(COL,s,S.ops,mkOp);S.cargado=true;if(!pumping)saveOk();renderSuave()},
+    {const all=fusion(COL,s,new Map([...S.ops,...S.pers]),mkOp);S.ops=new Map();S.pers=new Map();all.forEach((o,k)=>(o.rol==="operador"?S.ops:S.pers).set(k,o))}S.cargado=true;if(!pumping)saveOk();renderSuave()},
     e=>{clearTimeout(t);S.cargado=true;setSave("err","No se pudo leer la programación");render()});
   db.collection(COLJ).limit(300).onSnapshot(s=>{S.jefes=fusion(COLJ,s,S.jefes,mkJefe);renderSuave()},()=>{});
   db.collection("config").doc("turnos").onSnapshot(s=>{
@@ -1262,6 +1309,7 @@ function conectar(){
     let d=null;try{d=s.data()}catch(e){}
     S.cfg=mkCfg(d||{});renderSuave()},()=>{});
   db.collection("realizados").limit(200).onSnapshot(onReal,()=>{});
+  db.collection("config").doc("ccostos").onSnapshot(s=>{if(dirty.has("config/ccostos"))return;let d=null;try{d=s.data()}catch(e){}S.ccmap=d&&d.map&&typeof d.map==="object"?d.map:{};renderSuave()},()=>{});
   db.collection("turnosplan").limit(200).onSnapshot(s=>{S.tp=fusion("turnosplan",s,S.tp,mkTP);renderSuave()},()=>{});
   db.collection("config").doc("jefesdia").onSnapshot(s=>{
     if(dirty.has("config/jefesdia")||writing==="config/jefesdia")return;
@@ -1363,12 +1411,12 @@ function contratos(){
 }
 const enRango=(op,a,b)=>{let n=0;for(const f of op.fechas){if(f>b)break;if(f>=a)n++}return n};
 function visibles(a,b){
-  let l=[...S.ops.values()].filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&S.procesos.has(o.proceso));
+  let l=[...S.ops.values()].filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&S.procesos.has(o.proceso)&&(S.cc==="*"||(S.cc==="__sin"?!o.ccosto:o.ccosto===S.cc)));
   l.forEach(o=>o._n=enRango(o,a,b));
   if(S.soloSin)l=l.filter(o=>o._n===0);
   const nom=(x,y)=>nomOp(x).localeCompare(nomOp(y),"es");
   const cmp={foco:(x,y)=>(y.foco-x.foco)||(PIDX[x.proceso]-PIDX[y.proceso])||turnoEf(x).localeCompare(turnoEf(y))||nom(x,y),
-    menos:(x,y)=>(x._n-y._n)||nom(x,y),mas:(x,y)=>(y._n-x._n)||nom(x,y),nombre:nom}[S.orden];
+    menos:(x,y)=>(x._n-y._n)||nom(x,y),mas:(x,y)=>(y._n-x._n)||nom(x,y),nombre:nom,cc:(x,y)=>(x.ccosto||"~").localeCompare(y.ccosto||"~")||(PIDX[x.proceso]-PIDX[y.proceso])||nom(x,y)}[S.orden];
   return l.sort(cmp);
 }
 /* turnos: la rotación 5x5 de cada contrato se define con un día en que parte un turno A */
@@ -1433,7 +1481,12 @@ function opciones(sel,html){const v=sel.value;sel.innerHTML=html;if(v)sel.value=
 function renderFiltros(){
   const cs=contratos();
   $("f-contrato").innerHTML=["*",...cs].map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.contrato===c}">${c==="*"?"Todos":esc(c)}</button>`).join("");
-  $("f-proceso").innerHTML=PROCESOS.map(p=>`<button class="chip proc p-${p.id}" data-p="${p.id}" aria-pressed="${S.procesos.has(p.id)}"><span class="sw"></span>${p.n}</button>`).join("");
+  const haySin=[...S.ops.values()].some(o=>o.proceso==="sin");
+  $("f-proceso").innerHTML=PROCESOS.filter(p=>p.id!=="sin"||haySin).map(p=>`<button class="chip proc p-${p.id}" data-p="${p.id}" aria-pressed="${S.procesos.has(p.id)}"><span class="sw"></span>${p.n}</button>`).join("");
+  {const cnt=new Map();let sinc=0;[...S.ops.values()].filter(o=>S.contrato==="*"||o.contrato===S.contrato).forEach(o=>{if(o.ccosto)cnt.set(o.ccosto,(cnt.get(o.ccosto)||0)+1);else sinc++});
+   const ks=[...cnt.keys()].sort();if(S.cc!=="*"&&S.cc!=="__sin"&&!cnt.has(S.cc))S.cc="*";
+   $("f-cc").innerHTML=`<option value="*">Todos</option>`+ks.map(k=>`<option value="${esc(k)}"${k===S.cc?" selected":""}>${esc(k)}${S.ccmap[k]?" · "+esc(S.ccmap[k]):""} (${cnt.get(k)})</option>`).join("")+(sinc&&ks.length?`<option value="__sin"${S.cc==="__sin"?" selected":""}>Sin centro de costo (${sinc})</option>`:"");
+   $("f-cc").value=S.cc;$("f-cc").closest(".f").hidden=!ks.length}
   $("f-jefes").checked=S.verJefes;$("f-desde").value=S.desde;$("f-hor").value=S.hor;$("f-orden").value=S.orden;$("f-sin").checked=S.soloSin;
   $("t-desde").value=S.desde;$("t-hor").value=S.hor;
   const oc=cs.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -1496,7 +1549,7 @@ function statsRun(r,ops){
   r.tot=r.P.length;
   const ds=[];for(let d=r.ini;d<=r.fin;d=addDays(d,1))ds.push(d);
   r.disp={};PROCESOS.forEach(p=>{r.disp[p.id]=ops.filter(o=>o.proceso===p.id&&ds.some(d=>enTurno(o,d)))});
-  r.req=PROCESOS.filter(p=>r.disp[p.id].length).map(p=>p.id);
+  r.req=PROCESOS.filter(p=>p.id!=="sin"&&r.disp[p.id].length).map(p=>p.id);
   r.falta=r.n>=3?r.req.filter(p=>!r.pc[p]):[];
   r.max=r.n>6?Math.round(S.cfg.max*r.n/5):S.cfg.max;
   r.alto=r.tot>r.max;
@@ -1634,19 +1687,23 @@ function renderCob(dias){
 }
 
 function renderOps(){
+  renderPers();
   const q=norm(S.q);
-  const l=[...S.ops.values()].filter(o=>!q||norm(o.nombre+" "+nomOp(o)+" "+o.contrato).includes(q))
-    .sort((x,y)=>x.contrato.localeCompare(y.contrato)||(PIDX[x.proceso]-PIDX[y.proceso])||nomOp(x).localeCompare(nomOp(y),"es"));
-  $("ops-tit").textContent=pl(S.ops.size,"operador","operadores");
+  const l=[...S.ops.values()].filter(o=>!q||norm(o.nombre+" "+nomOp(o)+" "+o.contrato+" "+(o.ccosto||"")+" "+(o.rut||"")+" "+PROCESOS[PIDX[o.proceso]].n).includes(q))
+    .sort((x,y)=>x.contrato.localeCompare(y.contrato)||(x.ccosto||"~").localeCompare(y.ccosto||"~")||(PIDX[x.proceso]-PIDX[y.proceso])||nomOp(x).localeCompare(nomOp(y),"es"));
+  const nSin=[...S.ops.values()].filter(o=>o.proceso==="sin").length;
+  $("ops-tit").textContent=pl(S.ops.size,"operador","operadores")+(nSin?` · ${nSin} sin proceso definido`:"");
   $("b-ej").hidden=![...S.ops.values()].some(o=>o.ejemplo)||!S.canWrite;
   if($("ops-q").value!==S.q)$("ops-q").value=S.q;
   if(!l.length){$("ops-t").innerHTML=`<p class="h" style="margin:8px 0 0;color:var(--muted)">${S.ops.size?"Ningún operador coincide con la búsqueda.":"Aún no hay operadores. Agrega uno arriba o carga una lista."}</p>`;return}
   const cs=contratos(),dis=S.canWrite?"":" disabled";
-  $("ops-t").innerHTML=`<table class="ops" data-keep><thead><tr><th></th><th>Operador</th><th>Nombre completo</th><th>Contrato</th><th>Proceso</th><th>Turno</th><th>Foco</th><th>Controles programados</th><th></th></tr></thead><tbody>`+
+  $("ops-t").innerHTML=`<table class="ops" data-keep><thead><tr><th></th><th>Operador</th><th>Nombre completo</th><th>Centro de costo</th><th>Rol</th><th>Contrato</th><th>Proceso</th><th>Turno</th><th>Foco</th><th>Controles programados</th><th></th></tr></thead><tbody>`+
    l.map(o=>{const fut=o.fechas.filter(f=>f>=HOY).length;
     return `<tr data-id="${o.id}" class="p-${o.proceso}"><td class="pc"></td>
      <td style="white-space:nowrap;font-weight:600">${esc(nomOp(o))}</td>
      <td><input type="text" data-k="nombre" value="${esc(titulo(o.nombre))}" aria-label="Nombre completo de ${esc(nomOp(o))}"${dis}></td>
+     <td style="white-space:nowrap">${o.ccosto?esc(o.ccosto):'<span style="color:var(--muted)">—</span>'}${o.rut?`<small style="display:block;color:var(--muted)">${esc(o.rut)}</small>`:""}${o.ccosto&&S.ccmap[o.ccosto]&&S.ccmap[o.ccosto]!==o.contrato?`<small style="display:block;color:var(--warn)">su centro es de ${esc(S.ccmap[o.ccosto])}</small>`:""}</td>
+     <td><select data-k="rol" aria-label="Rol"${dis}>${ROLES.map(([k,n])=>`<option value="${k}"${k===o.rol?" selected":""}>${n}</option>`).join("")}</select></td>
      <td><select data-k="contrato" aria-label="Contrato"${dis}>${cs.map(c=>`<option${c===o.contrato?" selected":""}>${esc(c)}</option>`).join("")}</select></td>
      <td><select data-k="proceso" aria-label="Proceso"${dis}>${PROCESOS.map(p=>`<option value="${p.id}"${p.id===o.proceso?" selected":""}>${p.n}</option>`).join("")}</select></td>
      <td><select data-k="turno" aria-label="Turno"${dis}>${TURNOS.map(t=>`<option value="${t[0]}"${t[0]===o.turno?" selected":""}>${t[1]}</option>`).join("")}</select></td>
@@ -1727,6 +1784,7 @@ $("f-proceso").addEventListener("click",e=>{const b=e.target.closest("[data-p]")
 ["f-desde","t-desde"].forEach(id=>$(id).addEventListener("change",e=>{if(esISO(e.target.value)){S.desde=e.target.value;render()}}));
 ["f-hor","t-hor"].forEach(id=>$(id).addEventListener("change",e=>{S.hor=+e.target.value;render()}));
 $("f-orden").addEventListener("change",e=>{S.orden=e.target.value;render()});
+$("f-cc").addEventListener("change",e=>{S.cc=e.target.value;render()});
 $("f-sin").addEventListener("change",e=>{S.soloSin=e.target.checked;render()});
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{S.view=b.dataset.view;render()}));
 
@@ -1817,7 +1875,7 @@ function procDe(t){const n=norm(t);if(!n)return null;
   if(n.startsWith("MADER")||n.includes("SKIDDER")||n.includes("TORRE")||n==="M")return "madereo";
   if(n.startsWith("TROZ")||n.includes("PROCES")||n==="T")return "trozado";
   if(n.startsWith("CLASIF")||n.includes("ARRUM")||n==="C")return "clasificado";return null}
-function existe(nombre,contrato){const k=norm(nombre)+"|"+norm(contrato);return [...S.ops.values()].some(o=>norm(o.nombre)+"|"+norm(o.contrato)===k)}
+function existe(nombre,contrato){const k=norm(nombre)+"|"+norm(contrato);return [...S.ops.values(),...S.pers.values()].some(o=>norm(o.nombre)+"|"+norm(o.contrato)===k)}
 $("b-add").addEventListener("click",()=>{
   const nombre=$("n-nombre").value.trim();if(!nombre){$("n-nombre").focus();return}
   const contrato=$("n-contrato").value;
@@ -1849,15 +1907,58 @@ $("b-imp").addEventListener("click",()=>{
 $("imp-file").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{
-    if(/\.(csv|txt)$/i.test(f.name))importarFilas(aFilas(await f.text()));
-    else if(window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});importarFilas(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""}))}
+    if(/\.(csv|txt)$/i.test(f.name)){const fl=aFilas(await f.text());if(esNomina(fl))abrirNomina(fl);else importarFilas(fl)}
+    else if(window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const fl=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false});if(esNomina(fl))abrirNomina(fl);else importarFilas(fl)}
     else toast("No se pudo abrir el Excel aquí. Copia las celdas y pégalas en el cuadro.");
   }catch(err){toast("No se pudo leer el archivo. Copia las celdas y pégalas en el cuadro.")}
+});
+
+/* ---------- personas de la empresa que no son operadores ---------- */
+function cambiarRol(o,rol){
+  if(!ROLN[rol]||o.rol===rol)return;
+  const eraOp=o.rol==="operador";o.rol=rol;
+  if(rol==="administracion"&&o.contrato===C_PA)o.contrato=C_ADM;
+  if(eraOp&&rol!=="operador"){S.ops.delete(o.id);S.pers.set(o.id,o)}
+  else if(!eraOp&&rol==="operador"){S.pers.delete(o.id);if(o.contrato===C_ADM||o.contrato===C_PA){toast(`Elige el contrato de ${nomOp(o)} en la lista de operadores.`)}S.ops.set(o.id,o)}
+}
+const contratosPers=()=>{const s=new Set([...contratos(),C_ADM,C_PA]);S.pers.forEach(o=>s.add(o.contrato));return [...s]};
+const ORDROL=Object.fromEntries(ROLES.map(([k],i)=>[k,i]));
+function renderPers(){
+  const q=norm(S.qp),f=S.fp,todos=[...S.pers.values()];
+  const pa=o=>o.rol==="sin"||o.contrato===C_PA;
+  let l=todos.filter(o=>(f==="*"||(f==="pa"?pa(o):o.rol===f))&&(!q||norm(o.nombre+" "+(o.ccosto||"")+" "+(o.rut||"")+" "+o.contrato+" "+ROLN[o.rol]).includes(q)));
+  l.sort((x,y)=>(pa(y)-pa(x))||(ORDROL[x.rol]-ORDROL[y.rol])||x.contrato.localeCompare(y.contrato)||nomOp(x).localeCompare(nomOp(y),"es"));
+  const npa=todos.filter(pa).length;
+  $("pers-tit").textContent=pl(todos.length,"persona","personas")+" que no son operadores"+(npa?` · ${npa} por asignar`:"");
+  $("pers-f").innerHTML=`<option value="*">Todas</option><option value="pa">Por asignar (${npa})</option>`+ROLES.filter(([k])=>k!=="operador"&&k!=="sin").map(([k,n])=>{const c=todos.filter(o=>o.rol===k).length;return c?`<option value="${k}">${n} (${c})</option>`:""}).join("");
+  $("pers-f").value=[...$("pers-f").options].some(o=>o.value===f)?f:"*";
+  if($("pers-q").value!==S.qp)$("pers-q").value=S.qp;
+  if(!l.length){$("pers-t").innerHTML=`<p class="h" style="margin:8px 0 0;color:var(--muted)">${todos.length?"Nadie coincide.":"Todavía no hay otras personas. Se cargan al subir la nómina por centro de costo."}</p>`;return}
+  const cs=contratosPers(),dis=S.canWrite?"":" disabled";
+  $("pers-t").innerHTML=`<table class="ops" data-keep><thead><tr><th>Persona</th><th>RUT</th><th>Centro de costo</th><th>Rol</th><th>Contrato</th><th></th></tr></thead><tbody>`+
+   l.map(o=>`<tr data-pid="${o.id}"${pa(o)?' class="pa"':""}><td><strong>${esc(nomOp(o))}</strong><small style="display:block;color:var(--muted)">${esc(titulo(o.nombre))}</small></td>
+     <td style="white-space:nowrap">${esc(o.rut||"—")}</td><td style="white-space:nowrap">${esc(o.ccosto||"—")}</td>
+     <td><select data-pk="rol" aria-label="Rol de ${esc(nomOp(o))}"${dis}>${ROLES.map(([k,n])=>`<option value="${k}"${k===o.rol?" selected":""}>${n}</option>`).join("")}</select></td>
+     <td><select data-pk="contrato" aria-label="Contrato de ${esc(nomOp(o))}"${dis}>${cs.map(c=>`<option value="${esc(c)}"${c===o.contrato?" selected":""}>${c===C_PA?"Por asignar":esc(c)}</option>`).join("")}</select></td>
+     <td><button class="btn link danger" data-pdel="${o.id}"${dis}>Eliminar</button></td></tr>`).join("")+`</tbody></table>`;
+}
+$("pers-q").addEventListener("input",e=>{S.qp=e.target.value;renderPers()});
+$("pers-f").addEventListener("change",e=>{S.fp=e.target.value;renderPers()});
+$("pers-t").addEventListener("change",e=>{
+  const tr=e.target.closest("tr[data-pid]"),k=e.target.dataset.pk;if(!tr||!k||!S.canWrite)return;
+  const o=S.pers.get(tr.dataset.pid);if(!o)return;
+  if(k==="rol"){cambiarRol(o,e.target.value);persist(o.id);render();toast(o.rol==="operador"?`${nomOp(o)} pasó a operadores`:`${nomOp(o)}: ${ROLN[o.rol]}`);return}
+  if(k==="contrato"){o.contrato=e.target.value;persist(o.id);render();toast(`${nomOp(o)}: ${o.contrato===C_PA?"contrato por asignar":o.contrato}`)}
+});
+$("pers-t").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pdel]");if(!b||!S.canWrite)return;const o=S.pers.get(b.dataset.pdel);if(!o)return;
+  if(!confirm(`¿Eliminar a ${nomOp(o)} del planificador?`))return;S.pers.delete(o.id);persist(o.id,true);renderPers();toast("Persona eliminada");
 });
 $("ops-q").addEventListener("input",e=>{S.q=e.target.value;renderOps()});
 $("ops-t").addEventListener("change",e=>{
   const tr=e.target.closest("tr[data-id]"),k=e.target.dataset.k;if(!tr||!k||!S.canWrite)return;
   const op=S.ops.get(tr.dataset.id);if(!op)return;
+  if(k==="rol"){cambiarRol(op,e.target.value);persist(op.id);render();toast(`${nomOp(op)}: ${ROLN[op.rol]}. Ahora está en “Otras personas”.`);return}
   if(k==="foco")op.foco=e.target.checked;
   else if(k==="nombre"){const v=e.target.value.trim();if(!v){e.target.value=op.nombre;return}op.nombre=v}
   else op[k]=e.target.value;
@@ -1876,7 +1977,7 @@ $("b-ej").addEventListener("click",()=>{
 function cargarEjemplo(){
   if(!S.canWrite)return;
   const base=weekStart(HOY);let k=0;
-  ["P1","P2"].forEach(c=>PROCESOS.forEach((p,i)=>{for(let j=1;j<=(p.id==="trozado"?2:1);j++){k++;
+  ["P1","P2"].forEach(c=>PROCESOS.filter(p=>p.id!=="sin").forEach((p,i)=>{for(let j=1;j<=(p.id==="trozado"?2:1);j++){k++;
     const fechas=[];for(let w=0;w<3;w++)fechas.push(addDays(base,w*7+((i*2+j+k)%6)));
     guardarOp(mkOp({id:nuevoId(),nombre:`Operador de ejemplo ${k}`,contrato:c,proceso:p.id,foco:k%4===0,ejemplo:true,fechas}))}}));
   render();toast("Datos de ejemplo cargados. Puedes quitarlos en la pestaña Operadores.");
@@ -2151,7 +2252,8 @@ async function subirTarja(e){
   try{
     const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});let res=null;
     for(const n of wb.SheetNames){res=leerTarja(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:true}));if(res&&res.ops.length)break}
-    if(!res){toast("Ese archivo no parece la tarja: faltan las columnas OPERADOR, ACTIVIDAD y LÍNEA DE NEGOCIO.");return}
+    if(!res){for(const n of wb.SheetNames){const fl=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:false});if(esNomina(fl)){abrirNomina(fl);return}}
+      toast("Ese archivo no parece la tarja: faltan las columnas OPERADOR, ACTIVIDAD y LÍNEA DE NEGOCIO.");return}
     if(!res.ops.length){toast("La tarja no trae operadores con actividad reconocible.");return}
     abrirTarja(res);
   }catch(err){toast("No se pudo leer el archivo de la tarja.")}
@@ -2494,7 +2596,7 @@ $("b-exp").addEventListener("click",()=>{
 /* ---------- exportar imagen (PNG) del calendario, solo operadores con controles ---------- */
 const PNGC={bg:"#FFFFFF",ink:"#16302A",muted:"#5A6D66",line:"#D2DAD4",band:"#F4F7F4",we:"#E6ECE7",accent:"#0F5C4A",tA:"#CFE6DD",tB:"#F4E4BF",
   warn:"#A34A00",warnBg:"#FFF0D2",bad:"#B3261E",ok:"#1F7A4D",hatch:"rgba(22,48,42,.20)",
-  volteo:"#2E7D4F",madereo:"#A5532B",trozado:"#2A69A8",clasificado:"#7B4BA0"};
+  volteo:"#2E7D4F",madereo:"#A5532B",trozado:"#2A69A8",clasificado:"#7B4BA0",sin:"#87918C"};
 function pngDatos(a,b){
   const prev=S.soloSin;S.soloSin=false;const todos=visibles(a,b);S.soloSin=prev;
   const ops=todos.filter(o=>o._n>0),dias=[];
@@ -2697,6 +2799,7 @@ function persistTP(c){const p=S.tp.get(c);if(!p)return;p.por=S.yo||p.por||"";p.e
 const opsDe=c=>[...S.ops.values()].filter(o=>o.contrato===c).sort((x,y)=>(PIDX[x.proceso]-PIDX[y.proceso])||nomOp(x).localeCompare(nomOp(y),"es"));
 function jefesNombres(c,p){
   const s=new Map();[...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>s.set(norm(j.nombre),j.nombre));
+  S.pers.forEach(o=>{if(o.rol==="jefe_faena"&&o.contrato===c){const n=nomOp(o);if(!s.has(norm(n)))s.set(norm(n),n)}});
   if(p)p.cuad.forEach(cu=>cu.jefes.forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)}));
   return [...s.values()].sort((a,b)=>a.localeCompare(b,"es"));
 }
@@ -2729,7 +2832,7 @@ function renderTP(){
   if(!c){B.innerHTML=`<div class="tp-vacio"><p>Todavía no hay contratos. Carga los operadores primero.</p></div>`;return}
   const p=S.tp.get(c);
   if(!tpActivo(p)){
-    B.innerHTML=`<div class="tp-vacio"><h3>${esc(c)} todavía no tiene planificación de turnos</h3>`+
+    B.innerHTML=htmlRecoCC(c,null)+`<div class="tp-vacio"><h3>${esc(c)} todavía no tiene planificación de turnos</h3>`+
       (S.canTurnos?`<p>Crea las cuadrillas del contrato, elige el jefe de faena de cada una y asigna a los operadores. Después ajusta día a día las coberturas, licencias y vacaciones.</p>
       <div class="acts"><button class="btn primary" type="button" data-crear="actual">Partir con lo que hay hoy<small>Arma Turno A, Turno B, noche y 5x2 con los turnos que ya tienen los operadores y jefes.</small></button>
       <button class="btn" type="button" data-crear="cero">Crear desde cero<small>Dos cuadrillas vacías (Turno A y Turno B) para completar.</small></button>
@@ -2749,7 +2852,7 @@ function renderTP(){
     <label class="f"><span>Rige desde</span><input type="date" data-tpk="desde" value="${p.desde}"${dis}></label>
     <div><div class="tp-strip" aria-label="Próximos 20 días">${strip}</div><div class="tp-meta" style="margin-top:6px">${prox}</div></div></div>
     <div class="tp-meta" style="margin-top:10px"><span>${meta}</span>${S.canTurnos?`<button type="button" class="btn link danger" data-tpdel="1">Borrar la planificación de ${esc(c)}</button>`:""}</div></div>`;
-  const h1=modoSeg(p)+h;h="";
+  const h1=htmlRecoCC(c,p)+modoSeg(p)+h;h="";
   // 2. cuadrillas
   h+=`<div class="tp-sec"><h3><span class="n">2</span>Cuadrillas, jefes y operadores</h3><p class="h">Cada cuadrilla tiene su tipo de turno, su jefe de faena y sus operadores. Un operador solo puede estar en una cuadrilla.</p><div class="tp-cards">`;
   p.cuad.forEach(cu=>{
@@ -2988,6 +3091,141 @@ $("tp-body").addEventListener("change",e=>{
       const k=v==="clr"?"X":v==="todos"?"D":v==="5x2"?(w!==0&&w!==6?"D":"X"):v==="A"||v==="B"?(tt===v?"D":"X"):(tt===v.slice(1)?"N":"X");
       n+=plAplicarCelda(p,c,R,d,k)});
     if(n){persistTP(c);render();plDeshacible(c,antes,`Fila rellenada: ${pl(n,"día","días")}`)}else toast("La fila ya estaba así.");return}
+});
+
+/* ---------- nómina por centro de costo ---------- */
+function nomCols(filas){
+  for(let i=0;i<Math.min(filas.length,8);i++){const h=(filas[i]||[]).map(x=>norm(String(x)));
+    const f=k=>h.findIndex(x=>k.some(w=>x===w||x.includes(w)));
+    const iN=f(["FUNCIONARIO","TRABAJADOR","NOMBRE"]),iC=f(["CENTRO DE COSTO","CENTRO COSTO","CCOSTO"]),iR=h.findIndex(x=>x==="RUT"||x.startsWith("RUT "));
+    if(iN>=0&&iC>=0&&(iR>=0||h.some(x=>x.includes("COD_CCOSTO")))){
+      let iCC=h.findIndex(x=>x==="CENTRO DE COSTO"||x==="CENTRO COSTO");if(iCC<0)iCC=iC;
+      return {i,iN,iC:iCC,iR,iT:f(["TIPO DE ROL","ROL"])};
+    }}
+  return null;
+}
+const esNomina=filas=>!!nomCols(filas);
+function partirNom(nom){
+  const t=String(nom||"").trim().toUpperCase().split(/\s+/).filter(Boolean),aps=[];let i=0;
+  for(let k=0;k<2&&i<t.length;k++){let j=i;while(j<t.length-1&&PARTIC.has(norm(t[j])))j++;aps.push(t.slice(i,j+1).join(" "));i=j+1}
+  return {aps,gs:t.slice(i)};
+}
+const reordNom=nom=>{const x=partirNom(nom);return [...x.gs,...x.aps].join(" ")};
+function puntajeNom(nom,op){
+  const x=partirNom(nom),ap=x.aps.join(" ").split(" ").map(norm),b=norm(op).split(" ").filter(Boolean),g=x.gs.map(norm);
+  if(ap.length>=b.length||b.slice(-ap.length).join(" ")!==ap.join(" "))return 0;
+  const bg=b.slice(0,b.length-ap.length);if(!g.length||!bg.length||g[0]!==bg[0])return 0;
+  return 10+g.filter(w=>bg.includes(w)).length;
+}
+const limpiaRut=r=>String(r||"").trim().replace(/^0+/,"").toUpperCase();
+let NOM=null;
+function abrirNomina(filas){
+  if(!S.canWrite){toast("Solo quien puede programar puede cargar la nómina.");return}
+  const k=nomCols(filas);if(!k){toast("No se reconoce la nómina.");return}
+  const rows=filas.slice(k.i+1).map(r=>({nom:String(r[k.iN]||"").trim(),cc:String(r[k.iC]||"").trim().toUpperCase(),rut:k.iR>=0?limpiaRut(r[k.iR]):"",rol:k.iT>=0?norm(String(r[k.iT]||"")):""})).filter(r=>r.nom);
+  // emparejar con los operadores: primero por RUT, después por nombre (uno a uno)
+  const ops=[...S.ops.values(),...S.pers.values()],usadoO=new Set(),m=new Map(),pares=[];
+  rows.forEach((r,i)=>{const o=r.rut&&ops.find(o=>o.rut&&limpiaRut(o.rut)===r.rut);if(o&&!usadoO.has(o.id)){m.set(i,o);usadoO.add(o.id)}});
+  rows.forEach((r,i)=>{if(m.has(i))return;ops.forEach(o=>{if(usadoO.has(o.id))return;const p=puntajeNom(r.nom,o.nombre);if(p)pares.push([p,i,o])})});
+  pares.sort((a,b)=>b[0]-a[0]).forEach(([p,i,o])=>{if(m.has(i)||usadoO.has(o.id))return;m.set(i,o);usadoO.add(o.id)});
+  const jefes=[...S.jefes.values()];
+  rows.forEach((r,i)=>{r.op=m.get(i)||null;const t=new Set(norm(r.nom).split(" "));r.jefe=!r.op&&jefes.find(j=>norm(j.nombre).split(" ").every(w=>t.has(w)))||null;r.sel=true;r.mover=false;r.rolM=null;r.conM=null});
+  const ccs=[...new Set(rows.map(r=>r.cc).filter(Boolean))].sort();
+  const mapa={};ccs.forEach(c=>{mapa[c]=S.ccmap[c]!==undefined?S.ccmap[c]:(contratos().includes(c)?c:"")});
+  NOM={rows,ccs,mapa};pintarNomina();$("d-nom").showModal();
+}
+function pintarNomina(){
+  const {rows,ccs,mapa}=NOM,cs=contratos(),cnt=c=>rows.filter(r=>r.cc===c).length;
+  $("nom-cc").innerHTML=`<table><thead><tr><th>Centro de costo</th><th>Personas</th><th>Contrato</th></tr></thead><tbody>`+ccs.map(c=>`<tr><td><strong>${esc(c)}</strong></td><td>${cnt(c)}</td><td><select data-ncc="${esc(c)}"><option value="">Sin contrato (por asignar)</option>${cs.map(x=>`<option${mapa[c]===x?" selected":""}>${esc(x)}</option>`).join("")}</select></td></tr>`).join("")+`</tbody></table>`;
+  const rolDe=r=>r.rolM||(r.rol==="ADMINISTRACION"?"administracion":r.jefe?"jefe_faena":r.rol==="TRANSPORTE"?"transporte":r.rol.startsWith("MANTENCION")?"mecanico":(mapa[r.cc]&&(!r.rol||r.rol==="FAENA"))?"operador":"sin");
+  const conDe=r=>r.conM||(rolDe(r)==="administracion"?C_ADM:mapa[r.cc]||C_PA);NOM.rolDe=rolDe;NOM.conDe=conDe;
+  const nu=rows.map((r,i)=>[r,i]).filter(([r])=>!r.op);
+  const ex=rows.map((r,i)=>[r,i]).filter(([r])=>r.op);
+  nu.sort((a,b)=>(ORDROL[rolDe(a[0])]-ORDROL[rolDe(b[0])])||a[0].cc.localeCompare(b[0].cc)||reordNom(a[0].nom).localeCompare(reordNom(b[0].nom)));
+  const csP=[...new Set([...cs,C_ADM,C_PA])];
+  $("nom-nu").innerHTML=nu.length?`<table><thead><tr><th></th><th>Persona</th><th>RUT</th><th>Centro de costo</th><th>Rol</th><th>Contrato</th></tr></thead><tbody>`+nu.map(([r,i])=>{const ro=rolDe(r),co=conDe(r);
+      return `<tr${ro==="sin"||co===C_PA?' style="background:var(--warn-bg)"':""}><td><input type="checkbox" data-nnu="${i}"${r.sel?" checked":""} aria-label="Cargar a ${esc(corto(reordNom(r.nom)))}"></td><td><strong>${esc(corto(reordNom(r.nom)))}</strong><small>${esc(titulo(reordNom(r.nom)))}${r.rol?" · "+esc(titulo(r.rol)):""}</small></td><td>${esc(r.rut)}</td><td>${esc(r.cc)}</td>
+       <td><select data-nrol="${i}" aria-label="Rol">${ROLES.map(([k,n])=>`<option value="${k}"${k===ro?" selected":""}>${n}</option>`).join("")}</select></td>
+       <td><select data-ncon="${i}" aria-label="Contrato">${csP.map(c=>`<option value="${esc(c)}"${c===co?" selected":""}>${c===C_PA?"Por asignar":esc(c)}</option>`).join("")}</select></td></tr>`}).join("")+`</tbody></table>`
+    :`<p class="h" style="padding:10px;margin:0">No hay personas nuevas: todos los de la nómina ya están en el planificador.</p>`;
+  $("nom-ex").innerHTML=ex.length?`<table><thead><tr><th>Operador</th><th>Centro de costo</th><th>Contrato hoy</th><th>Según centro de costo</th></tr></thead><tbody>`+ex.map(([r,i])=>{const o=r.op,dest=mapa[r.cc];
+      return `<tr class="p-${o.proceso}"><td><strong>${esc(nomOp(o))}</strong>${o.ccosto&&o.ccosto!==r.cc?`<small>antes: ${esc(o.ccosto)}</small>`:""}</td><td>${esc(r.cc)}</td><td>${esc(o.contrato)}</td><td>${dest&&dest!==o.contrato?`<label class="check" style="margin:0"><input type="checkbox" data-nmv="${i}"${r.mover?" checked":""}> Mover a ${esc(dest)}</label>`:dest?'<span class="ya">Igual</span>':'<span class="ya">—</span>'}</td></tr>`}).join("")+`</tbody></table>`
+    :`<p class="h" style="padding:10px;margin:0">Ninguna persona de la nómina coincide con los operadores actuales.</p>`;
+  const enN=new Set(ex.map(([r])=>r.op.id)),mapeados=new Set(Object.values(mapa).filter(Boolean));
+  const faltan=[...S.ops.values()].filter(o=>mapeados.has(o.contrato)&&!enN.has(o.id)&&!o.ejemplo);
+  const nOp=nu.filter(([r])=>rolDe(r)==="operador").length,nPa=nu.filter(([r])=>rolDe(r)==="sin"||conDe(r)===C_PA).length;
+  $("nom-s").textContent=`${pl(rows.length,"persona","personas")} en ${pl(ccs.length,"centro de costo","centros de costo")}: ${pl(ex.length,"ya está","ya están")} en el planificador y ${pl(nu.length,"es nueva","son nuevas")} (${pl(nOp,"operador","operadores")}, ${nu.length-nOp} de otros roles${nPa?`, ${nPa} por asignar`:""}).`;
+  const sel=nu.filter(([r])=>r.sel).length,mv=ex.filter(([r])=>r.mover).length,upd=ex.filter(([r])=>r.op.ccosto!==r.cc||(r.rut&&limpiaRut(r.op.rut)!==r.rut)).length;
+  $("nom-prev").innerHTML=`Se agregarán <b>${pl(sel,"persona","personas")}</b>`+(mv?`, se moverán ${pl(mv,"operador","operadores")} de contrato`:"")+(upd?` y se completará el RUT y centro de costo de ${pl(upd,"operador","operadores")}`:"")+"."+
+    (faltan.length?`<br><span style="color:var(--warn)">${pl(faltan.length,"operador","operadores")} de esos contratos no ${faltan.length===1?"aparece":"aparecen"} en la nómina: ${esc(faltan.slice(0,6).map(o=>nomOp(o)).join(", "))}${faltan.length>6?"…":""}. No se borran; revísalos en Operadores.</span>`:"");
+  $("nom-ok").disabled=!sel&&!mv&&!upd&&JSON.stringify(mapa)===JSON.stringify(S.ccmap);
+}
+$("d-nom").addEventListener("change",e=>{
+  if(!NOM)return;const t=e.target;
+  if(t.dataset.ncc!==undefined){NOM.mapa[t.dataset.ncc]=t.value;pintarNomina();return}
+  if(t.dataset.nnu!==undefined){NOM.rows[+t.dataset.nnu].sel=t.checked;pintarNomina();return}
+  if(t.dataset.nmv!==undefined){NOM.rows[+t.dataset.nmv].mover=t.checked;pintarNomina();return}
+  if(t.dataset.nrol!==undefined){const r=NOM.rows[+t.dataset.nrol];r.rolM=t.value;if(t.value==="administracion")r.conM=C_ADM;else if(r.conM===C_ADM)r.conM=null;pintarNomina();return}
+  if(t.dataset.ncon!==undefined){NOM.rows[+t.dataset.ncon].conM=t.value;pintarNomina();return}
+});
+$("nom-x").addEventListener("click",()=>$("d-nom").close());
+$("d-nom").addEventListener("close",()=>{NOM=null;if(renderPend){renderPend=false;render()}});
+$("nom-ok").addEventListener("click",()=>{
+  if(!NOM)return;const {rows,mapa}=NOM;let n=0,mv=0,up=0;
+  const nuevo={};Object.entries(mapa).forEach(([k,v])=>{if(v)nuevo[k]=v});
+  if(JSON.stringify(nuevo)!==JSON.stringify(S.ccmap)){S.ccmap=nuevo;persist("ccostos",false,"config")}
+  rows.forEach(r=>{
+    if(r.op){const o=r.op;let ch=false;
+      if(o.ccosto!==r.cc){o.ccosto=r.cc;ch=true}
+      if(r.rut&&limpiaRut(o.rut)!==r.rut){o.rut=r.rut;ch=true}
+      if(r.mover&&mapa[r.cc]&&o.contrato!==mapa[r.cc]){o.contrato=mapa[r.cc];ch=true;mv++}
+      if(ch){up++;persist(o.id)}
+      return}
+    if(!r.sel)return;
+    const nombre=reordNom(r.nom),rol=NOM.rolDe(r),contrato=NOM.conDe(r);if(existe(nombre,contrato))return;
+    const id=r.rut?"nm"+r.rut.replace(/[^0-9K]/gi,"").toLowerCase():nuevoId();
+    const o=mkOp({id:S.ops.has(id)||S.pers.has(id)?nuevoId():id,nombre,contrato,proceso:"sin",rut:r.rut,ccosto:r.cc,rol});
+    (rol==="operador"?S.ops:S.pers).set(o.id,o);persist(o.id);n++;
+  });
+  $("d-nom").close();render();
+  toast(`${pl(n,"persona agregada","personas agregadas")}`+(mv?`, ${pl(mv,"movida","movidas")} de contrato`:"")+(up-mv>0?`, ${up-mv} con RUT o centro de costo actualizado`:""));
+});
+
+/* ---------- recomendación por centro de costo en la planificación ---------- */
+async function ajustarOp(o,cambios){
+  if(S.canWrite){Object.assign(o,cambios);persist(o.id);return true}
+  if(!S.canTurnos||!sb)return false;
+  try{const {error}=await sb.rpc("plan_ajustar_operador",{p_id:o.id,p_proceso:cambios.proceso||null,p_contrato:cambios.contrato||null,p_rol:cambios.rol||null});if(error)throw error;Object.assign(o,cambios);return true}
+  catch(e){toast("No se pudo guardar: "+msgAuth(e));return false}
+}
+function htmlRecoCC(c,p){
+  const ccs=Object.keys(S.ccmap).filter(k=>S.ccmap[k]===c),ops=[...S.ops.values()].filter(o=>!o.ejemplo);
+  const enC=ops.filter(o=>o.contrato===c),puede=S.canWrite||S.canTurnos;
+  const fuera=ops.filter(o=>o.contrato!==c&&ccs.includes(o.ccosto));
+  const ajenos=enC.filter(o=>o.ccosto&&S.ccmap[o.ccosto]&&S.ccmap[o.ccosto]!==c);
+  const sinP=enC.filter(o=>o.proceso==="sin");
+  const sinCu=p&&p.modo!=="planilla"&&p.cuad.length?enC.filter(o=>!cuadDe(p,o.id)&&o.proceso!=="sin"):[];
+  if(!ccs.length&&!sinP.length)return "";
+  const ok=enC.filter(o=>ccs.includes(o.ccosto)).length,abierto=fuera.length||sinP.length;
+  let h=`<details class="tp-reco"${abierto?" open":""}><summary><b>Recomendación según centro de costo</b><span>${ccs.length?esc(ccs.join(", "))+" → "+esc(c):"Sin centro de costo asignado a "+esc(c)}${sinP.length?` · <em>${pl(sinP.length,"sin proceso","sin proceso")}</em>`:""}${fuera.length?` · <em>${fuera.length} en otro contrato</em>`:""}</span></summary><div class="rb">`;
+  if(ccs.length)h+=`<p class="ok">✓ ${pl(ok,"persona","personas")} de ${esc(ccs.join(", "))} ya ${ok===1?"está":"están"} en ${esc(c)}${p?"":" y se pueden usar al crear la planificación"}.</p>`;
+  if(fuera.length)h+=`<div class="blk"><p><b>${pl(fuera.length,"persona","personas")} del centro de costo de ${esc(c)} ${fuera.length===1?"figura":"figuran"} en otro contrato.</b> Si trabajan aquí, tráelas para poder ponerlas en turno.</p><div class="pills">`+
+    fuera.map(o=>`<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))} · ${esc(o.contrato)}</span>${puede?`<button type="button" data-rmv="${o.id}" title="Traer a ${esc(c)}" aria-label="Traer a ${esc(nomOp(o))} a ${esc(c)}">→</button>`:""}</span>`).join("")+`</div>${puede&&fuera.length>1?`<button type="button" class="btn link" data-rmvall="1">Traer a las ${fuera.length} a ${esc(c)}</button>`:""}</div>`;
+  if(ajenos.length)h+=`<div class="blk"><p><b>${pl(ajenos.length,"persona","personas")} en ${esc(c)} con centro de costo de otro contrato:</b> ${ajenos.map(o=>esc(nomOp(o))+" ("+esc(o.ccosto)+" → "+esc(S.ccmap[o.ccosto])+")").join(", ")}. Puede que estén apoyando; si no, se cambian en Operadores.</p></div>`;
+  if(sinP.length)h+=`<div class="blk"><p><b>${pl(sinP.length,"persona","personas")} sin proceso definido.</b> ${puede?"Elige su proceso para que aparezcan en su grupo y en los controles":"Pídele al Área de Personas que defina su proceso"}; también se completa solo al subir una tarja donde aparezcan.</p><div class="sinp">`+
+    sinP.map(o=>`<label><span>${esc(nomOp(o))}<small>${esc(o.ccosto||"")}</small></span>${puede?`<select data-rpr="${o.id}" aria-label="Proceso de ${esc(nomOp(o))}"><option value="sin">Elegir…</option>${PROCESOS.filter(x=>x.id!=="sin").map(x=>`<option value="${x.id}">${x.n}</option>`).join("")}</select>`:""}</label>`).join("")+`</div></div>`;
+  if(sinCu.length)h+=`<p class="h" style="margin:6px 0 0">${pl(sinCu.length,"operador","operadores")} con proceso todavía no ${sinCu.length===1?"tiene":"tienen"} cuadrilla: asígnalos en las tarjetas de abajo.</p>`;
+  return h+`</div></details>`;
+}
+$("tp-body").addEventListener("click",async e=>{
+  const c=S.tpC,b=e.target.closest("[data-rmv]"),all=e.target.closest("[data-rmvall]");
+  if(b){const o=S.ops.get(b.dataset.rmv);if(o&&await ajustarOp(o,{contrato:c})){render();toast(`${nomOp(o)} ahora está en ${c}`)}return}
+  if(all){const ccs=Object.keys(S.ccmap).filter(k=>S.ccmap[k]===c),l=[...S.ops.values()].filter(o=>o.contrato!==c&&ccs.includes(o.ccosto)&&!o.ejemplo);let n=0;
+    for(const o of l)if(await ajustarOp(o,{contrato:c}))n++;render();toast(`${pl(n,"persona traída","personas traídas")} a ${c}`);return}
+});
+$("tp-body").addEventListener("change",async e=>{
+  const t=e.target;if(t.dataset.rpr===undefined)return;const o=S.ops.get(t.dataset.rpr);if(!o||t.value==="sin")return;
+  if(await ajustarOp(o,{proceso:t.value})){render();toast(`${nomOp(o)}: ${PROCESOS[PIDX[t.value]].n}`)}
 });
 
 /* edición */
