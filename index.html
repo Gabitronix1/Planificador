@@ -584,6 +584,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
     <div class="bar">
       <div class="f"><span>Contrato</span><div class="chips" id="f-contrato"></div></div>
       <div class="f"><span>Proceso</span><div class="chips" id="f-proceso"></div></div>
+      <label class="f"><span>Personas</span><select id="f-rol"></select></label>
       <label class="f"><span>Centro de costo</span><select id="f-cc"></select></label>
       <label class="f"><span>Desde</span><input type="date" id="f-desde"></label>
       <label class="f"><span>Ver</span>
@@ -669,7 +670,9 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
       <div class="row" style="margin-bottom:8px">
         <h2 style="margin:0" id="pers-tit">Otras personas</h2>
         <label class="f spacer"><span>Buscar</span><input type="text" id="pers-q" autocomplete="off"></label>
-        <label class="f"><span>Mostrar</span><select id="pers-f"></select></label>
+        <label class="f"><span>Rol</span><select id="pers-f"></select></label>
+        <label class="f"><span>Contrato</span><select id="pers-c"></select></label>
+        <button class="btn" type="button" id="b-roles">Roles</button>
       </div>
       <p class="h" style="margin-top:0">Personas de la nómina que no son operadores: administración (contrato ADM), jefes de faena, supervisores, transporte y otros. Las marcadas <b>por asignar</b> esperan que les elijas un rol y un contrato. Si eliges el rol “Operador”, pasa a la lista de operadores para programarle controles y turnos.</p>
       <div class="scrollx" id="pers-t"></div>
@@ -856,6 +859,19 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
   </form>
 </dialog>
 
+<dialog id="d-roles">
+  <div class="dlg">
+    <h2>Roles</h2>
+    <p class="h">Los roles propios sirven para ordenar a la gente que no es operador, por ejemplo “Supervisor de maquinarias”. Se eligen en las listas de personas y en la carga de la nómina.</p>
+    <div class="tjl" id="roles-l" style="max-height:min(46vh,420px)"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="f grow"><span>Nuevo rol</span><input type="text" id="rol-n" maxlength="40" placeholder="Ej.: Supervisor de maquinarias"></label>
+      <button class="btn primary" type="button" id="rol-add">Agregar</button>
+    </div>
+    <div class="foot" style="margin-top:14px"><button class="btn" type="button" id="roles-x">Cerrar</button></div>
+  </div>
+</dialog>
+
 <dialog id="d-nom" class="wide">
   <div class="dlg">
     <h2>Nómina por centro de costo</h2>
@@ -958,8 +974,12 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
 /* ---------- constantes ---------- */
 const PROCESOS=[{id:"volteo",n:"Volteo",l:"V"},{id:"madereo",n:"Madereo",l:"M"},{id:"trozado",n:"Trozado",l:"T"},{id:"clasificado",n:"Clasificado",l:"C"},{id:"sin",n:"Sin proceso",l:"?"}];
 const PIDX=Object.fromEntries(PROCESOS.map((p,i)=>[p.id,i]));
-const ROLES=[["operador","Operador"],["jefe_faena","Jefe de faena"],["supervisor","Supervisor"],["mecanico","Mecánico / mantención"],["transporte","Transporte"],["administracion","Administración"],["otro","Otro"],["sin","Por asignar"]];
-const ROLN=Object.fromEntries(ROLES);const C_ADM="ADM",C_PA="POR ASIGNAR";
+const ROLES_BASE=[["operador","Operador"],["jefe_faena","Jefe de faena"],["supervisor","Supervisor"],["mecanico","Mecánico / mantención"],["transporte","Transporte"],["administracion","Administración"],["otro","Otro"]];
+const rolesAll=()=>[...ROLES_BASE,...(S.rolesC||[]).map(r=>[r.id,r.n]),["sin","Por asignar"]];
+const rolN=k=>{const r=rolesAll().find(x=>x[0]===k);return r?r[1]:(k||"")};
+const ordRol=k=>{const i=rolesAll().findIndex(x=>x[0]===k);return i<0?50:i};
+const per=id=>S.ops["get"](id)||S.pers.get(id);
+const plO=n=>S.rolCal==="operador"?pl(n,"operador","operadores"):pl(n,"persona","personas");const C_ADM="ADM",C_PA="POR ASIGNAR";
 const CONTRATOS_BASE=["AP","P1","P2","P4","P5"];
 const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -988,7 +1008,7 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
   canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
-  pers:new Map(),qp:"",fp:"*",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[]};
+  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[]};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -1005,7 +1025,7 @@ function corto(n,completo){
 }
 function calcCortos(){
   const m=new Map(),cnt=new Map();S.ops.forEach(o=>{const c=corto(o.nombre);m.set(o.id,c);cnt.set(norm(c),(cnt.get(norm(c))||0)+1)});
-  m.forEach((c,id)=>{if(cnt.get(norm(c))>1)m.set(id,corto(S.ops.get(id).nombre,true))});S.cortos=m;
+  m.forEach((c,id)=>{if(cnt.get(norm(c))>1)m.set(id,corto(per(id).nombre,true))});S.cortos=m;
 }
 const nomOp=o=>(S.cortos&&S.cortos.get(o.id))||corto(o.nombre);
 const nuevoId=p=>(p||"op")+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1016,7 +1036,7 @@ function mkOp(o){
   return {id:o.id,nombre:String(o.nombre||"").trim(),contrato:String(o.contrato||"").trim().toUpperCase()||"SIN CONTRATO",
     cr:(()=>{const r={};if(o.cr&&typeof o.cr==="object")for(const k in o.cr)if(esISO(k)&&esISO(o.cr[k])&&fechas.includes(k))r[k]=o.cr[k];return r})(),
     tr:(()=>{const r={};if(o.tr&&typeof o.tr==="object")for(const k in o.tr)if(esISO(k)&&(o.tr[k]==="D"||o.tr[k]==="N"))r[k]=o.tr[k];return r})(),
-    rol:ROLN[o.rol]?o.rol:"operador",rut:String(o.rut||"").trim(),ccosto:String(o.ccosto||"").trim().toUpperCase(),proceso:PIDX[o.proceso]!==undefined?o.proceso:"trozado",turno:["A","B","N","5x2"].includes(o.turno)?o.turno:"",foco:!!o.foco,ejemplo:!!o.ejemplo,fechas,set:new Set(fechas)};
+    rol:String(o.rol||"operador").slice(0,40),rut:String(o.rut||"").trim(),ccosto:String(o.ccosto||"").trim().toUpperCase(),proceso:PIDX[o.proceso]!==undefined?o.proceso:"trozado",turno:["A","B","N","5x2"].includes(o.turno)?o.turno:"",foco:!!o.foco,ejemplo:!!o.ejemplo,fechas,set:new Set(fechas)};
 }
 const body=op=>({rol:op.rol||"operador",rut:op.rut||"",ccosto:op.ccosto||"",nombre:op.nombre,contrato:op.contrato,proceso:op.proceso,turno:op.turno,foco:op.foco,ejemplo:op.ejemplo,fechas:op.fechas,cr:op.cr,tr:op.tr||{}});
 function setFechas(op,arr){
@@ -1058,12 +1078,13 @@ function persist(id,del,col){
 const persistCfg=()=>persist("turnos",false,"config");
 const persistJd=()=>persist("jefesdia",false,"config");
 function cuerpo(col,id){
-  if(col===COL){const o=S.ops.get(id)||S.pers.get(id);return o?body(o):null}
+  if(col===COL){const o=per(id);return o?body(o):null}
   if(col===COLJ){const j=S.jefes.get(id);return j?bodyJ(j):null}
   if(col==="realizados")return realDocs.get(id)||null;
   if(col==="config"&&id==="jefesdia")return bodyJd();
   if(col==="turnosplan"){const p=S.tp.get(id);return p?bodyTP(p):null}
   if(col==="config"&&id==="ccostos")return {map:S.ccmap};
+  if(col==="config"&&id==="roles")return {lista:S.rolesC};
   return {anclas:S.cfg.anclas,max:S.cfg.max};
 }
 async function escribir(fn){
@@ -1309,6 +1330,7 @@ function conectar(){
     let d=null;try{d=s.data()}catch(e){}
     S.cfg=mkCfg(d||{});renderSuave()},()=>{});
   db.collection("realizados").limit(200).onSnapshot(onReal,()=>{});
+  db.collection("config").doc("roles").onSnapshot(s=>{if(dirty.has("config/roles"))return;let d=null;try{d=s.data()}catch(e){}S.rolesC=d&&Array.isArray(d.lista)?d.lista.filter(r=>r&&r.id&&r.n).map(r=>({id:String(r.id),n:String(r.n).slice(0,40)})):[];renderSuave()},()=>{});
   db.collection("config").doc("ccostos").onSnapshot(s=>{if(dirty.has("config/ccostos"))return;let d=null;try{d=s.data()}catch(e){}S.ccmap=d&&d.map&&typeof d.map==="object"?d.map:{};renderSuave()},()=>{});
   db.collection("turnosplan").limit(200).onSnapshot(s=>{S.tp=fusion("turnosplan",s,S.tp,mkTP);renderSuave()},()=>{});
   db.collection("config").doc("jefesdia").onSnapshot(s=>{
@@ -1392,7 +1414,7 @@ function guardarOp(op){S.ops.set(op.id,op);persist(op.id)}
 function snapshotFechas(ops){return new Map(ops.map(o=>[o.id,o.fechas.slice()]))}
 function registrarUndo(prev,msg){
   toast(msg,()=>{
-    prev.forEach((f,id)=>{const o=S.ops.get(id);if(o){setFechas(o,f);persist(id)}});
+    prev.forEach((f,id)=>{const o=per(id);if(o){setFechas(o,f);persist(id)}});
     render();toast("Cambio deshecho");
   });
 }
@@ -1406,12 +1428,13 @@ function toast(msg,onUndo){
 /* ---------- derivaciones ---------- */
 const rango=()=>{const a=[];for(let i=0;i<S.hor;i++)a.push(addDays(S.desde,i));return a};
 function contratos(){
-  const s=new Set(CONTRATOS_BASE);S.ops.forEach(o=>s.add(o.contrato));S.jefes.forEach(j=>{if(j.contrato)s.add(j.contrato)});
+  const s=new Set(CONTRATOS_BASE);S.ops.forEach(o=>s.add(o.contrato));S.jefes.forEach(j=>{if(j.contrato)s.add(j.contrato)});S.pers.forEach(o=>{if(o.contrato&&o.contrato!==C_PA)s.add(o.contrato)});
   return [...s].sort((a,b)=>{const ia=CONTRATOS_BASE.indexOf(a),ib=CONTRATOS_BASE.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
 }
 const enRango=(op,a,b)=>{let n=0;for(const f of op.fechas){if(f>b)break;if(f>=a)n++}return n};
 function visibles(a,b){
-  let l=[...S.ops.values()].filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&S.procesos.has(o.proceso)&&(S.cc==="*"||(S.cc==="__sin"?!o.ccosto:o.ccosto===S.cc)));
+  const fuente=S.rolCal==="operador"?[...S.ops.values()]:[...S.ops.values(),...S.pers.values()].filter(o=>S.rolCal==="*"||o.rol===S.rolCal);
+  let l=fuente.filter(o=>(S.contrato==="*"||o.contrato===S.contrato)&&S.procesos.has(o.proceso)&&(S.cc==="*"||(S.cc==="__sin"?!o.ccosto:o.ccosto===S.cc)));
   l.forEach(o=>o._n=enRango(o,a,b));
   if(S.soloSin)l=l.filter(o=>o._n===0);
   const nom=(x,y)=>nomOp(x).localeCompare(nomOp(y),"es");
@@ -1473,7 +1496,7 @@ function render(){
   if(S.view==="acc"&&S.nivel!=="admin")S.view="cal";
   ["cal","ops","tur","ind","acc"].forEach(v=>{$("v-"+v).hidden=S.view!==v;$("tab-"+v).setAttribute("aria-selected",S.view===v)});
   document.body.classList.toggle("ro",!S.canWrite);
-  ["b-rep","b-add","b-imp","dop-ok","dop-clr","rep-ok","dop-foco","tj-file","tj-file2","b-jadd","ib-file"].forEach(id=>{$(id).disabled=!S.canWrite});
+  ["b-rep","b-add","b-imp","b-roles","dop-ok","dop-clr","rep-ok","dop-foco","tj-file","tj-file2","b-jadd","ib-file"].forEach(id=>{$(id).disabled=!S.canWrite});
   renderFiltros();
   if(S.view==="cal")renderCal();else if(S.view==="ops")renderOps();else if(S.view==="tur")renderTur();else if(S.view==="acc")renderAcc();else renderInd();
 }
@@ -1487,6 +1510,9 @@ function renderFiltros(){
    const ks=[...cnt.keys()].sort();if(S.cc!=="*"&&S.cc!=="__sin"&&!cnt.has(S.cc))S.cc="*";
    $("f-cc").innerHTML=`<option value="*">Todos</option>`+ks.map(k=>`<option value="${esc(k)}"${k===S.cc?" selected":""}>${esc(k)}${S.ccmap[k]?" · "+esc(S.ccmap[k]):""} (${cnt.get(k)})</option>`).join("")+(sinc&&ks.length?`<option value="__sin"${S.cc==="__sin"?" selected":""}>Sin centro de costo (${sinc})</option>`:"");
    $("f-cc").value=S.cc;$("f-cc").closest(".f").hidden=!ks.length}
+  {const cnt={};S.pers.forEach(o=>{cnt[o.rol]=(cnt[o.rol]||0)+1});
+   $("f-rol").innerHTML=`<option value="operador">Operadores (${S.ops.size})</option><option value="*">Todas las personas (${S.ops.size+S.pers.size})</option>`+rolesAll().filter(([k])=>k!=="operador"&&cnt[k]).map(([k,n])=>`<option value="${esc(k)}">${esc(n)} (${cnt[k]})</option>`).join("");
+   if(![...$("f-rol").options].some(o=>o.value===S.rolCal))S.rolCal="operador";$("f-rol").value=S.rolCal;$("f-rol").closest(".f").hidden=!S.pers.size}
   $("f-jefes").checked=S.verJefes;$("f-desde").value=S.desde;$("f-hor").value=S.hor;$("f-orden").value=S.orden;$("f-sin").checked=S.soloSin;
   $("t-desde").value=S.desde;$("t-hor").value=S.hor;
   const oc=cs.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -1615,11 +1641,11 @@ function renderCal(){
   const camb=cambiosVisibles([...porC.keys()],dias);
   const tot=dias.map(d=>{let n=0;for(const o of ops)if(o.set.has(d))n++;return n});
   const tt=dias.map((d,k)=>`<th data-t="${d}" class="${tot[k]?"":"cero"}">${tot[k]||"·"}</th>`).join("");
-  let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>${pl(ops.length,"operador","operadores")}</strong><span class="ayuda">Haz clic en un día para programar un control. Los días rayados son días en que el operador no trabaja; la N marca turno noche. En las filas de jefes, haz clic o arrastra para cambiar quién está a cargo.</span>`,3)}<tr class="tt">${tt}</tr></thead><tbody>`;
+  let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>${plO(ops.length)}</strong><span class="ayuda">Haz clic en un día para programar un control. Los días rayados son días en que el operador no trabaja; la N marca turno noche. En las filas de jefes, haz clic o arrastra para cambiar quién está a cargo.</span>`,3)}<tr class="tt">${tt}</tr></thead><tbody>`;
   contratos().forEach(c=>{
     const l=porC.get(c);if(!l)return;
     const nc=l.reduce((s,o)=>s+o._n,0);
-    h+=`<tr class="grp"><th scope="rowgroup">${esc(c)}<span>${pl(l.length,"operador","operadores")}, ${pl(nc,"control","controles")}</span></th>${filaTurnos(c,dias)}</tr>`+filaCtl(c,dias);
+    h+=`<tr class="grp"><th scope="rowgroup">${esc(c)}<span>${plO(l.length)}, ${pl(nc,"control","controles")}</span></th>${filaTurnos(c,dias)}</tr>`+filaCtl(c,dias);
     if(S.verJefes)h+=filasJefes(c,dias);
     l.forEach(o=>{
       const p=PROCESOS[PIDX[o.proceso]];
@@ -1645,7 +1671,7 @@ function renderEstado(ops,dias){
   $("estado").innerHTML=
    `<div class="${w1&&ops.length?"warn":""}"><b>${ult?(dAd>=0?pl(dAd,"día")+" por delante":"Programación vencida"):"Sin controles programados"}</b><span>${ult?"El último control programado es el "+larga(ult)+".":"Aún no se ha marcado ningún control con estos filtros."}${w1&&ult&&dAd>=0?" Conviene extender la programación.":""}</span></div>
     <div><b>${pl(total,"control","controles")}</b><span>programados entre el ${corta(a)} y el ${corta(b)}.</span></div>
-    <div><b>${con} de ${ops.length} operadores</b><span>tienen al menos un control en el período.</span></div>
+    <div><b>${con} de ${plO(ops.length)}</b><span>tienen al menos un control en el período.</span></div>
     <div class="${vacios&&ops.length?"warn":""}"><b>${pl(vacios,"día")} sin controles</b><span>desde hoy hasta el ${corta(b)}, con los filtros actuales.</span></div>`+
    (()=>{const cs=contratos().filter(c=>(S.contrato==="*"||c===S.contrato)&&[...S.ops.values()].some(o=>o.contrato===c));
       const rs=cs.flatMap(c=>runsJF(c,a,b)),al=rs.filter(r=>r.alto),fa=rs.filter(r=>r.falta.length&&r.fin<=b&&r.ini>=a);
@@ -1703,7 +1729,7 @@ function renderOps(){
      <td style="white-space:nowrap;font-weight:600">${esc(nomOp(o))}</td>
      <td><input type="text" data-k="nombre" value="${esc(titulo(o.nombre))}" aria-label="Nombre completo de ${esc(nomOp(o))}"${dis}></td>
      <td style="white-space:nowrap">${o.ccosto?esc(o.ccosto):'<span style="color:var(--muted)">—</span>'}${o.rut?`<small style="display:block;color:var(--muted)">${esc(o.rut)}</small>`:""}${o.ccosto&&S.ccmap[o.ccosto]&&S.ccmap[o.ccosto]!==o.contrato?`<small style="display:block;color:var(--warn)">su centro es de ${esc(S.ccmap[o.ccosto])}</small>`:""}</td>
-     <td><select data-k="rol" aria-label="Rol"${dis}>${ROLES.map(([k,n])=>`<option value="${k}"${k===o.rol?" selected":""}>${n}</option>`).join("")}</select></td>
+     <td><select data-k="rol" aria-label="Rol"${dis}>${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===o.rol?" selected":""}>${esc(n)}</option>`).join("")}${optNuevoRol()}</select></td>
      <td><select data-k="contrato" aria-label="Contrato"${dis}>${cs.map(c=>`<option${c===o.contrato?" selected":""}>${esc(c)}</option>`).join("")}</select></td>
      <td><select data-k="proceso" aria-label="Proceso"${dis}>${PROCESOS.map(p=>`<option value="${p.id}"${p.id===o.proceso?" selected":""}>${p.n}</option>`).join("")}</select></td>
      <td><select data-k="turno" aria-label="Turno"${dis}>${TURNOS.map(t=>`<option value="${t[0]}"${t[0]===o.turno?" selected":""}>${t[1]}</option>`).join("")}</select></td>
@@ -1758,7 +1784,7 @@ $("grid").addEventListener("click",e=>{
   const c=e.target.closest(".c");
   if(c){
     if(!S.canWrite)return;
-    const op=S.ops.get(c.dataset.o),d=c.dataset.d;if(!op)return;
+    const op=per(c.dataset.o),d=c.dataset.d;if(!op)return;
     const on=!op.set.has(d);
     setFechas(op,on?[...op.fechas,d]:op.fechas.filter(f=>f!==d));
     c.setAttribute("aria-pressed",on);persist(op.id);
@@ -1778,7 +1804,10 @@ $("grid").addEventListener("click",e=>{
   if(e.target.closest("[data-go]")){S.view="ops";render();return}
   if(e.target.closest("[data-ej]"))cargarEjemplo();
 });
-$("f-contrato").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){S.contrato=b.dataset.c;render()}});
+$("f-contrato").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;S.contrato=b.dataset.c;
+  if(S.contrato!=="*"&&S.rolCal==="operador"&&![...S.ops.values()].some(o=>o.contrato===S.contrato)&&[...S.pers.values()].some(o=>o.contrato===S.contrato)){S.rolCal="*";toast(`${S.contrato} no tiene operadores: se muestran todas sus personas`)}
+  render()});
+$("f-rol").addEventListener("change",e=>{S.rolCal=e.target.value;render()});
 $("f-proceso").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;
   if(S.procesos.has(p)&&S.procesos.size>1)S.procesos.delete(p);else S.procesos.add(p);render()});
 ["f-desde","t-desde"].forEach(id=>$(id).addEventListener("change",e=>{if(esISO(e.target.value)){S.desde=e.target.value;render()}}));
@@ -1797,15 +1826,15 @@ function serie(op,ini,cada,fin,saltar){
   }
   return r;
 }
-const serieDlg=()=>serie(S.ops.get(opSel),$("dop-ini").value,+$("dop-cada").value,$("dop-fin").value,$("dop-skip").checked);
+const serieDlg=()=>serie(per(opSel),$("dop-ini").value,+$("dop-cada").value,$("dop-fin").value,$("dop-skip").checked);
 function prevOp(){
-  const r=serieDlg(),op=S.ops.get(opSel);
+  const r=serieDlg(),op=per(opSel);
   const nuevos=op?r.filter(d=>!op.set.has(d)).length:0;
   $("dop-prev").textContent=r.length?`Se programarán ${pl(r.length,"control","controles")} (${nuevos} nuevos): ${r.slice(0,6).map(corta).join(", ")}${r.length>6?"…":""}`:"Revisa las fechas: la primera debe ser anterior o igual a la última.";
   $("dop-ok").disabled=!r.length||!S.canWrite;
 }
 function abrirOp(id){
-  const op=S.ops.get(id);if(!op)return;opSel=id;
+  const op=per(id);if(!op)return;opSel=id;
   const dias=rango(),p=PROCESOS[PIDX[op.proceso]];
   $("dop-n").textContent=nomOp(op);
   const prox=op.fechas.find(f=>f>=HOY);
@@ -1816,18 +1845,18 @@ function abrirOp(id){
 }
 ["dop-ini","dop-cada","dop-fin","dop-skip"].forEach(id=>$(id).addEventListener("input",prevOp));
 $("dop-ok").addEventListener("click",()=>{
-  const op=S.ops.get(opSel);if(!op)return;
+  const op=per(opSel);if(!op)return;
   const r=serieDlg();if(!r.length)return;
   const prev=snapshotFechas([op]);setFechas(op,[...op.fechas,...r]);persist(op.id);
   $("d-op").close();render();registrarUndo(prev,`${pl(r.length,"control programado","controles programados")} para ${nomOp(op)}`);
 });
 $("dop-clr").addEventListener("click",()=>{
-  const op=S.ops.get(opSel);if(!op)return;const dias=rango(),a=dias[0],b=dias[dias.length-1];
+  const op=per(opSel);if(!op)return;const dias=rango(),a=dias[0],b=dias[dias.length-1];
   const n=enRango(op,a,b);if(!n){toast("No tiene controles en el período que se ve");return}
   const prev=snapshotFechas([op]);setFechas(op,op.fechas.filter(f=>f<a||f>b));persist(op.id);
   $("d-op").close();render();registrarUndo(prev,`${pl(n,"control quitado","controles quitados")} a ${nomOp(op)}`);
 });
-$("dop-foco").addEventListener("change",e=>{const op=S.ops.get(opSel);if(op&&S.canWrite){op.foco=e.target.checked;persist(op.id)}});
+$("dop-foco").addEventListener("change",e=>{const op=per(opSel);if(op&&S.canWrite){op.foco=e.target.checked;persist(op.id)}});
 $("d-op").addEventListener("close",()=>{renderPend=false;render()});
 
 /* ---------- repetir ---------- */
@@ -1915,39 +1944,73 @@ $("imp-file").addEventListener("change",async e=>{
 
 /* ---------- personas de la empresa que no son operadores ---------- */
 function cambiarRol(o,rol){
-  if(!ROLN[rol]||o.rol===rol)return;
+  if(!rol||o.rol===rol)return;
   const eraOp=o.rol==="operador";o.rol=rol;
   if(rol==="administracion"&&o.contrato===C_PA)o.contrato=C_ADM;
   if(eraOp&&rol!=="operador"){S.ops.delete(o.id);S.pers.set(o.id,o)}
   else if(!eraOp&&rol==="operador"){S.pers.delete(o.id);if(o.contrato===C_ADM||o.contrato===C_PA){toast(`Elige el contrato de ${nomOp(o)} en la lista de operadores.`)}S.ops.set(o.id,o)}
 }
 const contratosPers=()=>{const s=new Set([...contratos(),C_ADM,C_PA]);S.pers.forEach(o=>s.add(o.contrato));return [...s]};
-const ORDROL=Object.fromEntries(ROLES.map(([k],i)=>[k,i]));
 function renderPers(){
   const q=norm(S.qp),f=S.fp,todos=[...S.pers.values()];
   const pa=o=>o.rol==="sin"||o.contrato===C_PA;
-  let l=todos.filter(o=>(f==="*"||(f==="pa"?pa(o):o.rol===f))&&(!q||norm(o.nombre+" "+(o.ccosto||"")+" "+(o.rut||"")+" "+o.contrato+" "+ROLN[o.rol]).includes(q)));
-  l.sort((x,y)=>(pa(y)-pa(x))||(ORDROL[x.rol]-ORDROL[y.rol])||x.contrato.localeCompare(y.contrato)||nomOp(x).localeCompare(nomOp(y),"es"));
+  const fc=S.fpc;
+  let l=todos.filter(o=>(f==="*"||(f==="pa"?pa(o):o.rol===f))&&(fc==="*"||o.contrato===fc)&&(!q||norm(o.nombre+" "+(o.ccosto||"")+" "+(o.rut||"")+" "+o.contrato+" "+rolN(o.rol)).includes(q)));
+  l.sort((x,y)=>(pa(y)-pa(x))||(ordRol(x.rol)-ordRol(y.rol))||x.contrato.localeCompare(y.contrato)||nomOp(x).localeCompare(nomOp(y),"es"));
   const npa=todos.filter(pa).length;
   $("pers-tit").textContent=pl(todos.length,"persona","personas")+" que no son operadores"+(npa?` · ${npa} por asignar`:"");
-  $("pers-f").innerHTML=`<option value="*">Todas</option><option value="pa">Por asignar (${npa})</option>`+ROLES.filter(([k])=>k!=="operador"&&k!=="sin").map(([k,n])=>{const c=todos.filter(o=>o.rol===k).length;return c?`<option value="${k}">${n} (${c})</option>`:""}).join("");
+  $("pers-f").innerHTML=`<option value="*">Todas</option><option value="pa">Por asignar (${npa})</option>`+rolesAll().filter(([k])=>k!=="operador"&&k!=="sin").map(([k,n])=>{const c=todos.filter(o=>o.rol===k).length;return c?`<option value="${esc(k)}">${esc(n)} (${c})</option>`:""}).join("");
   $("pers-f").value=[...$("pers-f").options].some(o=>o.value===f)?f:"*";
+  {const cc={};todos.forEach(o=>{cc[o.contrato]=(cc[o.contrato]||0)+1});$("pers-c").innerHTML=`<option value="*">Todos</option>`+Object.keys(cc).sort((a,b)=>(a===C_PA)-(b===C_PA)||a.localeCompare(b)).map(c=>`<option value="${esc(c)}">${c===C_PA?"Por asignar":esc(c)} (${cc[c]})</option>`).join("");
+   $("pers-c").value=cc[fc]?fc:"*";}
   if($("pers-q").value!==S.qp)$("pers-q").value=S.qp;
   if(!l.length){$("pers-t").innerHTML=`<p class="h" style="margin:8px 0 0;color:var(--muted)">${todos.length?"Nadie coincide.":"Todavía no hay otras personas. Se cargan al subir la nómina por centro de costo."}</p>`;return}
   const cs=contratosPers(),dis=S.canWrite?"":" disabled";
   $("pers-t").innerHTML=`<table class="ops" data-keep><thead><tr><th>Persona</th><th>RUT</th><th>Centro de costo</th><th>Rol</th><th>Contrato</th><th></th></tr></thead><tbody>`+
    l.map(o=>`<tr data-pid="${o.id}"${pa(o)?' class="pa"':""}><td><strong>${esc(nomOp(o))}</strong><small style="display:block;color:var(--muted)">${esc(titulo(o.nombre))}</small></td>
      <td style="white-space:nowrap">${esc(o.rut||"—")}</td><td style="white-space:nowrap">${esc(o.ccosto||"—")}</td>
-     <td><select data-pk="rol" aria-label="Rol de ${esc(nomOp(o))}"${dis}>${ROLES.map(([k,n])=>`<option value="${k}"${k===o.rol?" selected":""}>${n}</option>`).join("")}</select></td>
+     <td><select data-pk="rol" aria-label="Rol de ${esc(nomOp(o))}"${dis}>${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===o.rol?" selected":""}>${esc(n)}</option>`).join("")}${optNuevoRol()}</select></td>
      <td><select data-pk="contrato" aria-label="Contrato de ${esc(nomOp(o))}"${dis}>${cs.map(c=>`<option value="${esc(c)}"${c===o.contrato?" selected":""}>${c===C_PA?"Por asignar":esc(c)}</option>`).join("")}</select></td>
      <td><button class="btn link danger" data-pdel="${o.id}"${dis}>Eliminar</button></td></tr>`).join("")+`</tbody></table>`;
 }
+
+/* ---------- roles propios ---------- */
+const slugRol=n=>"r_"+norm(n).toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,30);
+function crearRol(n){
+  n=String(n||"").trim().replace(/\s+/g," ").slice(0,40);if(!n)return null;
+  const ya=rolesAll().find(([k,x])=>norm(x)===norm(n));if(ya)return ya[0];
+  let id=slugRol(n);while(rolesAll().some(([k])=>k===id))id+="_2";
+  S.rolesC=[...S.rolesC,{id,n}];persist("roles",false,"config");return id;
+}
+function pedirRol(){const n=prompt("Nombre del nuevo rol (por ejemplo: Supervisor de maquinarias):");return n?crearRol(n):null}
+function pintarRoles(){
+  const uso=k=>[...S.ops.values(),...S.pers.values()].filter(o=>o.rol===k).length,dis=S.canWrite?"":" disabled";
+  $("roles-l").innerHTML=`<table><thead><tr><th>Rol</th><th>Personas</th><th></th></tr></thead><tbody>`+
+    ROLES_BASE.map(([k,n])=>`<tr><td>${esc(n)} <small>propio de la app</small></td><td>${uso(k)}</td><td></td></tr>`).join("")+
+    S.rolesC.map(r=>`<tr><td><input type="text" data-rren="${esc(r.id)}" value="${esc(r.n)}" maxlength="40" style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px;padding:5px 8px"${dis}></td><td>${uso(r.id)}</td><td><button class="btn link danger" type="button" data-rdel="${esc(r.id)}"${dis}>Quitar</button></td></tr>`).join("")+
+    `<tr><td>Por asignar</td><td>${uso("sin")}</td><td></td></tr></tbody></table>`;
+}
+$("b-roles").addEventListener("click",()=>{pintarRoles();$("d-roles").showModal()});
+$("roles-x").addEventListener("click",()=>$("d-roles").close());
+$("d-roles").addEventListener("close",()=>render());
+$("rol-add").addEventListener("click",()=>{if(!S.canWrite)return;const id=crearRol($("rol-n").value);if(id){$("rol-n").value="";pintarRoles();toast(`Rol “${rolN(id)}” disponible`)}});
+$("rol-n").addEventListener("keydown",e=>{if(e.key==="Enter")$("rol-add").click()});
+$("roles-l").addEventListener("change",e=>{const t=e.target.closest("[data-rren]");if(!t||!S.canWrite)return;const v=t.value.trim().slice(0,40),r=S.rolesC.find(x=>x.id===t.dataset.rren);
+  if(!r)return;if(!v){t.value=r.n;return}r.n=v;S.rolesC=[...S.rolesC];persist("roles",false,"config");toast("Rol renombrado")});
+$("roles-l").addEventListener("click",e=>{const b=e.target.closest("[data-rdel]");if(!b||!S.canWrite)return;const r=S.rolesC.find(x=>x.id===b.dataset.rdel);if(!r)return;
+  const l=[...S.ops.values(),...S.pers.values()].filter(o=>o.rol===r.id);
+  if(!confirm(l.length?`${pl(l.length,"persona tiene","personas tienen")} el rol “${r.n}”. Quedarán “Por asignar”. ¿Quitar el rol?`:`¿Quitar el rol “${r.n}”?`))return;
+  l.forEach(o=>{cambiarRol(o,"sin");persist(o.id)});S.rolesC=S.rolesC.filter(x=>x.id!==r.id);persist("roles",false,"config");pintarRoles();toast("Rol quitado")});
+/* opción "+ Crear rol…" en las listas de roles */
+const optNuevoRol=()=>S.canWrite?`<option value="__nuevo">+ Crear rol…</option>`:"";
+function rolElegido(sel,prev){if(sel.value!=="__nuevo")return sel.value;const id=pedirRol();if(!id){sel.value=prev;return null}return id}
 $("pers-q").addEventListener("input",e=>{S.qp=e.target.value;renderPers()});
 $("pers-f").addEventListener("change",e=>{S.fp=e.target.value;renderPers()});
+$("pers-c").addEventListener("change",e=>{S.fpc=e.target.value;renderPers()});
 $("pers-t").addEventListener("change",e=>{
   const tr=e.target.closest("tr[data-pid]"),k=e.target.dataset.pk;if(!tr||!k||!S.canWrite)return;
   const o=S.pers.get(tr.dataset.pid);if(!o)return;
-  if(k==="rol"){cambiarRol(o,e.target.value);persist(o.id);render();toast(o.rol==="operador"?`${nomOp(o)} pasó a operadores`:`${nomOp(o)}: ${ROLN[o.rol]}`);return}
+  if(k==="rol"){const v=rolElegido(e.target,o.rol);if(!v)return;cambiarRol(o,v);persist(o.id);render();toast(o.rol==="operador"?`${nomOp(o)} pasó a operadores`:`${nomOp(o)}: ${rolN(o.rol)}`);return}
   if(k==="contrato"){o.contrato=e.target.value;persist(o.id);render();toast(`${nomOp(o)}: ${o.contrato===C_PA?"contrato por asignar":o.contrato}`)}
 });
 $("pers-t").addEventListener("click",e=>{
@@ -1957,8 +2020,8 @@ $("pers-t").addEventListener("click",e=>{
 $("ops-q").addEventListener("input",e=>{S.q=e.target.value;renderOps()});
 $("ops-t").addEventListener("change",e=>{
   const tr=e.target.closest("tr[data-id]"),k=e.target.dataset.k;if(!tr||!k||!S.canWrite)return;
-  const op=S.ops.get(tr.dataset.id);if(!op)return;
-  if(k==="rol"){cambiarRol(op,e.target.value);persist(op.id);render();toast(`${nomOp(op)}: ${ROLN[op.rol]}. Ahora está en “Otras personas”.`);return}
+  const op=per(tr.dataset.id);if(!op)return;
+  if(k==="rol"){const v=rolElegido(e.target,op.rol);if(!v)return;cambiarRol(op,v);persist(op.id);render();toast(`${nomOp(op)}: ${rolN(op.rol)}. Ahora está en “Otras personas”.`);return}
   if(k==="foco")op.foco=e.target.checked;
   else if(k==="nombre"){const v=e.target.value.trim();if(!v){e.target.value=op.nombre;return}op.nombre=v}
   else op[k]=e.target.value;
@@ -1966,7 +2029,7 @@ $("ops-t").addEventListener("change",e=>{
 });
 $("ops-t").addEventListener("click",e=>{
   const b=e.target.closest("[data-del]");if(!b||!S.canWrite)return;
-  const op=S.ops.get(b.dataset.del);if(!op)return;
+  const op=per(b.dataset.del);if(!op)return;
   if(op.fechas.length&&!confirm(`${nomOp(op)} tiene ${op.fechas.length} controles programados. Si lo eliminas, también se borran. ¿Eliminar?`))return;
   S.ops.delete(op.id);persist(op.id,true);renderOps();toast("Operador eliminado");
 });
@@ -2264,7 +2327,7 @@ $("tj-x").addEventListener("click",()=>$("d-tj").close());
 $("tj-ok").addEventListener("click",()=>{
   if(!S.canWrite||!tjPlan)return;let nu=0,ac=0,nj=0;
   document.querySelectorAll("#tj-l input:checked").forEach(c=>{const t=tjPlan.ops[+c.dataset.i];if(!t)return;
-    const ex=t.ex&&S.ops.get(t.ex.id);
+    const ex=t.ex&&per(t.ex.id);
     if(ex){ex.contrato=t.contrato;ex.proceso=t.proceso;if(t.turno)ex.turno=t.turno;persist(ex.id);ac++}
     else{guardarOp(mkOp({id:nuevoId(),nombre:t.nombre,contrato:t.contrato,proceso:t.proceso,turno:t.turno,tr:$("tj-jd").checked?t.tr:{}}));nu++}});
   document.querySelectorAll("#tj-j input:checked").forEach(c=>{const t=tjPlan.jefes[+c.dataset.i];if(!t)return;
@@ -2641,7 +2704,7 @@ function dibujarPNG(a,b,conJefes){
   const pr=S.procesos.size===PROCESOS.length?"":" · "+PROCESOS.filter(p=>S.procesos.has(p.id)).map(p=>p.n).join(", ");
   font(700,11);txt("DOÑA ISIDORA · ÁREA DE PERSONAS",PAD,24,PNGC.accent);
   font(700,22);txt("Programación de controles a operadores",PAD,48,PNGC.ink,ancho-PAD*2-200);
-  font(400,13);txt(`${cl}${pr} · del ${corta(a)} al ${larga(b)} · ${pl(D.ops.length,"operador","operadores")} · ${pl(D.total,"control","controles")}`,PAD,70,PNGC.muted,ancho-PAD*2);
+  font(400,13);txt(`${cl}${pr} · del ${corta(a)} al ${larga(b)} · ${plO(D.ops.length)} · ${pl(D.total,"control","controles")}`,PAD,70,PNGC.muted,ancho-PAD*2);
   font(400,11.5);txt("Generado el "+larga(HOY)+(S.yo?" por "+S.yo:""),ancho-PAD,24,PNGC.muted,null,"right");
   const X0=PAD,XD=PAD+LW,XE=XD+nd*CW;let y=HEAD;
   const camb=cambiosVisibles(D.cs,D.dias);
@@ -2658,7 +2721,7 @@ function dibujarPNG(a,b,conJefes){
   const tot=D.dias.map(d=>D.ops.reduce((s,o)=>s+(o.set.has(d)?1:0),0));
   font(600,11.5);txt("Controles por día",X0+10,y+DR+TR/2,PNGC.muted);
   D.dias.forEach((d,k)=>txt(tot[k]?String(tot[k]):"·",XD+k*CW+CW/2,y+DR+TR/2,tot[k]?PNGC.ink:PNGC.line,null,"center"));
-  font(700,13);txt(pl(D.ops.length,"operador","operadores"),X0+10,y+DR/2,PNGC.ink);
+  font(700,13);txt(plO(D.ops.length),X0+10,y+DR/2,PNGC.ink);
   y+=DR+TR;line(X0,y,XE,y,PNGC.line);
   const yTabla0=HEAD;
   // grupos por contrato
@@ -2666,7 +2729,7 @@ function dibujarPNG(a,b,conJefes){
     const l=D.porC.get(c),nc=l.reduce((s,o)=>s+o._n,0),anc=anclaDe(c);
     // barra del contrato + franja de jefes
     rect(X0,y,LW,GR,PNGC.ink);font(700,13.5);txt(c,X0+10,y+GR/2,"#FFFFFF");
-    const wc=x.measureText(c).width;font(400,12);txt(`${pl(l.length,"operador","operadores")}, ${pl(nc,"control","controles")}`,X0+18+wc,y+GR/2,"rgba(255,255,255,.78)",LW-28-wc);
+    const wc=x.measureText(c).width;font(400,12);txt(`${plO(l.length)}, ${pl(nc,"control","controles")}`,X0+18+wc,y+GR/2,"rgba(255,255,255,.78)",LW-28-wc);
     const info=D.dias.map(d=>{const j=jefeDia(c,d);return {t:esISO(anc)?turnoCon(anc,d):"",j,k:j.n.join(" / ")+"|"+j.o}});
     let p=0;
     while(p<nd){let q=p+1;while(q<nd&&!(esISO(anc)&&esCambio(c,D.dias[q]))&&info[q].k===info[p].k)q++;
@@ -2742,7 +2805,7 @@ async function pngActualizar(){
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   const r=dibujarPNG(a,b,$("png-j").checked);
   if(!r){$("png-prev").textContent="No hay controles programados entre esas fechas con los filtros de contrato y proceso actuales.";v.innerHTML='<p>Nada que mostrar.</p>';return}
-  $("png-prev").textContent=`Incluye ${pl(r.D.ops.length,"operador","operadores")} con ${pl(r.D.total,"control","controles")}, del ${corta(a)} al ${corta(b)}. Los operadores sin controles en el período no aparecen.`;
+  $("png-prev").textContent=`Incluye ${plO(r.D.ops.length)} con ${pl(r.D.total,"control","controles")}, del ${corta(a)} al ${corta(b)}. Los operadores sin controles en el período no aparecen.`;
   r.cv.toBlob(bl=>{if(!bl)return;pngBlob=bl;if(pngUrl)URL.revokeObjectURL(pngUrl);pngUrl=URL.createObjectURL(bl);
     v.innerHTML=`<img alt="Vista previa de la imagen" src="${pngUrl}" style="width:${Math.round(r.cv.width/2)}px">`;$("png-ok").disabled=false},"image/png");
 }
@@ -2796,7 +2859,7 @@ function turnoEf(o){
   return cu.ciclo==="5x2"?"5x2":cu.noche?"N":cu.ciclo==="todos"?"":cu.ciclo;
 }
 function persistTP(c){const p=S.tp.get(c);if(!p)return;p.por=S.yo||p.por||"";p.en=new Date().toISOString();persist(c,false,"turnosplan")}
-const opsDe=c=>[...S.ops.values()].filter(o=>o.contrato===c).sort((x,y)=>(PIDX[x.proceso]-PIDX[y.proceso])||nomOp(x).localeCompare(nomOp(y),"es"));
+const opsDe=c=>[...S.ops.values(),...[...S.pers.values()].filter(o=>o.rol!=="jefe_faena")].filter(o=>o.contrato===c).sort((x,y)=>((x.rol!=="operador")-(y.rol!=="operador"))||(x.rol==="operador"?PIDX[x.proceso]-PIDX[y.proceso]:ordRol(x.rol)-ordRol(y.rol))||nomOp(x).localeCompare(nomOp(y),"es"));
 function jefesNombres(c,p){
   const s=new Map();[...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>s.set(norm(j.nombre),j.nombre));
   S.pers.forEach(o=>{if(o.rol==="jefe_faena"&&o.contrato===c){const n=nomOp(o);if(!s.has(norm(n)))s.set(norm(n),n)}});
@@ -2856,7 +2919,7 @@ function renderTP(){
   // 2. cuadrillas
   h+=`<div class="tp-sec"><h3><span class="n">2</span>Cuadrillas, jefes y operadores</h3><p class="h">Cada cuadrilla tiene su tipo de turno, su jefe de faena y sus operadores. Un operador solo puede estar en una cuadrilla.</p><div class="tp-cards">`;
   p.cuad.forEach(cu=>{
-    const mix=PROCESOS.map(pp=>{const n=cu.ops.filter(id=>{const o=S.ops.get(id);return o&&o.proceso===pp.id}).length;return n?`<span class="p-${pp.id}"><i>${pp.l}</i> ${n}</span>`:""}).join("");
+    const mix=PROCESOS.map(pp=>{const n=cu.ops.filter(id=>{const o=per(id);return o&&o.proceso===pp.id}).length;return n?`<span class="p-${pp.id}"><i>${pp.l}</i> ${n}</span>`:""}).join("");
     const libres=sinC,otros=ops.filter(o=>asig.has(o.id)&&asig.get(o.id)!==cu);
     const optO=(l,lab)=>l.length?`<optgroup label="${lab}">${l.map(o=>`<option value="${o.id}">${esc(PROCESOS[PIDX[o.proceso]].l+" · "+nomOp(o))}${asig.has(o.id)?" ("+esc(asig.get(o.id).nombre)+")":""}</option>`).join("")}</optgroup>`:"";
     h+=`<div class="tpc c${cu.ciclo}${cu.noche?" noche":""}" data-cq="${cu.id}"><header><input type="text" value="${esc(cu.nombre)}" data-cqk="nombre" aria-label="Nombre de la cuadrilla" data-keep${dis}>${S.canTurnos?`<button type="button" class="x" data-delc="${cu.id}" title="Quitar cuadrilla" aria-label="Quitar ${esc(cu.nombre)}">×</button>`:""}</header>
@@ -2866,7 +2929,7 @@ function renderTP(){
         <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}</span>${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
         ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Nuevo jefe de faena…</option></select>`:""}</div>
       <div><div class="tp-lab"><span>Operadores (${cu.ops.length})</span><span class="mix">${mix}</span></div>
-        <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=S.ops.get(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
+        <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=per(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
         ${S.canTurnos?`<select class="add" data-addo="1" aria-label="Agregar operador"><option value="">+ Agregar operador…</option>${optO(libres,"Sin cuadrilla")}${optO(otros,"Mover desde otra cuadrilla")}</select>`:""}</div>
       </div></div>`;
   });
@@ -2921,7 +2984,7 @@ function renderTPGrid(){
       return `<td class="${cls.join(" ")}" data-tpd="${o.id}" data-d="${d}" style="--cc:${cc}" title="${esc(lab)}"><span>${txt}</span></td>`}).join("")+`</tr>`};
   const ops=opsDe(c),asig=new Set();
   p.cuad.forEach(cu=>{cu.ops.forEach(id=>asig.add(id));
-    const l=cu.ops.map(id=>S.ops.get(id)).filter(Boolean);
+    const l=cu.ops.map(id=>per(id)).filter(Boolean);
     h+=`<tr class="tpq"><th scope="rowgroup">${esc(cu.nombre)}<span>${esc(CICLOS.find(x=>x[0]===cu.ciclo)[1])}${cu.noche?" · noche":""} · ${cu.jefes.length?esc(cu.jefes.join(", ")):"sin jefe"}</span></th><td colspan="${dias.length}"></td></tr>`;
     if(!l.length)h+=`<tr class="tpo"><th scope="row" style="color:var(--muted);font-style:italic">Sin operadores</th><td colspan="${dias.length}"></td></tr>`;
     l.forEach(o=>{h+=fila(o,cu)});
@@ -3009,27 +3072,29 @@ function renderPLGrid(){
   h+=`<tr class="pls"><th scope="row">Jefes a cargo</th>${jd.map(x=>`<td class="${x.n.length?"":"cero"}" title="${esc(x.n.join(" / ")||"Sin jefe")}">${x.n.length?esc(iniciales(x.n[0])):"!"}</td>`).join("")}</tr>`;
   // operadores por proceso
   const ops=opsDe(c),cnt={};PROCESOS.forEach(pp=>cnt[pp.id]=dias.map(()=>0));
-  PROCESOS.forEach(pp=>{
-    const l=ops.filter(o=>o.proceso===pp.id);if(!l.length)return;
-    h+=`<tr class="tpq p-${pp.id}"><th scope="rowgroup" style="box-shadow:inset 4px 0 0 var(--pc)">${pp.n}<span>${pl(l.length,"operador","operadores")}</span></th><td colspan="${dias.length}"></td></tr>`;
+  const grupos=[...PROCESOS.map(pp=>({pp,gn:pp.n,op:true,l:ops.filter(o=>o.rol==="operador"&&o.proceso===pp.id)})),
+    ...rolesAll().filter(([k])=>k!=="operador"&&k!=="jefe_faena").map(([k,nm])=>({pp:{id:"sin",l:"·",n:nm},gn:nm,op:false,l:ops.filter(o=>o.rol===k)}))];
+  grupos.forEach(({pp,gn,op,l})=>{
+    if(!l.length)return;
+    h+=`<tr class="tpq p-${pp.id}"><th scope="rowgroup" style="box-shadow:inset 4px 0 0 var(--pc)">${esc(gn)}<span>${op?pl(l.length,"operador","operadores"):pl(l.length,"persona","personas")}</span></th><td colspan="${dias.length}"></td></tr>`;
     l.forEach(o=>{const ri=PLR.push({t:"o",id:o.id})-1,cu=cuadDe(p,o.id);let nd=0;
       const cel=dias.map((d,i)=>{const st=diaOp(o,d),w=dow(d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(p.exO[o.id]||{})[d]:"";
-        if(st.on){nd++;cnt[pp.id][i]++}
+        if(st.on){nd++;if(op)cnt[pp.id][i]++}
         const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
         if(ex==="L"||ex==="V")cls.push("ex"+ex);else if(ex==="X"&&!st.on){}else if(st.on){cls.push("on");if(st.n)cls.push("noc")}
         const txt=ex==="L"||ex==="V"?ex:(st.on&&st.n?"N":"");
         return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(nomOp(o)+", "+corta(d)+": "+(ex==="L"?"licencia":ex==="V"?"vacaciones":st.on?(st.n?"noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":""))}"><span>${txt}</span></td>`}).join("");
       h+=`<tr class="plr p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><div class="plh"><b>${pp.l}</b><span class="nm">${esc(nomOp(o))}</span>${cu?`<span class="cq" title="Cuadrilla ${esc(cu.nombre)}">${esc(cu.nombre.length>8?cu.nombre.slice(0,7)+"…":cu.nombre)}</span>`:""}<span class="ct" title="Días de turno en el período">${nd}</span>${menu(ri,false)}</div></th>${cel}</tr>`});
   });
-  if(ops.length){
+  if(ops.some(o=>o.rol==="operador")){
     h+=`<tr class="pls"><th scope="row">Operadores en turno</th>${dias.map((d,i)=>{const n=PROCESOS.reduce((s,pp)=>s+cnt[pp.id][i],0);return `<td class="${n?"":"cero"}">${n}</td>`}).join("")}</tr>`;
-    PROCESOS.forEach(pp=>{if(!ops.some(o=>o.proceso===pp.id))return;h+=`<tr class="pls"><th scope="row">${pp.n}</th>${cnt[pp.id].map(n=>`<td class="${n?"":"cero"}">${n}</td>`).join("")}</tr>`});
+    PROCESOS.forEach(pp=>{if(!ops.some(o=>o.rol==="operador"&&o.proceso===pp.id))return;h+=`<tr class="pls"><th scope="row">${pp.n}</th>${cnt[pp.id].map(n=>`<td class="${n?"":"cero"}">${n}</td>`).join("")}</tr>`});
   }
   const sx=g.scrollLeft,sy=g.scrollTop;g.innerHTML=h+"</tbody></table>";g.scrollLeft=sx;g.scrollTop=sy;
 }
 function plAplicarCelda(p,c,r,d,k){
   if(r.t==="j")return plSetJefe(p,c,r.n,d,k);
-  const o=S.ops.get(r.id);return o?plSetOp(p,o,d,k):0;
+  const o=per(r.id);return o?plSetOp(p,o,d,k):0;
 }
 const plFoto=p=>JSON.stringify({exO:p.exO,exJ:p.exJ,ausJ:p.ausJ||{}});
 function plDeshacible(c,antes,msg){
@@ -3076,7 +3141,7 @@ $("tp-body").addEventListener("click",e=>{
     const antes=plFoto(p);let n=0;
     PLR.forEach(R=>{
       if(R.t==="j"){const src=dias.slice(0,L).map(d=>jefeDia(c,d).n.some(x=>norm(x)===norm(R.n))?"D":"X");for(let i=L;i<dias.length;i++)n+=plSetJefe(p,c,R.n,dias[i],src[i%L])}
-      else{const o=S.ops.get(R.id);if(!o)return;const src=dias.slice(0,L).map(d=>{const st=diaOp(o,d);return st.on?(st.n?"N":"D"):"X"});for(let i=L;i<dias.length;i++)n+=plSetOp(p,o,dias[i],src[i%L])}
+      else{const o=per(R.id);if(!o)return;const src=dias.slice(0,L).map(d=>{const st=diaOp(o,d);return st.on?(st.n?"N":"D"):"X"});for(let i=L;i<dias.length;i++)n+=plSetOp(p,o,dias[i],src[i%L])}
     });
     if(n){persistTP(c);render();plDeshacible(c,antes,`Patrón repetido: ${pl(n,"día cambiado","días cambiados")}`)}else toast("No había nada distinto que copiar.");return}
 });
@@ -3141,11 +3206,11 @@ function pintarNomina(){
   const conDe=r=>r.conM||(rolDe(r)==="administracion"?C_ADM:mapa[r.cc]||C_PA);NOM.rolDe=rolDe;NOM.conDe=conDe;
   const nu=rows.map((r,i)=>[r,i]).filter(([r])=>!r.op);
   const ex=rows.map((r,i)=>[r,i]).filter(([r])=>r.op);
-  nu.sort((a,b)=>(ORDROL[rolDe(a[0])]-ORDROL[rolDe(b[0])])||a[0].cc.localeCompare(b[0].cc)||reordNom(a[0].nom).localeCompare(reordNom(b[0].nom)));
+  nu.sort((a,b)=>(ordRol(rolDe(a[0]))-ordRol(rolDe(b[0])))||a[0].cc.localeCompare(b[0].cc)||reordNom(a[0].nom).localeCompare(reordNom(b[0].nom)));
   const csP=[...new Set([...cs,C_ADM,C_PA])];
   $("nom-nu").innerHTML=nu.length?`<table><thead><tr><th></th><th>Persona</th><th>RUT</th><th>Centro de costo</th><th>Rol</th><th>Contrato</th></tr></thead><tbody>`+nu.map(([r,i])=>{const ro=rolDe(r),co=conDe(r);
       return `<tr${ro==="sin"||co===C_PA?' style="background:var(--warn-bg)"':""}><td><input type="checkbox" data-nnu="${i}"${r.sel?" checked":""} aria-label="Cargar a ${esc(corto(reordNom(r.nom)))}"></td><td><strong>${esc(corto(reordNom(r.nom)))}</strong><small>${esc(titulo(reordNom(r.nom)))}${r.rol?" · "+esc(titulo(r.rol)):""}</small></td><td>${esc(r.rut)}</td><td>${esc(r.cc)}</td>
-       <td><select data-nrol="${i}" aria-label="Rol">${ROLES.map(([k,n])=>`<option value="${k}"${k===ro?" selected":""}>${n}</option>`).join("")}</select></td>
+       <td><select data-nrol="${i}" aria-label="Rol">${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===ro?" selected":""}>${esc(n)}</option>`).join("")}${optNuevoRol()}</select></td>
        <td><select data-ncon="${i}" aria-label="Contrato">${csP.map(c=>`<option value="${esc(c)}"${c===co?" selected":""}>${c===C_PA?"Por asignar":esc(c)}</option>`).join("")}</select></td></tr>`}).join("")+`</tbody></table>`
     :`<p class="h" style="padding:10px;margin:0">No hay personas nuevas: todos los de la nómina ya están en el planificador.</p>`;
   $("nom-ex").innerHTML=ex.length?`<table><thead><tr><th>Operador</th><th>Centro de costo</th><th>Contrato hoy</th><th>Según centro de costo</th></tr></thead><tbody>`+ex.map(([r,i])=>{const o=r.op,dest=mapa[r.cc];
@@ -3165,7 +3230,7 @@ $("d-nom").addEventListener("change",e=>{
   if(t.dataset.ncc!==undefined){NOM.mapa[t.dataset.ncc]=t.value;pintarNomina();return}
   if(t.dataset.nnu!==undefined){NOM.rows[+t.dataset.nnu].sel=t.checked;pintarNomina();return}
   if(t.dataset.nmv!==undefined){NOM.rows[+t.dataset.nmv].mover=t.checked;pintarNomina();return}
-  if(t.dataset.nrol!==undefined){const r=NOM.rows[+t.dataset.nrol];r.rolM=t.value;if(t.value==="administracion")r.conM=C_ADM;else if(r.conM===C_ADM)r.conM=null;pintarNomina();return}
+  if(t.dataset.nrol!==undefined){const r=NOM.rows[+t.dataset.nrol];const v=rolElegido(t,NOM.rolDe(r));if(!v){pintarNomina();return}r.rolM=v;if(v==="administracion")r.conM=C_ADM;else if(r.conM===C_ADM)r.conM=null;pintarNomina();return}
   if(t.dataset.ncon!==undefined){NOM.rows[+t.dataset.ncon].conM=t.value;pintarNomina();return}
 });
 $("nom-x").addEventListener("click",()=>$("d-nom").close());
@@ -3219,12 +3284,12 @@ function htmlRecoCC(c,p){
 }
 $("tp-body").addEventListener("click",async e=>{
   const c=S.tpC,b=e.target.closest("[data-rmv]"),all=e.target.closest("[data-rmvall]");
-  if(b){const o=S.ops.get(b.dataset.rmv);if(o&&await ajustarOp(o,{contrato:c})){render();toast(`${nomOp(o)} ahora está en ${c}`)}return}
+  if(b){const o=per(b.dataset.rmv);if(o&&await ajustarOp(o,{contrato:c})){render();toast(`${nomOp(o)} ahora está en ${c}`)}return}
   if(all){const ccs=Object.keys(S.ccmap).filter(k=>S.ccmap[k]===c),l=[...S.ops.values()].filter(o=>o.contrato!==c&&ccs.includes(o.ccosto)&&!o.ejemplo);let n=0;
     for(const o of l)if(await ajustarOp(o,{contrato:c}))n++;render();toast(`${pl(n,"persona traída","personas traídas")} a ${c}`);return}
 });
 $("tp-body").addEventListener("change",async e=>{
-  const t=e.target;if(t.dataset.rpr===undefined)return;const o=S.ops.get(t.dataset.rpr);if(!o||t.value==="sin")return;
+  const t=e.target;if(t.dataset.rpr===undefined)return;const o=per(t.dataset.rpr);if(!o||t.value==="sin")return;
   if(await ajustarOp(o,{proceso:t.value})){render();toast(`${nomOp(o)}: ${PROCESOS[PIDX[t.value]].n}`)}
 });
 
@@ -3243,7 +3308,7 @@ $("tp-body").addEventListener("click",e=>{
   const nb=t.closest("[data-noche]");if(nb&&cq){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.noche=nb.dataset.noche==="1"});return}
   const rj=t.closest("[data-rmj]");if(rj&&cq){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.jefes.splice(+rj.dataset.rmj,1)});return}
   const ro=t.closest("[data-rmo]");if(ro&&cq){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ops=cu.ops.filter(id=>id!==ro.dataset.rmo)});return}
-  const ag=t.closest("[data-asg]");if(ag){const o=S.ops.get(ag.dataset.asg);tpEditar(p=>{const cu=p.cuad.find(x=>x.id===ag.dataset.cq);if(cu&&!cu.ops.includes(ag.dataset.asg))cu.ops.push(ag.dataset.asg)},o?`${nomOp(o)} → ${ag.textContent}`:"");return}
+  const ag=t.closest("[data-asg]");if(ag){const o=per(ag.dataset.asg);tpEditar(p=>{const cu=p.cuad.find(x=>x.id===ag.dataset.cq);if(cu&&!cu.ops.includes(ag.dataset.asg))cu.ops.push(ag.dataset.asg)},o?`${nomOp(o)} → ${ag.textContent}`:"");return}
   const br=t.closest("[data-br]");if(br&&t.tagName!=="SELECT"){S.tpBrush=br.dataset.br;document.querySelectorAll("#tp-body [data-br]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.br===S.tpBrush));return}
 });
 $("tp-body").addEventListener("change",e=>{
@@ -3260,7 +3325,7 @@ $("tp-body").addEventListener("change",e=>{
     if(n==="__nuevo"){n=titulo(prompt(`Nombre y apellido del nuevo jefe de faena de ${c}:`)||"");if(!n){t.value="";return}
       if(![...S.jefes.values()].some(j=>norm(j.nombre)===norm(n)&&j.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:n,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}}
     tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu&&!cu.jefes.some(x=>norm(x)===norm(n)))cu.jefes.push(n)},`${n} es jefe de faena de esa cuadrilla`);return}
-  if(t.dataset.addo){const id=t.value;if(!id)return;const o=S.ops.get(id);
+  if(t.dataset.addo){const id=t.value;if(!id)return;const o=per(id);
     tpEditar(p=>{p.cuad.forEach(cu=>{cu.ops=cu.ops.filter(x=>x!==id)});const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ops.push(id)},o?`${nomOp(o)} agregado`:"");return}
 });
 /* pincel sobre el calendario del contrato */
@@ -3278,7 +3343,7 @@ function tpAplicar(td){
     else{p.exJ[d]=[S.tpBrushJ];tpPaint.n++}
     return;
   }
-  const o=S.ops.get(td.dataset.tpd);if(!o)return;
+  const o=per(td.dataset.tpd);if(!o)return;
   const st=diaOp(o,d);if(st.real){tpPaint.msg="Ese día ya tiene tarja: se muestra lo que pasó realmente.";return}
   if(b==="J"){tpPaint.msg="El pincel de jefe se usa en la fila “Jefe de faena por día”.";return}
   const cu=cuadDe(p,o.id),base=cu?cuadTrabaja(p,cu,d):diaOp(o,d,true).on,m=p.exO[o.id]||(p.exO[o.id]={});
