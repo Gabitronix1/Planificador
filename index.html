@@ -200,6 +200,33 @@ body:not(.ro) .dc:hover{border-color:var(--muted);box-shadow:0 2px 8px rgba(22,4
 .dcol.inactivo .dc{opacity:.75}
 .dc.llega{animation:llega .7s ease-out}
 @keyframes llega{0%{transform:scale(.88);box-shadow:0 0 0 0 var(--accent)}45%{transform:scale(1.04);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 30%,transparent)}100%{transform:none;box-shadow:none}}
+.dzona{display:flex;flex-direction:column;gap:8px;flex:none}
+.zcols{display:flex;gap:12px;align-items:flex-start}
+.dsolo{flex:none;padding-top:calc(var(--zbh,0px) + 8px)}
+.dsolo .dcol,.zcols .dcol{width:262px}
+@media (max-width:640px){.dsolo .dcol,.zcols .dcol{width:84vw}}
+.zband{background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 12px 10px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s,outline-color .15s;outline:3px solid transparent;outline-offset:2px}
+.zband.over{outline-color:var(--accent)}
+.zband.sinz{background:var(--band);color:var(--ink);border:1.5px dashed var(--line)}
+.zt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.zt h3{margin:0;font-size:18px;font-weight:700;font-stretch:90%;letter-spacing:.01em}
+.zt small{font-size:12.5px;opacity:.75}
+.zt .zed{margin-left:auto;border:0;background:none;color:inherit;opacity:.85;cursor:pointer;font-size:12.5px;text-decoration:underline;text-underline-offset:2px;padding:2px}
+.zl{display:grid;grid-template-columns:1fr;gap:6px}
+.zslot{display:flex;flex-direction:column;gap:3px;min-width:0}
+.zslot>span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+.zband .dc{margin:0;background:color-mix(in srgb,var(--surface) 96%,transparent);color:var(--ink);border-color:transparent}
+.zband .dc .av{border-radius:9px}
+.zvac{border:1.5px dashed color-mix(in srgb,var(--surface) 40%,transparent);border-radius:9px;padding:9px 10px;font-size:12.5px;opacity:.8;min-height:46px;display:flex;align-items:center}
+.zband.sinz .zvac{border-color:var(--line)}
+.ztraer{border:1px dashed currentColor;background:transparent;color:inherit;border-radius:8px;padding:6px;font-weight:600;cursor:pointer;font-size:13px}
+.tp-sup{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.tp-sup b{color:var(--ink);font-weight:600}
+.zc-l{display:flex;flex-wrap:wrap;gap:8px}
+.zc-l label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:14px}
+.zc-l label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.zc-l small{color:var(--muted);font-size:12px}
+.zc-l input{accent-color:var(--accent)}
 .dot-sel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);width:max-content}
 .dot-sel b{font-size:14px;margin-right:2px}
 .dot-sel .ch{display:flex;gap:6px;flex-wrap:wrap}
@@ -749,6 +776,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
       <label class="f"><span>Rol</span><select id="dot-rol"></select></label>
       <div class="row spacer">
         <button class="btn" type="button" id="dot-undo" disabled>Deshacer</button>
+        <button class="btn" type="button" id="dot-zon">+ Nueva zona</button>
         <button class="btn primary" type="button" id="dot-new">+ Nuevo grupo</button>
       </div>
     </div>
@@ -768,6 +796,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
         </div>
       </div>
       <div class="chips tp-cs" id="tp-cs" role="tablist" aria-label="Contrato"></div>
+      <p class="tp-sup" id="tp-sup" hidden></p>
       <div id="tp-body"></div>
     </div>
     <details class="card adv" id="tur-adv">
@@ -862,7 +891,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
   <section id="v-acc" hidden>
     <div class="card">
       <h2>Accesos al planificador</h2>
-      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Planificar turnos</b> (solo cuadrillas, jefes y turnos, como los supervisores), <b>Programar</b> (controles y todo lo demás) o <b>Administrar</b> (además maneja esta pestaña), o quitas el acceso. “Sus contratos” solo marca cuáles aparecen primero para esa persona; pueden planificar cualquiera. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
+      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Planificar turnos</b> (solo cuadrillas, jefes y turnos, como los supervisores), <b>Programar</b> (controles y todo lo demás) o <b>Administrar</b> (además maneja esta pestaña), o quitas el acceso. “Sus contratos” solo marca cuáles aparecen primero para esa persona; pueden planificar cualquiera. Los supervisores asignados a una zona en <b>Dotación</b> reciben solos el permiso de planificar turnos y los contratos de su zona. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
       <div class="row" style="margin-bottom:12px">
         <label class="f grow"><span>Buscar persona</span><input type="search" id="acc-q" placeholder="Nombre, RUT o correo" data-keep></label>
         <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Planifican turnos, programan o administran, y solicitudes</option><option value="sin">Sin acceso</option><option value="todos">Todas las cuentas</option></select></label>
@@ -949,6 +978,23 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
     </div>
     <div class="foot" style="margin-top:14px"><button class="btn" type="button" id="roles-x">Cerrar</button></div>
   </div>
+</dialog>
+
+<dialog id="d-zon">
+  <form class="dlg" id="zon-f" method="dialog">
+    <h2 id="zon-t">Zona de supervisión</h2>
+    <p class="h">Una zona agrupa contratos bajo un supervisor y un supervisor de maquinarias. El supervisor puede planificar los turnos de todos los contratos de su zona.</p>
+    <fieldset><legend>Contratos</legend><div class="zc-l" id="zon-c"></div></fieldset>
+    <div class="row" style="gap:12px;margin-bottom:12px">
+      <label class="f grow"><span>Supervisor</span><select id="zon-sup"></select></label>
+      <label class="f grow"><span>Supervisor de maquinarias</span><select id="zon-maq"></select></label>
+    </div>
+    <div class="foot">
+      <button class="btn danger" type="button" id="zon-del" hidden style="margin-right:auto">Eliminar zona</button>
+      <button class="btn" type="button" id="zon-x">Cancelar</button>
+      <button class="btn primary" type="submit" id="zon-ok">Guardar</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="d-grp">
@@ -1085,7 +1131,12 @@ const esFaena=c=>!!c&&c!==C_PA&&c!==C_IN&&!esApoyo(c);
 const enCal=o=>o.rol==="operador"&&esFaena(o.contrato);
 function ubicar(o){S.ops.delete(o.id);S.pers.delete(o.id);S.inac.delete(o.id);(o.contrato===C_IN?S.inac:enCal(o)?S.ops:S.pers).set(o.id,o)}
 function reubicarTodos(){[...S.ops.values(),...S.pers.values(),...S.inac.values()].forEach(ubicar)}
-const ordGrupo=(a,b)=>{const r=c=>{const i=CONTRATOS_BASE.indexOf(c);if(i>=0)return i;const g=S.grupos.findIndex(x=>x.c===c);if(g>=0)return (S.grupos[g].tipo==="apoyo"?60:10)+g;return c===C_ADM?50:99};return r(a)-r(b)||String(a).localeCompare(String(b))};
+const rangoC=c=>{const i=CONTRATOS_BASE.indexOf(c);if(i>=0)return i;const g=S.grupos.findIndex(x=>x.c===c);if(g>=0)return (S.grupos[g].tipo==="apoyo"?60:10)+g;return c===C_ADM?50:99};
+const zonaDe=c=>S.zonas.find(z=>z.contratos.includes(c));
+const ordGrupo=(a,b)=>{const r=c=>{const zi=S.zonas.findIndex(z=>z.contratos.includes(c));return zi>=0?zi*100+rangoC(c):1000+rangoC(c)};return r(a)-r(b)||String(a).localeCompare(String(b))};
+const nomZona=z=>z.contratos.join(" · ");
+const lideresZ=(z,k)=>(z?z[k]:[]).map(id=>per(id)).filter(Boolean);
+function supTxt(c){const z=zonaDe(c);if(!z)return "";const a=lideresZ(z,"sup").map(nomOp).join(", "),b=lideresZ(z,"maq").map(nomOp).join(", ");return [a?"Supervisor: "+a:"",b?"Maquinarias: "+b:""].filter(Boolean).join(" · ")}
 const nomGrupo=c=>c===C_PA?"Banca":c===C_IN?"Inactivos":c===C_ADM?"ADM":((grupoDe(c)||{}).n||c);
 const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -1114,7 +1165,7 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
   canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
-  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[],grupos:[],inac:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null}};
+  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[],grupos:[],zonas:[],inac:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null}};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -1192,6 +1243,7 @@ function cuerpo(col,id){
   if(col==="config"&&id==="ccostos")return {map:S.ccmap};
   if(col==="config"&&id==="roles")return {lista:S.rolesC};
   if(col==="config"&&id==="grupos")return {lista:S.grupos};
+  if(col==="config"&&id==="zonas")return {lista:S.zonas};
   return {anclas:S.cfg.anclas,max:S.cfg.max};
 }
 async function escribir(fn){
@@ -1439,6 +1491,7 @@ function conectar(){
   db.collection("realizados").limit(200).onSnapshot(onReal,()=>{});
   db.collection("config").doc("roles").onSnapshot(s=>{if(dirty.has("config/roles"))return;let d=null;try{d=s.data()}catch(e){}S.rolesC=d&&Array.isArray(d.lista)?d.lista.filter(r=>r&&r.id&&r.n).map(r=>({id:String(r.id),n:String(r.n).slice(0,40)})):[];renderSuave()},()=>{});
   db.collection("config").doc("grupos").onSnapshot(s=>{if(dirty.has("config/grupos"))return;let d=null;try{d=s.data()}catch(e){}S.grupos=leerGrupos(d);reubicarTodos();renderSuave()},()=>{});
+  db.collection("config").doc("zonas").onSnapshot(s=>{if(dirty.has("config/zonas"))return;let d=null;try{d=s.data()}catch(e){}S.zonas=leerZonas(d);renderSuave()},()=>{});
   db.collection("config").doc("ccostos").onSnapshot(s=>{if(dirty.has("config/ccostos"))return;let d=null;try{d=s.data()}catch(e){}S.ccmap=d&&d.map&&typeof d.map==="object"?d.map:{};renderSuave()},()=>{});
   db.collection("turnosplan").limit(200).onSnapshot(s=>{S.tp=fusion("turnosplan",s,S.tp,mkTP);renderSuave()},()=>{});
   db.collection("config").doc("jefesdia").onSnapshot(s=>{
@@ -1755,7 +1808,7 @@ function renderCal(){
   contratos().forEach(c=>{
     const l=porC.get(c);if(!l)return;
     const nc=l.reduce((s,o)=>s+o._n,0);
-    h+=`<tr class="grp"><th scope="rowgroup">${esc(c)}<span>${plO(l.length)}, ${pl(nc,"control","controles")}</span></th>${filaTurnos(c,dias)}</tr>`+filaCtl(c,dias);
+    h+=`<tr class="grp"><th scope="rowgroup" title="${esc(supTxt(c))}">${esc(c)}<span>${plO(l.length)}, ${pl(nc,"control","controles")}${zonaDe(c)&&lideresZ(zonaDe(c),"sup").length?" · "+esc(lideresZ(zonaDe(c),"sup").map(nomOp).join(", ")):""}</span></th>${filaTurnos(c,dias)}</tr>`+filaCtl(c,dias);
     if(S.verJefes)h+=filasJefes(c,dias);
     l.forEach(o=>{
       const p=PROCESOS[PIDX[o.proceso]];
@@ -3000,6 +3053,7 @@ function contratoTP(){
 function renderTP(){
   const cs=contratos(),c=contratoTP(),dis=S.canTurnos?"":" disabled";
   const mios=S.misC.filter(x=>cs.includes(x)),orden=[...mios,...cs.filter(x=>!mios.includes(x))];
+  {const z=zonaDe(c),el=$("tp-sup");if(z){const a=lideresZ(z,"sup").map(o=>esc(titulo(corto(o.nombre)))).join(", "),b=lideresZ(z,"maq").map(o=>esc(titulo(corto(o.nombre)))).join(", ");el.innerHTML=`Zona <b>${esc(nomZona(z))}</b> · Supervisor: <b>${a||"sin asignar"}</b> · Maquinarias: <b>${b||"sin asignar"}</b>`;el.hidden=false}else el.hidden=true}
   $("tp-cs").innerHTML=orden.map(x=>{const p=S.tp.get(x);return `<button class="chip" role="tab" data-tpc="${esc(x)}" aria-pressed="${x===c}" title="${tpActivo(p)?"Tiene planificación":"Sin planificación"}"><span class="est${tpActivo(p)?" si":""}"></span>${esc(x)}${mios.includes(x)?'<span class="mio">tuyo</span>':""}</button>`}).join("");
   const B=$("tp-body");
   if(!c){B.innerHTML=`<div class="tp-vacio"><p>Todavía no hay contratos. Carga los operadores primero.</p></div>`;return}
@@ -3481,7 +3535,7 @@ $("cob-max").addEventListener("change",e=>{const v=Math.round(+e.target.value);i
 /* ---------- tablero de dotación ---------- */
 const PAL_G=["#0F5C4A","#2A69A8","#A5532B","#7B4BA0","#B0851F","#2B8A8A","#C2410C","#5A6D66","#4D7C0F","#B4386E"];
 const COL_G={AP:"#0F5C4A",P1:"#2A69A8",P2:"#A5532B",P4:"#7B4BA0",P5:"#B0851F",[C_ADM]:"#5A6D66",[C_PA]:"#87918C",[C_IN]:"#87918C"};
-const ROL_C={jefe_faena:"#C2410C",supervisor:"#B0851F",r_supervisor_maquinarias:"#B0851F",mecanico:"#4F6D8A",transporte:"#8A5A7A",r_conductor:"#8A5A7A",administracion:"#6B7280",r_operaciones:"#6B7280",otro:"#87918C",sin:"#87918C",r_calibrador:"#2B8A8A",r_celador:"#4D7C0F",r_asistente_faena:"#B4386E",r_preinstalador:"#7C5E10",r_motosierrista:"#7C5E10"};
+const ROL_C={jefe_faena:"#C2410C",supervisor:"#B0851F",r_supervisor_maquinarias:"#0369A1",mecanico:"#4F6D8A",transporte:"#8A5A7A",r_conductor:"#8A5A7A",administracion:"#6B7280",r_operaciones:"#6B7280",otro:"#87918C",sin:"#87918C",r_calibrador:"#2B8A8A",r_celador:"#4D7C0F",r_asistente_faena:"#B4386E",r_preinstalador:"#7C5E10",r_motosierrista:"#7C5E10"};
 const hashS=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const colRol=r=>ROL_C[r]||PAL_G[hashS(r)%PAL_G.length];
 const colPer=o=>o.rol==="operador"?`var(--${PIDX[o.proceso]!==undefined?o.proceso:"sin"})`:colRol(o.rol);
@@ -3506,6 +3560,14 @@ function columnasDot(){
   return cols.map(x=>({...x,color:x.color||COL_G[x.c]||"#5A6D66"}));
 }
 const todosDot=()=>[...S.ops.values(),...S.pers.values(),...S.inac.values()];
+const ROL_LIDER={supervisor:"sup",r_supervisor_maquinarias:"maq"};
+const esLider=id=>S.zonas.some(z=>z.sup.includes(id)||z.maq.includes(id));
+function leerZonas(d){
+  const vistos=new Set();
+  return d&&Array.isArray(d.lista)?d.lista.filter(z=>z&&Array.isArray(z.contratos)).map((z,i)=>({id:String(z.id||"z"+i).slice(0,20),contratos:z.contratos.map(String).filter(c=>!vistos.has(c)&&vistos.add(c)),sup:(Array.isArray(z.sup)?z.sup:[]).map(String),maq:(Array.isArray(z.maq)?z.maq:[]).map(String)})).filter(z=>z.contratos.length):[];
+}
+const snapZ=()=>JSON.stringify(S.zonas);
+function quitarLider(id){let c=false;S.zonas.forEach(z=>{["sup","maq"].forEach(k=>{if(z[k].includes(id)){z[k]=z[k].filter(x=>x!==id);c=true}})});return c}
 function renderDot(){
   const D=S.dot,q=norm(D.q),todos=todosDot(),cols=columnasDot();
   const vis=o=>(D.rol==="*"||claveDot(o)===D.rol||o.rol===D.rol)&&(!q||norm(o.nombre+" "+(o.rut||"")).includes(q));
@@ -3515,14 +3577,14 @@ function renderDot(){
    $("dot-rol").innerHTML=`<option value="*">Todos los roles</option>`+ks.map(k=>`<option value="${esc(k)}"${k===D.rol?" selected":""}>${esc(nomClave(k))} (${cnt.get(k)})</option>`).join("");
    $("dot-ley").innerHTML=ks.map(k=>`<span><i style="--c:${colClave(k)}"></i>${esc(nomClave(k))}</span>`).join("");}
   if($("dot-q").value!==D.q)$("dot-q").value=D.q;
-  $("dot-undo").disabled=!S.canWrite||!D.undo.length;$("dot-new").disabled=!S.canWrite;
+  $("dot-undo").disabled=!S.canWrite||!D.undo.length;$("dot-new").disabled=!S.canWrite;$("dot-zon").disabled=!S.canWrite;
   const act=todos.filter(o=>o.contrato!==C_IN).length,nb=todos.filter(o=>o.contrato===C_PA).length;
   $("dot-help").textContent=S.canWrite?`${pl(act,"persona activa","personas activas")}${nb?`, ${nb} en la banca esperando contrato`:""}. Arrastra a una persona a otra columna para cambiarla de contrato o grupo. Haz clic en varias para seleccionarlas y moverlas juntas (en el celular, toca y usa “Mover a”).`:`${pl(act,"persona activa","personas activas")}. Solo lectura: para mover gente necesitas permiso de edición.`;
   // conservar scroll
   const box=$("dot"),sx=box.scrollLeft,sy={};box.querySelectorAll(".dcol").forEach(c=>{sy[c.dataset.gc]=c.querySelector(".dbody").scrollTop});
   const traer=S.canWrite&&D.sel.size;
-  box.innerHTML=cols.map(col=>{
-    const mi=todos.filter(o=>o.contrato===col.c),l=mi.filter(vis);
+  const colHtml=col=>{
+    const mi=todos.filter(o=>o.contrato===col.c&&!esLider(o.id)),l=mi.filter(vis);
     const comp=new Map();mi.forEach(o=>{const k=claveDot(o);comp.set(k,(comp.get(k)||0)+1)});
     const segs=[...comp.entries()].sort((a,b)=>ordClave(a[0])-ordClave(b[0]));
     const nOp=mi.filter(o=>o.rol==="operador").length,nJ=mi.filter(o=>o.rol==="jefe_faena").length;
@@ -3539,7 +3601,26 @@ function renderDot(){
       ${col.propio&&S.canWrite?`<button class="ed" type="button" data-gedit="${esc(col.c)}">Editar</button>`:""}
       ${col.tipo==="banca"||col.tipo==="inactivo"?"":`<div class="dbar" title="${esc(segs.map(([k,n])=>nomClave(k)+": "+n).join(" · "))}">${segs.map(([k,n])=>`<i style="--c:${colClave(k)};width:${n/mi.length*100}%"></i>`).join("")}</div>`}
       ${traer?`<button class="dtraer" type="button" data-gtraer="${esc(col.c)}">Traer aquí (${D.sel.size})</button>`:""}</div>
-      <div class="dbody">${h}</div></div>`}).join("");
+      <div class="dbody">${h}</div></div>`};
+  const tarjeta=(o,papel)=>{const sel=D.sel.has(o.id);return `<div class="dc lider${sel?" sel":""}${D.llega.has(o.id)?" llega":""}" data-dp="${o.id}"${S.canWrite?' draggable="true"':""} tabindex="0" role="button" aria-pressed="${sel}" title="${esc(titulo(o.nombre))} · ${papel}${o.rut?" · "+esc(o.rut):""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(titulo(corto(o.nombre)))}</b><small>${papel}</small></span></div>`};
+  const selLider=[...D.sel].some(id=>{const o=per(id);return o&&ROL_LIDER[o.rol]});
+  const banda=(z,cs)=>{
+    const n=cs.reduce((s,c)=>s+todos.filter(o=>o.contrato===c).length,0);
+    if(!z)return `<div class="zband sinz"><div class="zt"><h3>Sin zona</h3><small>${pl(n,"persona","personas")}</small></div><div class="zvac">Estos contratos no tienen supervisor asignado.${S.canWrite?" Crea una zona para asignarlo.":""}</div>${S.canWrite?`<button class="ztraer" type="button" data-znueva="${esc(cs.join(","))}">Crear zona con ${esc(cs.join(" · "))}</button>`:""}</div>`;
+    const slot=(k,t,vac)=>{const l=lideresZ(z,k);return `<div class="zslot"><span>${t}</span>${l.length?l.map(o=>tarjeta(o,t)).join(""):`<div class="zvac">${S.canWrite?vac:"Sin asignar"}</div>`}</div>`};
+    return `<div class="zband" data-zband="${esc(z.id)}"><div class="zt"><h3>${esc(nomZona(z))}</h3><small>${pl(n,"persona","personas")}</small>${S.canWrite?`<button class="zed" type="button" data-zedit="${esc(z.id)}">Editar zona</button>`:""}</div>
+      <div class="zl">${slot("sup","Supervisor","Arrastra aquí un supervisor")}${slot("maq","Sup. de maquinarias","Arrastra aquí un supervisor de maquinarias")}</div>
+      ${traer&&selLider?`<button class="ztraer" type="button" data-ztraer="${esc(z.id)}">Asignar a esta zona</button>`:""}</div>`};
+  const porC=new Map(cols.map(c=>[c.c,c])),usados=new Set();let out="";
+  const solo=c=>{usados.add(c.c);out+=`<div class="dsolo">${colHtml(c)}</div>`};
+  solo(porC.get(C_PA));
+  S.zonas.forEach(z=>{const cs=z.contratos.filter(c=>porC.has(c)&&porC.get(c).tipo==="faena").sort((a,b)=>rangoC(a)-rangoC(b));if(!cs.length)return;cs.forEach(c=>usados.add(c));
+    out+=`<div class="dzona">${banda(z,cs)}<div class="zcols">${cs.map(c=>colHtml(porC.get(c))).join("")}</div></div>`});
+  const libres=cols.filter(c=>c.tipo==="faena"&&!usados.has(c.c));
+  if(libres.length){libres.forEach(c=>usados.add(c.c));out+=`<div class="dzona">${banda(null,libres.map(c=>c.c))}<div class="zcols">${libres.map(colHtml).join("")}</div></div>`}
+  cols.filter(c=>!usados.has(c.c)).forEach(solo);
+  box.innerHTML=out;
+  {const bs=[...box.querySelectorAll(".zband")];bs.forEach(b=>b.style.minHeight="");const hb=bs.length?Math.max(...bs.map(b=>b.offsetHeight)):0;bs.forEach(b=>b.style.minHeight=hb+"px");box.style.setProperty("--zbh",hb+"px")}
   box.scrollLeft=sx;box.querySelectorAll(".dcol").forEach(c=>{if(sy[c.dataset.gc])c.querySelector(".dbody").scrollTop=sy[c.dataset.gc]});
   D.llega=new Set();
   pintarSelDot();
@@ -3552,10 +3633,11 @@ function pintarSelDot(){
 }
 function moverDot(ids,c){
   if(!S.canWrite)return;
-  const lote=[];
-  ids.forEach(id=>{const o=per(id);if(!o||o.contrato===c)return;lote.push({id,contrato:o.contrato});o.contrato=c;ubicar(o);persist(o.id)});
+  const lote=[],z0=snapZ();let zc=false;
+  ids.forEach(id=>{const o=per(id);if(!o)return;if(quitarLider(id))zc=true;if(o.contrato===c)return;lote.push({id,contrato:o.contrato});o.contrato=c;ubicar(o);persist(o.id)});
   S.dot.sel.clear();
-  if(!lote.length){render();return}
+  if(zc){persist("zonas",false,"config");lote.zonas=z0}
+  if(!lote.length){if(zc)S.dot.undo.push(lote);render();if(zc)toast("Quitado de la franja de supervisión",deshacerDot);return}
   S.dot.undo.push(lote);if(S.dot.undo.length>40)S.dot.undo.shift();
   S.dot.llega=new Set(lote.map(x=>x.id));
   render();
@@ -3563,10 +3645,22 @@ function moverDot(ids,c){
   const extra=c===C_IN?" · sale del calendario y de las listas":ops&&esFaena(c)?` · ${pl(ops,"operador entra","operadores entran")} al calendario`:"";
   toast((lote.length===1?`${nomOp(per(lote[0].id))} → ${nomGrupo(c)}`:`${lote.length} personas → ${nomGrupo(c)}`)+extra,deshacerDot);
 }
+function asignarLider(ids,zid){
+  const z=S.zonas.find(x=>x.id===zid);if(!z||!S.canWrite)return;
+  const lote=[],z0=snapZ();let n=0,malo=0;
+  ids.forEach(id=>{const o=per(id);if(!o)return;const k=ROL_LIDER[o.rol];if(!k){malo++;return}
+    quitarLider(id);z[k]=[id];n++;
+    if(!z.contratos.includes(o.contrato)){lote.push({id,contrato:o.contrato});o.contrato=z.contratos[0];ubicar(o);persist(o.id)}});
+  S.dot.sel.clear();
+  if(!n){render();toast("En la franja solo van el supervisor y el supervisor de maquinarias. Cambia su rol si corresponde.");return}
+  lote.zonas=z0;S.dot.undo.push(lote);persist("zonas",false,"config");S.dot.llega=new Set(ids);render();
+  toast(`${n===1?nomOp(per(ids.find(i=>{const o=per(i);return o&&ROL_LIDER[o.rol]}))):n+" personas"} a cargo de ${nomZona(z)}${malo?` · ${malo} sin rol de supervisor no se movieron`:""}`,deshacerDot);
+}
 function deshacerDot(){
   const lote=S.dot.undo.pop();if(!lote||!S.canWrite)return;
   lote.forEach(x=>{const o=per(x.id);if(!o)return;o.contrato=x.contrato;ubicar(o);persist(o.id)});
-  S.dot.llega=new Set(lote.map(x=>x.id));render();toast(lote.length===1?"Movimiento deshecho":`${lote.length} movimientos deshechos`);
+  if(lote.zonas){S.zonas=leerZonas({lista:JSON.parse(lote.zonas)});persist("zonas",false,"config")}
+  S.dot.llega=new Set(lote.map(x=>x.id));render();toast(lote.length>1?`${lote.length} movimientos deshechos`:"Movimiento deshecho");
 }
 $("dot-q").addEventListener("input",e=>{S.dot.q=e.target.value;renderDot()});
 $("dot-rol").addEventListener("change",e=>{S.dot.rol=e.target.value;renderDot()});
@@ -3574,6 +3668,9 @@ $("dot-undo").addEventListener("click",deshacerDot);
 $("dot").addEventListener("click",e=>{
   const ed=e.target.closest("[data-gedit]");if(ed){abrirGrupo(ed.dataset.gedit);return}
   const tr=e.target.closest("[data-gtraer]");if(tr){moverDot([...S.dot.sel],tr.dataset.gtraer);return}
+  const zt=e.target.closest("[data-ztraer]");if(zt){asignarLider([...S.dot.sel],zt.dataset.ztraer);return}
+  const ze=e.target.closest("[data-zedit]");if(ze){abrirZona(ze.dataset.zedit);return}
+  const zn=e.target.closest("[data-znueva]");if(zn){abrirZona(null,zn.dataset.znueva.split(","));return}
   const c=e.target.closest(".dc[data-dp]");if(!c||!S.canWrite)return;
   const id=c.dataset.dp,D=S.dot;if(D.sel.has(id))D.sel.delete(id);else D.sel.add(id);
   c.classList.toggle("sel",D.sel.has(id));c.setAttribute("aria-pressed",D.sel.has(id));
@@ -3591,11 +3688,47 @@ $("dot").addEventListener("dragstart",e=>{
   try{e.dataTransfer.setData("text/plain",D.drag.join(","));e.dataTransfer.effectAllowed="move"}catch(x){}
   requestAnimationFrame(()=>D.drag&&D.drag.forEach(i=>{const n=$("dot").querySelector(`.dc[data-dp="${CSS.escape(i)}"]`);if(n)n.classList.add("arr")}));
 });
-$("dot").addEventListener("dragover",e=>{if(!S.dot.drag)return;{const bx=$("dot"),r=bx.getBoundingClientRect(),m=Math.min(90,r.width/6);if(e.clientX<r.left+m)bx.scrollLeft-=Math.ceil((r.left+m-e.clientX)/4);else if(e.clientX>r.right-m)bx.scrollLeft+=Math.ceil((e.clientX-(r.right-m))/4)}const col=e.target.closest(".dcol");if(!col)return;e.preventDefault();try{e.dataTransfer.dropEffect="move"}catch(x){}
-  $("dot").querySelectorAll(".dcol.over").forEach(x=>{if(x!==col)x.classList.remove("over")});col.classList.add("over")});
-$("dot").addEventListener("dragleave",e=>{const col=e.target.closest(".dcol");if(col&&!col.contains(e.relatedTarget))col.classList.remove("over")});
-$("dot").addEventListener("drop",e=>{const col=e.target.closest(".dcol");if(!col||!S.dot.drag)return;e.preventDefault();const ids=S.dot.drag;S.dot.drag=null;$("dot").classList.remove("arrastra");renderPend=false;moverDot(ids,col.dataset.gc)});
+$("dot").addEventListener("dragover",e=>{if(!S.dot.drag)return;{const bx=$("dot"),r=bx.getBoundingClientRect(),m=Math.min(90,r.width/6);if(e.clientX<r.left+m)bx.scrollLeft-=Math.ceil((r.left+m-e.clientX)/4);else if(e.clientX>r.right-m)bx.scrollLeft+=Math.ceil((e.clientX-(r.right-m))/4)}const col=e.target.closest(".dcol,.zband[data-zband]");if(!col)return;e.preventDefault();try{e.dataTransfer.dropEffect="move"}catch(x){}
+  $("dot").querySelectorAll(".over").forEach(x=>{if(x!==col)x.classList.remove("over")});col.classList.add("over")});
+$("dot").addEventListener("dragleave",e=>{const col=e.target.closest(".dcol,.zband");if(col&&!col.contains(e.relatedTarget))col.classList.remove("over")});
+$("dot").addEventListener("drop",e=>{const col=e.target.closest(".dcol,.zband[data-zband]");if(!col||!S.dot.drag)return;e.preventDefault();const ids=S.dot.drag;S.dot.drag=null;$("dot").classList.remove("arrastra");renderPend=false;if(col.dataset.zband)asignarLider(ids,col.dataset.zband);else moverDot(ids,col.dataset.gc)});
 $("dot").addEventListener("dragend",()=>{$("dot").classList.remove("arrastra");if(!S.dot.drag)return;S.dot.drag=null;$("dot").querySelectorAll(".over,.arr").forEach(x=>x.classList.remove("over","arr"));if(renderPend){renderPend=false;render()}});
+
+/* zonas de supervisión */
+let zonEd=null;
+function abrirZona(zid,pre){
+  if(!S.canWrite)return;
+  const z=zid?S.zonas.find(x=>x.id===zid):null;zonEd=z?z.id:null;
+  $("zon-t").textContent=z?"Editar zona "+nomZona(z):"Nueva zona de supervisión";$("zon-del").hidden=!z;
+  const cs=columnasDot().filter(c=>c.tipo==="faena").map(c=>c.c).sort((a,b)=>rangoC(a)-rangoC(b)),mio=new Set(z?z.contratos:(pre||[]));
+  $("zon-c").innerHTML=cs.map(c=>{const otra=zonaDe(c);return `<label><input type="checkbox" value="${esc(c)}"${mio.has(c)?" checked":""}>${esc(nomGrupo(c))}${otra&&otra!==z?`<small>(ahora en ${esc(nomZona(otra))})</small>`:""}</label>`}).join("");
+  const opts=(rol,sel)=>`<option value="">— Sin asignar —</option>`+todosDot().filter(o=>o.rol===rol&&o.contrato!==C_IN).sort((a,b)=>nomOp(a).localeCompare(nomOp(b),"es")).map(o=>{const otra=S.zonas.find(x=>x!==z&&(x.sup.includes(o.id)||x.maq.includes(o.id)));return `<option value="${o.id}"${o.id===sel?" selected":""}>${esc(titulo(corto(o.nombre)))}${otra?" (ahora en "+esc(nomZona(otra))+")":""}</option>`}).join("");
+  $("zon-sup").innerHTML=opts("supervisor",z&&z.sup[0]);$("zon-maq").innerHTML=opts("r_supervisor_maquinarias",z&&z.maq[0]);
+  $("d-zon").showModal();
+}
+$("dot-zon").addEventListener("click",()=>abrirZona(null));
+$("zon-x").addEventListener("click",()=>$("d-zon").close());
+$("zon-f").addEventListener("submit",e=>{
+  e.preventDefault();if(!S.canWrite)return;
+  const cs=[...$("zon-c").querySelectorAll("input:checked")].map(i=>i.value),sup=$("zon-sup").value,maq=$("zon-maq").value;
+  if(!cs.length){toast("Marca al menos un contrato para la zona");return}
+  const z0=snapZ();let z=zonEd?S.zonas.find(x=>x.id===zonEd):null;
+  if(!z){z={id:"z"+Date.now().toString(36),contratos:[],sup:[],maq:[]};S.zonas.push(z)}
+  S.zonas.forEach(x=>{if(x!==z)x.contratos=x.contratos.filter(c=>!cs.includes(c))});
+  [sup,maq].filter(Boolean).forEach(id=>quitarLider(id));
+  z.contratos=cs.sort((a,b)=>rangoC(a)-rangoC(b));z.sup=sup?[sup]:[];z.maq=maq?[maq]:[];
+  S.zonas=S.zonas.filter(x=>x.contratos.length);
+  const lote=[];[sup,maq].filter(Boolean).forEach(id=>{const o=per(id);if(o&&!z.contratos.includes(o.contrato)){lote.push({id,contrato:o.contrato});o.contrato=z.contratos[0];ubicar(o);persist(o.id)}});
+  lote.zonas=z0;S.dot.undo.push(lote);
+  persist("zonas",false,"config");$("d-zon").close();render();toast(`Zona ${nomZona(z)} guardada`,deshacerDot);
+});
+$("zon-del").addEventListener("click",()=>{
+  const z=S.zonas.find(x=>x.id===zonEd);if(!z||!S.canWrite)return;
+  if(!confirm(`¿Eliminar la zona ${nomZona(z)}? Los contratos y su gente no cambian; solo se quitan los supervisores a cargo.`))return;
+  const lote=[];lote.zonas=snapZ();S.dot.undo.push(lote);
+  S.zonas=S.zonas.filter(x=>x!==z);persist("zonas",false,"config");$("d-zon").close();render();toast(`Zona ${nomZona(z)} eliminada`,deshacerDot);
+});
+$("d-zon").addEventListener("close",()=>{zonEd=null;if(renderPend){renderPend=false;render()}});
 
 /* grupos propios */
 let grpEd=null;
@@ -3624,8 +3757,10 @@ $("grp-f").addEventListener("submit",e=>{
     if(c!==g.c){
       if(S.tp.has(g.c)){$("grp-n").setCustomValidity("Este grupo ya tiene turnos planificados: no se puede cambiar el nombre");$("grp-n").reportValidity();return}
       todosDot().filter(o=>o.contrato===g.c).forEach(o=>{o.contrato=c;persist(o.id)});
+      if(S.zonas.some(z=>z.contratos.includes(g.c))){S.zonas.forEach(z=>{z.contratos=z.contratos.map(x=>x===g.c?c:x)});persist("zonas",false,"config")}
     }
     Object.assign(g,{c,n,tipo,color});S.grupos=[...S.grupos];
+    if(tipo==="apoyo"&&S.zonas.some(z=>z.contratos.includes(c))){S.zonas.forEach(z=>{z.contratos=z.contratos.filter(x=>x!==c)});S.zonas=S.zonas.filter(z=>z.contratos.length);persist("zonas",false,"config")}
   }else S.grupos=[...S.grupos,{c,n,tipo,color}];
   persist("grupos",false,"config");reubicarTodos();$("d-grp").close();render();
   toast(grpEd?`Grupo “${n}” actualizado`:`Grupo “${n}” creado: arrastra personas a su columna`);
@@ -3636,7 +3771,9 @@ $("grp-del").addEventListener("click",()=>{
   const mi=todosDot().filter(o=>o.contrato===g.c);
   if(!confirm(`¿Eliminar el grupo “${g.n}”?${mi.length?` Sus ${mi.length} personas vuelven a la banca.`:""}`))return;
   mi.forEach(o=>{o.contrato=C_PA;ubicar(o);persist(o.id)});
-  S.grupos=S.grupos.filter(x=>x!==g);persist("grupos",false,"config");$("d-grp").close();render();toast(`Grupo “${g.n}” eliminado`);
+  S.grupos=S.grupos.filter(x=>x!==g);persist("grupos",false,"config");
+  if(S.zonas.some(z=>z.contratos.includes(g.c))){S.zonas.forEach(z=>{z.contratos=z.contratos.filter(x=>x!==g.c)});S.zonas=S.zonas.filter(z=>z.contratos.length);persist("zonas",false,"config")}
+  $("d-grp").close();render();toast(`Grupo “${g.n}” eliminado`);
 });
 $("d-grp").addEventListener("close",()=>{grpEd=null;if(renderPend){renderPend=false;render()}});
 
