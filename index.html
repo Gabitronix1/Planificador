@@ -3628,10 +3628,12 @@ const ROL_LIDER={supervisor:"sup",r_supervisor_maquinarias:"maq"};
 const esLider=id=>S.zonas.some(z=>z.sup.includes(id)||z.maq.includes(id));
 function leerZonas(d){
   const vistos=new Set();
-  return d&&Array.isArray(d.lista)?d.lista.filter(z=>z&&Array.isArray(z.contratos)).map((z,i)=>({id:String(z.id||"z"+i).slice(0,20),contratos:z.contratos.map(String).filter(c=>!vistos.has(c)&&vistos.add(c)),sup:(Array.isArray(z.sup)?z.sup:[]).map(String),maq:(Array.isArray(z.maq)?z.maq:[]).map(String)})).filter(z=>z.contratos.length):[];
+  return d&&Array.isArray(d.lista)?d.lista.filter(z=>z&&Array.isArray(z.contratos)).map((z,i)=>({id:String(z.id||"z"+i).slice(0,20),contratos:z.contratos.map(String).filter(c=>!vistos.has(c)&&vistos.add(c)),sup:(Array.isArray(z.sup)?z.sup:[]).map(String),maq:(Array.isArray(z.maq)?z.maq:[]).map(String),prev:(()=>{const r={};if(z.prev&&typeof z.prev==="object")for(const k in z.prev){const v=z.prev[k];if(v&&typeof v==="object")r[String(k)]={rol:v.rol?String(v.rol).slice(0,40):null,antes:v.antes?String(v.antes):null}}return r})()})).filter(z=>z.contratos.length):[];
 }
 const snapZ=()=>JSON.stringify(S.zonas);
-function quitarLider(id){let c=false;S.zonas.forEach(z=>{["sup","maq"].forEach(k=>{if(z[k].includes(id)){z[k]=z[k].filter(x=>x!==id);c=true}})});return c}
+function quitarLider(id){let r=null;S.zonas.forEach(z=>{["sup","maq"].forEach(k=>{if(!z[k].includes(id))return;z[k]=z[k].filter(x=>x!==id);
+  z.prev=z.prev||{};const pv=z.prev[id]||null;delete z.prev[id];
+  r={z,k,prev:pv}})});return r}
 function renderDot(){
   const D=S.dot,q=norm(D.q),todos=todosDot(),cols=columnasDot();
   const vis=o=>(D.rol==="*"||claveDot(o)===D.rol||o.rol===D.rol)&&(!q||norm(o.nombre+" "+(o.rut||"")).includes(q));
@@ -3696,24 +3698,30 @@ function pintarSelDot(){
 }
 function moverDot(ids,c){
   if(!S.canWrite)return;
-  const lote=[],z0=snapZ();let zc=false;
-  ids.forEach(id=>{const o=per(id);if(!o)return;if(quitarLider(id))zc=true;if(o.contrato===c)return;lote.push({id,contrato:o.contrato});o.contrato=c;ubicar(o);persist(o.id)});
+  const lote=[],z0=snapZ(),notas=[];let zc=false;
+  ids.forEach(id=>{const o=per(id);if(!o)return;const info=quitarLider(id),pr={id,contrato:o.contrato,rol:o.rol};let ch=false;
+    if(info){zc=true;if(info.prev&&info.prev.rol&&ROL_LIDER[o.rol]&&info.prev.rol!==o.rol){o.rol=info.prev.rol;ch=true;notas.push(`vuelve a ser ${rolN(o.rol)}`)}
+}
+    if(o.contrato!==c){o.contrato=c;ch=true}
+    if(ch){lote.push(pr);ubicar(o);persist(o.id)}});
   S.dot.sel.clear();
   if(zc){persist("zonas",false,"config");lote.zonas=z0}
-  if(!lote.length){if(zc)S.dot.undo.push(lote);render();if(zc)toast("Quitado de la franja de supervisión",deshacerDot);return}
+  if(!lote.length){if(zc)S.dot.undo.push(lote);render();if(zc)toast("Quitado de la franja de supervisión"+(notas.length?" · "+notas.join(" · "):""),deshacerDot);return}
   S.dot.undo.push(lote);if(S.dot.undo.length>40)S.dot.undo.shift();
   S.dot.llega=new Set(lote.map(x=>x.id));
   render();
   const ops=lote.filter(x=>{const o=per(x.id);return o&&o.rol==="operador"}).length;
   const extra=c===C_IN?" · sale del calendario y de las listas":ops&&esFaena(c)?` · ${pl(ops,"operador entra","operadores entran")} al calendario`:"";
-  toast((lote.length===1?`${nomOp(per(lote[0].id))} → ${nomGrupo(c)}`:`${lote.length} personas → ${nomGrupo(c)}`)+extra,deshacerDot);
+  toast((lote.length===1?`${nomOp(per(lote[0].id))} → ${nomGrupo(c)}`:`${lote.length} personas → ${nomGrupo(c)}`)+(notas.length?" · "+notas.join(" · "):"")+extra,deshacerDot);
 }
 function asignarLider(ids,zid,slot){
   const z=S.zonas.find(x=>x.id===zid);if(!z||!S.canWrite)return;
   const lote=[],z0=snapZ(),usados=new Set(),msgs=[];let malo=0,sale=0;
   ids.forEach(id=>{const o=per(id);if(!o)return;const k=slot||ROL_LIDER[o.rol];if(!k||usados.has(k)){malo++;return}usados.add(k);
     const nuevo=k==="sup"?"supervisor":"r_supervisor_maquinarias",prev={id,contrato:o.contrato,rol:o.rol};
-    quitarLider(id);z[k]=[id];let ch=false;
+    const desplazado=z[k].find(x=>x!==id)||null,info=quitarLider(id);if(desplazado&&z.prev)delete z.prev[desplazado];z[k]=[id];let ch=false;
+    {const rolOrig=info&&info.prev&&info.prev.rol?info.prev.rol:(o.rol!==nuevo?o.rol:null);
+     z.prev=z.prev||{};if(rolOrig)z.prev[id]={rol:rolOrig};else delete z.prev[id]}
     if(o.rol!==nuevo){msgs.push(`${nomOp(o)} ahora es ${rolN(nuevo)} de ${nomZona(z)} (antes ${rolN(o.rol)})`);if(o.rol==="operador")sale++;o.rol=nuevo;ch=true}
     else msgs.push(`${nomOp(o)} a cargo de ${nomZona(z)}`);
     if(!z.contratos.includes(o.contrato)){o.contrato=z.contratos[0];ch=true}
