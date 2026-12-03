@@ -159,6 +159,68 @@ table.ops td.n{font-variant-numeric:tabular-nums;color:var(--muted);white-space:
 table.ops td.pc{width:6px;padding:0;background:var(--pc)}
 
 /* diálogos */
+
+/* tablero de dotación */
+.dot-bar{margin-bottom:8px}
+.dot-help{margin:0 0 10px;color:var(--muted);font-size:13.5px;max-width:110ch}
+.dot-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.dot-ley span{display:inline-flex;align-items:center;gap:6px}
+.dot-ley i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.dot{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 14px;align-items:flex-start}
+.dcol{flex:0 0 262px;background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;scroll-snap-align:start;transition:box-shadow .15s,border-color .15s,background .15s;max-height:calc(100vh - 230px);min-height:260px}
+.dcol.banca{background:var(--band);border-style:dashed}
+.dcol.inactivo{background:var(--band);opacity:.92}
+.dcol.over{border-color:var(--gc);box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 35%,transparent);background:color-mix(in srgb,var(--gc) 8%,var(--surface))}
+.dhead{padding:10px 12px 9px;border-bottom:1px solid var(--line);border-top:5px solid var(--gc);border-radius:11px 11px 0 0;position:relative}
+.dcol.banca .dhead,.dcol.inactivo .dhead{border-top-style:dashed}
+.dhead h3{margin:0;font-size:17px;font-weight:700;font-stretch:90%;display:flex;align-items:baseline;gap:8px;line-height:1.15}
+.dhead h3 b{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);font-weight:600;margin-left:auto}
+.dhead .sub{font-size:12px;color:var(--muted);margin-top:1px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dhead .tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:18px}
+.dhead .ed{position:absolute;right:6px;top:30px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:2px;padding:2px 4px}
+.dbar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:8px}
+.dbar i{display:block;height:100%;background:var(--c)}
+.dtraer{margin-top:8px;width:100%;border:1px dashed var(--gc);background:color-mix(in srgb,var(--gc) 10%,var(--surface));color:var(--ink);border-radius:8px;padding:6px;font-weight:600;cursor:pointer;font-size:13px}
+.dbody{overflow-y:auto;padding:6px 8px 10px;flex:1;min-height:80px}
+.dsec{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 4px 4px;display:flex;gap:6px}
+.dsec:first-child{margin-top:4px}
+.dsec span{font-weight:500;letter-spacing:0}
+.dvac{color:var(--muted);font-size:13px;text-align:center;padding:26px 8px;border:1.5px dashed var(--line);border-radius:10px;margin:6px 2px}
+.dc{display:flex;align-items:center;gap:9px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin:0 0 5px;cursor:default;user-select:none;-webkit-user-select:none;transition:transform .12s,box-shadow .12s,border-color .12s}
+body:not(.ro) .dc{cursor:grab}
+body:not(.ro) .dc:hover{border-color:var(--muted);box-shadow:0 2px 8px rgba(22,48,42,.12);transform:translateY(-1px)}
+.dc.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft)}
+.dc.arr{opacity:.4}
+.dc .av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.02em;background:color-mix(in srgb,var(--c) 22%,var(--surface));border:2px solid var(--c);color:var(--ink)}
+.dc.sel .av{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.dc .tx{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.dc .tx b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .tx small i{font-style:normal;font-weight:700;color:var(--c)}
+.dcol.inactivo .dc{opacity:.75}
+.dc.llega{animation:llega .7s ease-out}
+@keyframes llega{0%{transform:scale(.88);box-shadow:0 0 0 0 var(--accent)}45%{transform:scale(1.04);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 30%,transparent)}100%{transform:none;box-shadow:none}}
+.dot-sel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);width:max-content}
+.dot-sel b{font-size:14px;margin-right:2px}
+.dot-sel .ch{display:flex;gap:6px;flex-wrap:wrap}
+.dot-sel button{border:1px solid color-mix(in srgb,var(--surface) 35%,transparent);background:transparent;color:var(--surface);border-radius:999px;padding:5px 11px;font-weight:600;cursor:pointer;font-size:13px;min-height:32px;display:inline-flex;align-items:center;gap:6px}
+.dot-sel button i{width:9px;height:9px;border-radius:50%;background:var(--gc)}
+.dot-sel button:hover{background:color-mix(in srgb,var(--surface) 15%,transparent)}
+.dot-sel .x{border:0;text-decoration:underline;text-underline-offset:3px}
+.sw-l{display:flex;gap:8px;flex-wrap:wrap}
+.sw-l label{cursor:pointer}
+.sw-l input{position:absolute;opacity:0;pointer-events:none}
+.sw-l span{display:block;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.sw-l input:checked+span{box-shadow:0 0 0 2px var(--ink)}
+.sw-l input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.tipo-l{display:grid;gap:8px}
+.tipo-l label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:14px}
+.tipo-l label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.tipo-l small{display:block;color:var(--muted);font-size:12.5px}
+.tipo-l input{margin-top:3px;accent-color:var(--accent)}
+@media (max-width:640px){.dot:not(.arrastra){scroll-snap-type:x proximity}.dcol{flex-basis:84vw;max-height:calc(100vh - 200px)}.dot-sel{border-radius:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:9px 10px}.dot-sel .ch{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.dot-sel button{flex:none}}
+@media (prefers-reduced-motion:reduce){.dc.llega{animation:none}.dc,.dcol{transition:none}body:not(.ro) .dc:hover{transform:none}}
+
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(520px,calc(100vw - 24px));box-shadow:var(--shadow)}
 dialog::backdrop{background:rgba(10,20,17,.5)}
 dialog form,dialog .dlg{padding:20px}
@@ -570,6 +632,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-cal" aria-selected="true" data-view="cal">Calendario</button>
         <button role="tab" id="tab-ops" aria-selected="false" data-view="ops">Operadores</button>
+        <button role="tab" id="tab-dot" aria-selected="false" data-view="dot">Dotación</button>
         <button role="tab" id="tab-tur" aria-selected="false" data-view="tur">Turnos y jefes</button>
         <button role="tab" id="tab-ind" aria-selected="false" data-view="ind">Indicadores</button>
         <button role="tab" id="tab-acc" aria-selected="false" data-view="acc" hidden>Accesos</button>
@@ -677,6 +740,22 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
       <p class="h" style="margin-top:0">Personas de la nómina que no son operadores: administración (contrato ADM), jefes de faena, supervisores, transporte y otros. Las marcadas <b>por asignar</b> esperan que les elijas un rol y un contrato. Si eliges el rol “Operador”, pasa a la lista de operadores para programarle controles y turnos.</p>
       <div class="scrollx" id="pers-t"></div>
     </div>
+  </section>
+
+  <!-- DOTACIÓN -->
+  <section id="v-dot" hidden>
+    <div class="bar dot-bar">
+      <label class="f"><span>Buscar</span><input type="search" id="dot-q" autocomplete="off" placeholder="Nombre o RUT"></label>
+      <label class="f"><span>Rol</span><select id="dot-rol"></select></label>
+      <div class="row spacer">
+        <button class="btn" type="button" id="dot-undo" disabled>Deshacer</button>
+        <button class="btn primary" type="button" id="dot-new">+ Nuevo grupo</button>
+      </div>
+    </div>
+    <p class="dot-help" id="dot-help"></p>
+    <div class="dot-ley" id="dot-ley"></div>
+    <div class="dot" id="dot"></div>
+    <div class="dot-sel" id="dot-sel" hidden></div>
   </section>
 
   <!-- TURNOS Y JEFES -->
@@ -872,6 +951,24 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
   </div>
 </dialog>
 
+<dialog id="d-grp">
+  <form class="dlg" id="grp-f" method="dialog">
+    <h2 id="grp-t">Nuevo grupo</h2>
+    <p class="h">Un grupo funciona como un contrato más: aparece como columna en la dotación y en las listas de contrato.</p>
+    <label class="f" style="margin-bottom:12px"><span>Nombre</span><input type="text" id="grp-n" maxlength="20" required placeholder="Ej.: Taller, Transporte, Camas bajas"></label>
+    <fieldset><legend>Tipo</legend><div class="tipo-l">
+      <label><input type="radio" name="grp-tipo" value="faena" checked><span><b>De faena</b><small>Sus operadores aparecen en el calendario de controles y en Turnos y jefes, igual que AP o P2.</small></span></label>
+      <label><input type="radio" name="grp-tipo" value="apoyo"><span><b>De apoyo</b><small>Como ADM: queda fuera del calendario de operadores. Sirve para taller, transporte, oficina.</small></span></label>
+    </div></fieldset>
+    <fieldset><legend>Color</legend><div class="sw-l" id="grp-c"></div></fieldset>
+    <div class="foot">
+      <button class="btn danger" type="button" id="grp-del" hidden style="margin-right:auto">Eliminar grupo</button>
+      <button class="btn" type="button" id="grp-x">Cancelar</button>
+      <button class="btn primary" type="submit" id="grp-ok">Crear grupo</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="d-nom" class="wide">
   <div class="dlg">
     <h2>Nómina por centro de costo</h2>
@@ -978,9 +1075,18 @@ const ROLES_BASE=[["operador","Operador"],["jefe_faena","Jefe de faena"],["super
 const rolesAll=()=>[...ROLES_BASE,...(S.rolesC||[]).map(r=>[r.id,r.n]),["sin","Por asignar"]];
 const rolN=k=>{const r=rolesAll().find(x=>x[0]===k);return r?r[1]:(k||"")};
 const ordRol=k=>{const i=rolesAll().findIndex(x=>x[0]===k);return i<0?50:i};
-const per=id=>S.ops["get"](id)||S.pers.get(id);
+const per=id=>S.ops["get"](id)||S.pers.get(id)||S.inac.get(id);
 const plO=n=>S.rolCal==="operador"?pl(n,"operador","operadores"):pl(n,"persona","personas");const C_ADM="ADM",C_PA="POR ASIGNAR";
 const CONTRATOS_BASE=["AP","P1","P2","P4","P5"];
+const C_IN="INACTIVO";
+const grupoDe=c=>S.grupos.find(g=>g.c===c);
+const esApoyo=c=>c===C_ADM||(grupoDe(c)||{}).tipo==="apoyo";
+const esFaena=c=>!!c&&c!==C_PA&&c!==C_IN&&!esApoyo(c);
+const enCal=o=>o.rol==="operador"&&esFaena(o.contrato);
+function ubicar(o){S.ops.delete(o.id);S.pers.delete(o.id);S.inac.delete(o.id);(o.contrato===C_IN?S.inac:enCal(o)?S.ops:S.pers).set(o.id,o)}
+function reubicarTodos(){[...S.ops.values(),...S.pers.values(),...S.inac.values()].forEach(ubicar)}
+const ordGrupo=(a,b)=>{const r=c=>{const i=CONTRATOS_BASE.indexOf(c);if(i>=0)return i;const g=S.grupos.findIndex(x=>x.c===c);if(g>=0)return (S.grupos[g].tipo==="apoyo"?60:10)+g;return c===C_ADM?50:99};return r(a)-r(b)||String(a).localeCompare(String(b))};
+const nomGrupo=c=>c===C_PA?"Banca":c===C_IN?"Inactivos":c===C_ADM?"ADM":((grupoDe(c)||{}).n||c);
 const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS=["D","L","M","X","J","V","S"];
@@ -1008,7 +1114,7 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
   canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
-  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[]};
+  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[],grupos:[],inac:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null}};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -1085,6 +1191,7 @@ function cuerpo(col,id){
   if(col==="turnosplan"){const p=S.tp.get(id);return p?bodyTP(p):null}
   if(col==="config"&&id==="ccostos")return {map:S.ccmap};
   if(col==="config"&&id==="roles")return {lista:S.rolesC};
+  if(col==="config"&&id==="grupos")return {lista:S.grupos};
   return {anclas:S.cfg.anclas,max:S.cfg.max};
 }
 async function escribir(fn){
@@ -1115,7 +1222,7 @@ async function pump(){
 function aviso(t){const a=$("aviso");a.textContent=t;a.hidden=!t}
 
 let renderPend=false;
-const ocupado=()=>{const ae=document.activeElement;return !!(ae&&ae.closest&&(ae.closest("[data-keep]")||ae.closest("dialog[open]")))};
+const ocupado=()=>{if(S.dot.drag)return true;const ae=document.activeElement;return !!(ae&&ae.closest&&(ae.closest("[data-keep]")||ae.closest("dialog[open]")))};
 let arrJ=null;
 function renderSuave(){if(ocupado()||arrJ){renderPend=true;return}render()}
 document.addEventListener("focusout",()=>{if(renderPend)setTimeout(()=>{if(renderPend&&!ocupado()){renderPend=false;render()}},50)});
@@ -1322,7 +1429,7 @@ function conectar(){
   const t=setTimeout(()=>{if(!S.cargado){setSave("err","Sin conexión con los datos");aviso("Todavía no se pudo leer la programación. La página seguirá intentando; no hace falta recargar.")}},10000);
   db.collection(COL).limit(1000).onSnapshot(s=>{
     clearTimeout(t);if($("aviso").textContent.startsWith("Todavía"))aviso(avisoNivel());
-    {const all=fusion(COL,s,new Map([...S.ops,...S.pers]),mkOp);S.ops=new Map();S.pers=new Map();all.forEach((o,k)=>(o.rol==="operador"?S.ops:S.pers).set(k,o))}S.cargado=true;if(!pumping)saveOk();renderSuave()},
+    {const all=fusion(COL,s,new Map([...S.ops,...S.pers,...S.inac]),mkOp);S.ops=new Map();S.pers=new Map();S.inac=new Map();all.forEach(o=>ubicar(o))}S.cargado=true;if(!pumping)saveOk();renderSuave()},
     e=>{clearTimeout(t);S.cargado=true;setSave("err","No se pudo leer la programación");render()});
   db.collection(COLJ).limit(300).onSnapshot(s=>{S.jefes=fusion(COLJ,s,S.jefes,mkJefe);renderSuave()},()=>{});
   db.collection("config").doc("turnos").onSnapshot(s=>{
@@ -1331,6 +1438,7 @@ function conectar(){
     S.cfg=mkCfg(d||{});renderSuave()},()=>{});
   db.collection("realizados").limit(200).onSnapshot(onReal,()=>{});
   db.collection("config").doc("roles").onSnapshot(s=>{if(dirty.has("config/roles"))return;let d=null;try{d=s.data()}catch(e){}S.rolesC=d&&Array.isArray(d.lista)?d.lista.filter(r=>r&&r.id&&r.n).map(r=>({id:String(r.id),n:String(r.n).slice(0,40)})):[];renderSuave()},()=>{});
+  db.collection("config").doc("grupos").onSnapshot(s=>{if(dirty.has("config/grupos"))return;let d=null;try{d=s.data()}catch(e){}S.grupos=leerGrupos(d);reubicarTodos();renderSuave()},()=>{});
   db.collection("config").doc("ccostos").onSnapshot(s=>{if(dirty.has("config/ccostos"))return;let d=null;try{d=s.data()}catch(e){}S.ccmap=d&&d.map&&typeof d.map==="object"?d.map:{};renderSuave()},()=>{});
   db.collection("turnosplan").limit(200).onSnapshot(s=>{S.tp=fusion("turnosplan",s,S.tp,mkTP);renderSuave()},()=>{});
   db.collection("config").doc("jefesdia").onSnapshot(s=>{
@@ -1428,8 +1536,8 @@ function toast(msg,onUndo){
 /* ---------- derivaciones ---------- */
 const rango=()=>{const a=[];for(let i=0;i<S.hor;i++)a.push(addDays(S.desde,i));return a};
 function contratos(){
-  const s=new Set(CONTRATOS_BASE);S.ops.forEach(o=>s.add(o.contrato));S.jefes.forEach(j=>{if(j.contrato)s.add(j.contrato)});S.pers.forEach(o=>{if(o.contrato&&o.contrato!==C_PA)s.add(o.contrato)});
-  return [...s].sort((a,b)=>{const ia=CONTRATOS_BASE.indexOf(a),ib=CONTRATOS_BASE.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
+  const s=new Set(CONTRATOS_BASE);S.grupos.forEach(g=>{if(g.tipo==="faena")s.add(g.c)});S.ops.forEach(o=>s.add(o.contrato));S.jefes.forEach(j=>{if(j.contrato&&j.contrato!==C_IN)s.add(j.contrato)});S.pers.forEach(o=>{if(o.contrato&&o.contrato!==C_PA)s.add(o.contrato)});
+  return [...s].sort(ordGrupo);
 }
 const enRango=(op,a,b)=>{let n=0;for(const f of op.fechas){if(f>b)break;if(f>=a)n++}return n};
 function visibles(a,b){
@@ -1494,11 +1602,11 @@ function statsJd(){
 function render(){
   calcCortos();CTL.length=0;
   if(S.view==="acc"&&S.nivel!=="admin")S.view="cal";
-  ["cal","ops","tur","ind","acc"].forEach(v=>{$("v-"+v).hidden=S.view!==v;$("tab-"+v).setAttribute("aria-selected",S.view===v)});
-  document.body.classList.toggle("ro",!S.canWrite);
+  ["cal","ops","dot","tur","ind","acc"].forEach(v=>{$("v-"+v).hidden=S.view!==v;$("tab-"+v).setAttribute("aria-selected",S.view===v)});
+  document.body.classList.toggle("ro",!S.canWrite);if(S.view!=="dot"&&S.dot.sel.size){S.dot.sel.clear()}$("dot-sel").hidden=S.view!=="dot"||!S.dot.sel.size;
   ["b-rep","b-add","b-imp","b-roles","dop-ok","dop-clr","rep-ok","dop-foco","tj-file","tj-file2","b-jadd","ib-file"].forEach(id=>{$(id).disabled=!S.canWrite});
   renderFiltros();
-  if(S.view==="cal")renderCal();else if(S.view==="ops")renderOps();else if(S.view==="tur")renderTur();else if(S.view==="acc")renderAcc();else renderInd();
+  if(S.view==="cal")renderCal();else if(S.view==="ops")renderOps();else if(S.view==="dot")renderDot();else if(S.view==="tur")renderTur();else if(S.view==="acc")renderAcc();else renderInd();
 }
 function opciones(sel,html){const v=sel.value;sel.innerHTML=html;if(v)sel.value=v}
 function renderFiltros(){
@@ -1949,10 +2057,10 @@ function cambiarRol(o,rol){
   if(!rol||o.rol===rol)return;
   const eraOp=o.rol==="operador";o.rol=rol;
   if(rol==="administracion"&&o.contrato===C_PA)o.contrato=C_ADM;
-  if(eraOp&&rol!=="operador"){S.ops.delete(o.id);S.pers.set(o.id,o)}
-  else if(!eraOp&&rol==="operador"){S.pers.delete(o.id);if(o.contrato===C_ADM||o.contrato===C_PA){toast(`Elige el contrato de ${nomOp(o)} en la lista de operadores.`)}S.ops.set(o.id,o)}
+  if(!eraOp&&rol==="operador"&&o.contrato===C_ADM)o.contrato=C_PA;
+  ubicar(o);
 }
-const contratosPers=()=>{const s=new Set([...contratos(),C_ADM,C_PA]);S.pers.forEach(o=>s.add(o.contrato));return [...s]};
+const contratosPers=()=>{const s=new Set([...contratos(),C_ADM,...S.grupos.map(g=>g.c),C_PA]);S.pers.forEach(o=>s.add(o.contrato));return [...s]};
 function renderPers(){
   const q=norm(S.qp),f=S.fp,todos=[...S.pers.values()];
   const pa=o=>o.rol==="sin"||o.contrato===C_PA;
@@ -1960,7 +2068,7 @@ function renderPers(){
   let l=todos.filter(o=>(f==="*"||(f==="pa"?pa(o):o.rol===f))&&(fc==="*"||o.contrato===fc)&&(!q||norm(o.nombre+" "+(o.ccosto||"")+" "+(o.rut||"")+" "+o.contrato+" "+rolN(o.rol)).includes(q)));
   l.sort((x,y)=>(pa(y)-pa(x))||(ordRol(x.rol)-ordRol(y.rol))||x.contrato.localeCompare(y.contrato)||nomOp(x).localeCompare(nomOp(y),"es"));
   const npa=todos.filter(pa).length;
-  $("pers-tit").textContent=pl(todos.length,"persona","personas")+" que no son operadores"+(npa?` · ${npa} por asignar`:"");
+  $("pers-tit").textContent=pl(todos.length,"persona","personas")+" que no están en el calendario de operadores"+(npa?` · ${npa} por asignar`:"");
   $("pers-f").innerHTML=`<option value="*">Todas</option><option value="pa">Por asignar (${npa})</option>`+rolesAll().filter(([k])=>k!=="operador"&&k!=="sin").map(([k,n])=>{const c=todos.filter(o=>o.rol===k).length;return c?`<option value="${esc(k)}">${esc(n)} (${c})</option>`:""}).join("");
   $("pers-f").value=[...$("pers-f").options].some(o=>o.value===f)?f:"*";
   {const cc={};todos.forEach(o=>{cc[o.contrato]=(cc[o.contrato]||0)+1});$("pers-c").innerHTML=`<option value="*">Todos</option>`+Object.keys(cc).sort((a,b)=>(a===C_PA)-(b===C_PA)||a.localeCompare(b)).map(c=>`<option value="${esc(c)}">${c===C_PA?"Por asignar":esc(c)} (${cc[c]})</option>`).join("");
@@ -1971,7 +2079,7 @@ function renderPers(){
   $("pers-t").innerHTML=`<table class="ops" data-keep><thead><tr><th>Persona</th><th>RUT</th><th>Centro de costo</th><th>Rol</th><th>Contrato</th><th></th></tr></thead><tbody>`+
    l.map(o=>`<tr data-pid="${o.id}"${pa(o)?' class="pa"':""}><td><strong>${esc(nomOp(o))}</strong><small style="display:block;color:var(--muted)">${esc(titulo(o.nombre))}</small></td>
      <td style="white-space:nowrap">${esc(o.rut||"—")}</td><td style="white-space:nowrap">${esc(o.ccosto||"—")}</td>
-     <td><select data-pk="rol" aria-label="Rol de ${esc(nomOp(o))}"${dis}>${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===o.rol?" selected":""}>${esc(n)}</option>`).join("")}${optNuevoRol()}</select></td>
+     <td><select data-pk="rol" aria-label="Rol de ${esc(nomOp(o))}"${dis}>${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===o.rol?" selected":""}>${esc(n)}</option>`).join("")}${optNuevoRol()}</select>${o.rol==="operador"&&o.proceso&&o.proceso!=="sin"?`<small style="display:block;color:var(--muted)">${esc((PROCESOS.find(p=>p.id===o.proceso)||{n:""}).n)} · sin contrato</small>`:""}</td>
      <td><select data-pk="contrato" aria-label="Contrato de ${esc(nomOp(o))}"${dis}>${cs.map(c=>`<option value="${esc(c)}"${c===o.contrato?" selected":""}>${c===C_PA?"Por asignar":esc(c)}</option>`).join("")}</select></td>
      <td><button class="btn link danger" data-pdel="${o.id}"${dis}>Eliminar</button></td></tr>`).join("")+`</tbody></table>`;
 }
@@ -2012,8 +2120,8 @@ $("pers-c").addEventListener("change",e=>{S.fpc=e.target.value;renderPers()});
 $("pers-t").addEventListener("change",e=>{
   const tr=e.target.closest("tr[data-pid]"),k=e.target.dataset.pk;if(!tr||!k||!S.canWrite)return;
   const o=S.pers.get(tr.dataset.pid);if(!o)return;
-  if(k==="rol"){const v=rolElegido(e.target,o.rol);if(!v)return;cambiarRol(o,v);persist(o.id);render();toast(o.rol==="operador"?`${nomOp(o)} pasó a operadores`:`${nomOp(o)}: ${rolN(o.rol)}`);return}
-  if(k==="contrato"){o.contrato=e.target.value;persist(o.id);render();toast(`${nomOp(o)}: ${o.contrato===C_PA?"contrato por asignar":o.contrato}`)}
+  if(k==="rol"){const v=rolElegido(e.target,o.rol);if(!v)return;cambiarRol(o,v);persist(o.id);render();toast(o.rol==="operador"?(S.ops.has(o.id)?`${nomOp(o)} pasó a operadores`:`${nomOp(o)}: elige su contrato y pasará a operadores`):`${nomOp(o)}: ${rolN(o.rol)}`);return}
+  if(k==="contrato"){o.contrato=e.target.value;const pasa=enCal(o);ubicar(o);persist(o.id);render();toast(pasa?`${nomOp(o)} pasó a operadores de ${o.contrato}`:`${nomOp(o)}: ${o.contrato===C_PA?"contrato por asignar":o.contrato}`)}
 });
 $("pers-t").addEventListener("click",e=>{
   const b=e.target.closest("[data-pdel]");if(!b||!S.canWrite)return;const o=S.pers.get(b.dataset.pdel);if(!o)return;
@@ -2273,7 +2381,7 @@ function leerTarja(filas){
   });
   return {ops,jefes,anclas,min,max,porDia};
 }
-const ordC=(x,y)=>{const ia=CONTRATOS_BASE.indexOf(x),ib=CONTRATOS_BASE.indexOf(y);return (ia<0?99:ia)-(ib<0?99:ib)||x.localeCompare(y)};
+const ordC=ordGrupo;
 const nomT=t=>t==="5x2"?"5x2":t==="N"?"Noche":t?"Turno "+t:"Sin definir";
 function prevTarja(){
   const n=document.querySelectorAll("#tj-l input:checked").length,j=document.querySelectorAll("#tj-j input:checked").length,r=($("tj-anc").checked&&tjPlan&&Object.keys(tjPlan.anclas).length)||$("tj-jd").checked;
@@ -3252,7 +3360,7 @@ $("nom-ok").addEventListener("click",()=>{
     const nombre=reordNom(r.nom),rol=NOM.rolDe(r),contrato=NOM.conDe(r);if(existe(nombre,contrato))return;
     const id=r.rut?"nm"+r.rut.replace(/[^0-9K]/gi,"").toLowerCase():nuevoId();
     const o=mkOp({id:S.ops.has(id)||S.pers.has(id)?nuevoId():id,nombre,contrato,proceso:"sin",rut:r.rut,ccosto:r.cc,rol});
-    (rol==="operador"?S.ops:S.pers).set(o.id,o);persist(o.id);n++;
+    ubicar(o);persist(o.id);n++;
   });
   $("d-nom").close();render();
   toast(`${pl(n,"persona agregada","personas agregadas")}`+(mv?`, ${pl(mv,"movida","movidas")} de contrato`:"")+(up-mv>0?`, ${up-mv} con RUT o centro de costo actualizado`:""));
@@ -3369,6 +3477,169 @@ document.addEventListener("pointerup",tpFin);document.addEventListener("pointerc
 $("tp-body").addEventListener("keydown",e=>{const b=e.target.closest("span.brush[data-br]");if(b&&(e.key==="Enter"||e.key===" ")&&e.target===b){e.preventDefault();b.click()}});
 
 $("cob-max").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=1&&v<=40)){e.target.value=S.cfg.max;return}if(v===S.cfg.max)return;if(!S.canWrite){e.target.value=S.cfg.max;return}S.cfg.max=v;persistCfg();render();toast(`Máximo: ${pl(v,"control","controles")} por jefe en un turno`)});
+
+/* ---------- tablero de dotación ---------- */
+const PAL_G=["#0F5C4A","#2A69A8","#A5532B","#7B4BA0","#B0851F","#2B8A8A","#C2410C","#5A6D66","#4D7C0F","#B4386E"];
+const COL_G={AP:"#0F5C4A",P1:"#2A69A8",P2:"#A5532B",P4:"#7B4BA0",P5:"#B0851F",[C_ADM]:"#5A6D66",[C_PA]:"#87918C",[C_IN]:"#87918C"};
+const ROL_C={jefe_faena:"#C2410C",supervisor:"#B0851F",r_supervisor_maquinarias:"#B0851F",mecanico:"#4F6D8A",transporte:"#8A5A7A",r_conductor:"#8A5A7A",administracion:"#6B7280",r_operaciones:"#6B7280",otro:"#87918C",sin:"#87918C",r_calibrador:"#2B8A8A",r_celador:"#4D7C0F",r_asistente_faena:"#B4386E",r_preinstalador:"#7C5E10",r_motosierrista:"#7C5E10"};
+const hashS=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+const colRol=r=>ROL_C[r]||PAL_G[hashS(r)%PAL_G.length];
+const colPer=o=>o.rol==="operador"?`var(--${PIDX[o.proceso]!==undefined?o.proceso:"sin"})`:colRol(o.rol);
+const claveDot=o=>o.rol==="operador"?"op:"+(PIDX[o.proceso]!==undefined?o.proceso:"sin"):o.rol;
+const nomClave=k=>k.startsWith("op:")?"Operadores · "+PROCESOS[PIDX[k.slice(3)]].n:rolN(k);
+const colClave=k=>k.startsWith("op:")?`var(--${k.slice(3)})`:colRol(k);
+const ordClave=k=>k.startsWith("op:")?ordRol("operador")+PIDX[k.slice(3)]/10:ordRol(k);
+function leerGrupos(d){
+  const fijos=new Set([...CONTRATOS_BASE,C_ADM,C_PA,C_IN]);
+  return d&&Array.isArray(d.lista)?d.lista.filter(g=>g&&g.c&&!fijos.has(String(g.c))).map(g=>({c:String(g.c).slice(0,24),n:String(g.n||g.c).slice(0,24),color:/^#[0-9a-f]{6}$/i.test(g.color)?g.color:"#5A6D66",tipo:g.tipo==="apoyo"?"apoyo":"faena"})):[];
+}
+function columnasDot(){
+  const cols=[{c:C_PA,n:"Banca",sub:"Por asignar",tipo:"banca"}];
+  CONTRATOS_BASE.forEach(c=>cols.push({c,n:c,tipo:"faena"}));
+  S.grupos.filter(g=>g.tipo==="faena").forEach(g=>cols.push({...g,propio:true}));
+  const conocidos=new Set([C_PA,C_IN,C_ADM,...CONTRATOS_BASE,...S.grupos.map(g=>g.c)]),extra=new Set();
+  [...S.ops.values(),...S.pers.values()].forEach(o=>{if(o.contrato&&!conocidos.has(o.contrato))extra.add(o.contrato)});
+  [...extra].sort().forEach(c=>cols.push({c,n:c,tipo:esApoyo(c)?"apoyo":"faena"}));
+  cols.push({c:C_ADM,n:"ADM",sub:"Administración",tipo:"apoyo"});
+  S.grupos.filter(g=>g.tipo==="apoyo").forEach(g=>cols.push({...g,propio:true}));
+  cols.push({c:C_IN,n:"Inactivos",sub:"Ya no están en la empresa",tipo:"inactivo"});
+  return cols.map(x=>({...x,color:x.color||COL_G[x.c]||"#5A6D66"}));
+}
+const todosDot=()=>[...S.ops.values(),...S.pers.values(),...S.inac.values()];
+function renderDot(){
+  const D=S.dot,q=norm(D.q),todos=todosDot(),cols=columnasDot();
+  const vis=o=>(D.rol==="*"||claveDot(o)===D.rol||o.rol===D.rol)&&(!q||norm(o.nombre+" "+(o.rut||"")).includes(q));
+  // filtro de rol
+  {const cnt=new Map();todos.forEach(o=>{if(o.contrato===C_IN)return;const k=claveDot(o);cnt.set(k,(cnt.get(k)||0)+1)});
+   const ks=[...cnt.keys()].sort((a,b)=>ordClave(a)-ordClave(b));if(D.rol!=="*"&&!cnt.has(D.rol))D.rol="*";
+   $("dot-rol").innerHTML=`<option value="*">Todos los roles</option>`+ks.map(k=>`<option value="${esc(k)}"${k===D.rol?" selected":""}>${esc(nomClave(k))} (${cnt.get(k)})</option>`).join("");
+   $("dot-ley").innerHTML=ks.map(k=>`<span><i style="--c:${colClave(k)}"></i>${esc(nomClave(k))}</span>`).join("");}
+  if($("dot-q").value!==D.q)$("dot-q").value=D.q;
+  $("dot-undo").disabled=!S.canWrite||!D.undo.length;$("dot-new").disabled=!S.canWrite;
+  const act=todos.filter(o=>o.contrato!==C_IN).length,nb=todos.filter(o=>o.contrato===C_PA).length;
+  $("dot-help").textContent=S.canWrite?`${pl(act,"persona activa","personas activas")}${nb?`, ${nb} en la banca esperando contrato`:""}. Arrastra a una persona a otra columna para cambiarla de contrato o grupo. Haz clic en varias para seleccionarlas y moverlas juntas (en el celular, toca y usa “Mover a”).`:`${pl(act,"persona activa","personas activas")}. Solo lectura: para mover gente necesitas permiso de edición.`;
+  // conservar scroll
+  const box=$("dot"),sx=box.scrollLeft,sy={};box.querySelectorAll(".dcol").forEach(c=>{sy[c.dataset.gc]=c.querySelector(".dbody").scrollTop});
+  const traer=S.canWrite&&D.sel.size;
+  box.innerHTML=cols.map(col=>{
+    const mi=todos.filter(o=>o.contrato===col.c),l=mi.filter(vis);
+    const comp=new Map();mi.forEach(o=>{const k=claveDot(o);comp.set(k,(comp.get(k)||0)+1)});
+    const segs=[...comp.entries()].sort((a,b)=>ordClave(a[0])-ordClave(b[0]));
+    const nOp=mi.filter(o=>o.rol==="operador").length,nJ=mi.filter(o=>o.rol==="jefe_faena").length;
+    const resumen=col.tipo==="banca"||col.tipo==="inactivo"?esc(col.sub):[nJ?pl(nJ,"jefe","jefes"):"",nOp?pl(nOp,"operador","operadores"):"",mi.length-nOp-nJ?(mi.length-nOp-nJ)+" de apoyo":""].filter(Boolean).join(" · ")||(col.sub?esc(col.sub):"Sin personas");
+    const tag=col.tipo==="apoyo"?`<span class="tag">De apoyo</span>`:col.propio?`<span class="tag">Grupo de faena</span>`:"";
+    l.sort((x,y)=>ordClave(claveDot(x))-ordClave(claveDot(y))||nomOp(x).localeCompare(nomOp(y),"es"));
+    let h="",prev=null;
+    l.forEach(o=>{const k=claveDot(o);if(k!==prev){const n=l.filter(x=>claveDot(x)===k).length;h+=`<div class="dsec">${esc(nomClave(k))}<span>${n}</span></div>`;prev=k}
+      const sel=D.sel.has(o.id),p=o.rol==="operador"?PROCESOS[PIDX[o.proceso]]||PROCESOS[PIDX.sin]:null;
+      h+=`<div class="dc${sel?" sel":""}${D.llega.has(o.id)?" llega":""}" data-dp="${o.id}"${S.canWrite?' draggable="true"':""} tabindex="0" role="button" aria-pressed="${sel}" title="${esc(titulo(o.nombre))} · ${esc(rolN(o.rol))}${o.rut?" · "+esc(o.rut):""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(nomOp(o))}</b><small>${p?`<i>${p.l}</i> ${esc(p.n)}`:esc(rolN(o.rol))}</small></span></div>`});
+    if(!h)h=`<div class="dvac">${mi.length?"Nadie coincide con el filtro":S.canWrite?"Arrastra personas aquí":"Sin personas"}</div>`;
+    return `<div class="dcol ${col.tipo}" data-gc="${esc(col.c)}" style="--gc:${col.color}" aria-label="${esc(col.n)}">
+      <div class="dhead"><h3>${esc(col.n)}<b>${mi.length}</b></h3><div class="sub">${resumen}${tag}</div>
+      ${col.propio&&S.canWrite?`<button class="ed" type="button" data-gedit="${esc(col.c)}">Editar</button>`:""}
+      ${col.tipo==="banca"||col.tipo==="inactivo"?"":`<div class="dbar" title="${esc(segs.map(([k,n])=>nomClave(k)+": "+n).join(" · "))}">${segs.map(([k,n])=>`<i style="--c:${colClave(k)};width:${n/mi.length*100}%"></i>`).join("")}</div>`}
+      ${traer?`<button class="dtraer" type="button" data-gtraer="${esc(col.c)}">Traer aquí (${D.sel.size})</button>`:""}</div>
+      <div class="dbody">${h}</div></div>`}).join("");
+  box.scrollLeft=sx;box.querySelectorAll(".dcol").forEach(c=>{if(sy[c.dataset.gc])c.querySelector(".dbody").scrollTop=sy[c.dataset.gc]});
+  D.llega=new Set();
+  pintarSelDot();
+}
+function pintarSelDot(){
+  const D=S.dot,b=$("dot-sel");
+  if(S.view!=="dot"||!D.sel.size||!S.canWrite){b.hidden=true;return}
+  b.innerHTML=`<b>${pl(D.sel.size,"seleccionada","seleccionadas")}</b><span>Mover a</span><span class="ch">${columnasDot().map(c=>`<button type="button" data-gmov="${esc(c.c)}" style="--gc:${c.color}"><i></i>${esc(c.n)}</button>`).join("")}</span><button type="button" class="x" data-gclr>Quitar selección</button>`;
+  b.hidden=false;
+}
+function moverDot(ids,c){
+  if(!S.canWrite)return;
+  const lote=[];
+  ids.forEach(id=>{const o=per(id);if(!o||o.contrato===c)return;lote.push({id,contrato:o.contrato});o.contrato=c;ubicar(o);persist(o.id)});
+  S.dot.sel.clear();
+  if(!lote.length){render();return}
+  S.dot.undo.push(lote);if(S.dot.undo.length>40)S.dot.undo.shift();
+  S.dot.llega=new Set(lote.map(x=>x.id));
+  render();
+  const ops=lote.filter(x=>{const o=per(x.id);return o&&o.rol==="operador"}).length;
+  const extra=c===C_IN?" · sale del calendario y de las listas":ops&&esFaena(c)?` · ${pl(ops,"operador entra","operadores entran")} al calendario`:"";
+  toast((lote.length===1?`${nomOp(per(lote[0].id))} → ${nomGrupo(c)}`:`${lote.length} personas → ${nomGrupo(c)}`)+extra,deshacerDot);
+}
+function deshacerDot(){
+  const lote=S.dot.undo.pop();if(!lote||!S.canWrite)return;
+  lote.forEach(x=>{const o=per(x.id);if(!o)return;o.contrato=x.contrato;ubicar(o);persist(o.id)});
+  S.dot.llega=new Set(lote.map(x=>x.id));render();toast(lote.length===1?"Movimiento deshecho":`${lote.length} movimientos deshechos`);
+}
+$("dot-q").addEventListener("input",e=>{S.dot.q=e.target.value;renderDot()});
+$("dot-rol").addEventListener("change",e=>{S.dot.rol=e.target.value;renderDot()});
+$("dot-undo").addEventListener("click",deshacerDot);
+$("dot").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-gedit]");if(ed){abrirGrupo(ed.dataset.gedit);return}
+  const tr=e.target.closest("[data-gtraer]");if(tr){moverDot([...S.dot.sel],tr.dataset.gtraer);return}
+  const c=e.target.closest(".dc[data-dp]");if(!c||!S.canWrite)return;
+  const id=c.dataset.dp,D=S.dot;if(D.sel.has(id))D.sel.delete(id);else D.sel.add(id);
+  c.classList.toggle("sel",D.sel.has(id));c.setAttribute("aria-pressed",D.sel.has(id));
+  renderDot();const n=$("dot").querySelector(`.dc[data-dp="${CSS.escape(id)}"]`);if(n)n.focus({preventScroll:true});
+});
+$("dot").addEventListener("keydown",e=>{const c=e.target.closest(".dc[data-dp]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();c.click()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.view==="dot"&&S.dot.sel.size&&!document.querySelector("dialog[open]")){S.dot.sel.clear();renderDot()}});
+$("dot-sel").addEventListener("click",e=>{
+  const m=e.target.closest("[data-gmov]");if(m){moverDot([...S.dot.sel],m.dataset.gmov);return}
+  if(e.target.closest("[data-gclr]")){S.dot.sel.clear();renderDot()}
+});
+$("dot").addEventListener("dragstart",e=>{
+  const c=e.target.closest(".dc[data-dp]");if(!c||!S.canWrite){e.preventDefault();return}
+  const id=c.dataset.dp,D=S.dot;D.drag=D.sel.has(id)?[...D.sel]:[id];$("dot").classList.add("arrastra");
+  try{e.dataTransfer.setData("text/plain",D.drag.join(","));e.dataTransfer.effectAllowed="move"}catch(x){}
+  requestAnimationFrame(()=>D.drag&&D.drag.forEach(i=>{const n=$("dot").querySelector(`.dc[data-dp="${CSS.escape(i)}"]`);if(n)n.classList.add("arr")}));
+});
+$("dot").addEventListener("dragover",e=>{if(!S.dot.drag)return;{const bx=$("dot"),r=bx.getBoundingClientRect(),m=Math.min(90,r.width/6);if(e.clientX<r.left+m)bx.scrollLeft-=Math.ceil((r.left+m-e.clientX)/4);else if(e.clientX>r.right-m)bx.scrollLeft+=Math.ceil((e.clientX-(r.right-m))/4)}const col=e.target.closest(".dcol");if(!col)return;e.preventDefault();try{e.dataTransfer.dropEffect="move"}catch(x){}
+  $("dot").querySelectorAll(".dcol.over").forEach(x=>{if(x!==col)x.classList.remove("over")});col.classList.add("over")});
+$("dot").addEventListener("dragleave",e=>{const col=e.target.closest(".dcol");if(col&&!col.contains(e.relatedTarget))col.classList.remove("over")});
+$("dot").addEventListener("drop",e=>{const col=e.target.closest(".dcol");if(!col||!S.dot.drag)return;e.preventDefault();const ids=S.dot.drag;S.dot.drag=null;$("dot").classList.remove("arrastra");renderPend=false;moverDot(ids,col.dataset.gc)});
+$("dot").addEventListener("dragend",()=>{$("dot").classList.remove("arrastra");if(!S.dot.drag)return;S.dot.drag=null;$("dot").querySelectorAll(".over,.arr").forEach(x=>x.classList.remove("over","arr"));if(renderPend){renderPend=false;render()}});
+
+/* grupos propios */
+let grpEd=null;
+function abrirGrupo(c){
+  if(!S.canWrite)return;
+  const g=c?grupoDe(c):null;grpEd=g?g.c:null;
+  $("grp-t").textContent=g?"Editar grupo":"Nuevo grupo";$("grp-ok").textContent=g?"Guardar":"Crear grupo";$("grp-del").hidden=!g;
+  $("grp-n").value=g?g.n:"";
+  document.querySelector(`input[name="grp-tipo"][value="${g?g.tipo:"faena"}"]`).checked=true;
+  const usados=new Set([...CONTRATOS_BASE.map(x=>COL_G[x]),...S.grupos.map(x=>x.color)]);
+  const col=g?g.color:(PAL_G.find(x=>!usados.has(x))||PAL_G[S.grupos.length%PAL_G.length]);
+  $("grp-c").innerHTML=PAL_G.map((x,i)=>`<label title="Color ${i+1}"><input type="radio" name="grp-col" value="${x}"${x===col?" checked":""} aria-label="Color ${i+1}"><span style="--c:${x}"></span></label>`).join("");
+  $("d-grp").showModal();setTimeout(()=>$("grp-n").focus(),30);
+}
+const codGrupo=n=>norm(n).replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ").trim().slice(0,20);
+$("dot-new").addEventListener("click",()=>abrirGrupo(null));
+$("grp-x").addEventListener("click",()=>$("d-grp").close());
+$("grp-f").addEventListener("submit",e=>{
+  e.preventDefault();if(!S.canWrite)return;
+  const n=$("grp-n").value.replace(/\s+/g," ").trim(),c=codGrupo(n),tipo=document.querySelector('input[name="grp-tipo"]:checked').value,color=(document.querySelector('input[name="grp-col"]:checked')||{}).value||PAL_G[0];
+  if(!c){$("grp-n").setCustomValidity("Escribe un nombre con letras o números");$("grp-n").reportValidity();return}
+  const ocup=new Set([...CONTRATOS_BASE,C_ADM,C_PA,C_IN,"POR ASIGNAR","ADMINISTRACION","BANCA","INACTIVOS",...S.grupos.filter(g=>g.c!==grpEd).map(g=>g.c),...contratos().filter(x=>x!==grpEd)]);
+  if(ocup.has(c)){$("grp-n").setCustomValidity("Ya existe un contrato o grupo con ese nombre");$("grp-n").reportValidity();return}
+  if(grpEd){
+    const g=grupoDe(grpEd);if(!g)return;
+    if(c!==g.c){
+      if(S.tp.has(g.c)){$("grp-n").setCustomValidity("Este grupo ya tiene turnos planificados: no se puede cambiar el nombre");$("grp-n").reportValidity();return}
+      todosDot().filter(o=>o.contrato===g.c).forEach(o=>{o.contrato=c;persist(o.id)});
+    }
+    Object.assign(g,{c,n,tipo,color});S.grupos=[...S.grupos];
+  }else S.grupos=[...S.grupos,{c,n,tipo,color}];
+  persist("grupos",false,"config");reubicarTodos();$("d-grp").close();render();
+  toast(grpEd?`Grupo “${n}” actualizado`:`Grupo “${n}” creado: arrastra personas a su columna`);
+});
+$("grp-n").addEventListener("input",e=>e.target.setCustomValidity(""));
+$("grp-del").addEventListener("click",()=>{
+  const g=grupoDe(grpEd);if(!g||!S.canWrite)return;
+  const mi=todosDot().filter(o=>o.contrato===g.c);
+  if(!confirm(`¿Eliminar el grupo “${g.n}”?${mi.length?` Sus ${mi.length} personas vuelven a la banca.`:""}`))return;
+  mi.forEach(o=>{o.contrato=C_PA;ubicar(o);persist(o.id)});
+  S.grupos=S.grupos.filter(x=>x!==g);persist("grupos",false,"config");$("d-grp").close();render();toast(`Grupo “${g.n}” eliminado`);
+});
+$("d-grp").addEventListener("close",()=>{grpEd=null;if(renderPend){renderPend=false;render()}});
+
 render();iniciar();
 })();
 </script>
