@@ -138,6 +138,14 @@ td.d.hoy{box-shadow:inset 1px 0 0 var(--accent),inset -1px 0 0 var(--accent)}
 td.d.past .c[aria-pressed="true"]::after{opacity:.45}
 .ro .c{cursor:default}
 .vacio{padding:36px 20px;text-align:center;color:var(--muted)}
+td.d.apo{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--accent) 10%,transparent) 5px 8px)}
+td.d.apo .apt{position:absolute;inset:0;display:grid;place-items:center;font-size:9.5px;font-weight:700;color:var(--accent);pointer-events:none;letter-spacing:-.02em}
+td.d.apo .c[aria-pressed="true"] .apt{color:var(--on-accent)}
+tr.visita>th{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+tr.visita .vt{flex:none;font-size:10.5px;font-weight:700;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:0 4px;line-height:15px}
+td.d.fuera{background:var(--band);opacity:.55}
+.jap{flex:none;font-size:10.5px;font-weight:700;border:1px dashed var(--muted);color:var(--muted);border-radius:3px;padding:0 4px;line-height:15px}
+td.tpd.exA>span,td.pld.exA>span{background:var(--accent-soft);color:var(--accent);font-size:9.5px;letter-spacing:-.03em}
 .vacio h2{color:var(--ink);font-size:19px;margin:0 0 6px}
 .vacio p{margin:0 auto 14px;max-width:56ch}
 .vacio .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -263,6 +271,8 @@ body:not(.ro) .dc:hover{border-color:var(--muted);box-shadow:0 2px 8px rgba(22,4
 .e-V{--ec:color-mix(in srgb,var(--trozado) 45%,var(--surface))}
 .e-X{--ec:color-mix(in srgb,var(--warn) 40%,var(--surface))}
 .e-Q{--ec:transparent}
+.e-A{--ec:color-mix(in srgb,var(--accent) 35%,var(--surface))}
+.e-E{--ec:color-mix(in srgb,var(--ok) 80%,var(--surface))}
 .ftira .e-Q b{border-style:dashed}
 .freg{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .freg .f{min-width:0}
@@ -1038,6 +1048,17 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
   </div>
 </dialog>
 
+<dialog id="d-jsel">
+  <form class="dlg" id="jsel-f" method="dialog">
+    <h2 id="jsel-t">Agregar jefe de faena</h2>
+    <p class="h" id="jsel-h">Los jefes de faena salen de Dotación. Si eliges a alguien de otro contrato, se cambia de contrato en Dotación.</p>
+    <label class="f" style="margin-bottom:10px"><span>Jefe de faena</span><select id="jsel-s"></select></label>
+    <label class="f" id="jsel-nl" hidden style="margin-bottom:10px"><span>Nombre completo (queda en Dotación)</span><input type="text" id="jsel-n" autocomplete="off" placeholder="Ej.: Juan Pérez Soto"></label>
+    <label class="check" id="jsel-al" hidden><input type="checkbox" id="jsel-a"> Solo de apoyo: no cambiarlo de contrato</label>
+    <div class="foot"><button class="btn" type="button" id="jsel-x">Cancelar</button><button class="btn primary" type="submit" id="jsel-ok">Agregar</button></div>
+  </form>
+</dialog>
+
 <dialog id="d-zon">
   <form class="dlg" id="zon-f" method="dialog">
     <h2 id="zon-t">Zona de supervisión</h2>
@@ -1184,6 +1205,12 @@ const per=id=>S.ops["get"](id)||S.pers.get(id)||S.inac.get(id);
 const plO=n=>S.rolCal==="operador"?pl(n,"operador","operadores"):pl(n,"persona","personas");const C_ADM="ADM",C_PA="POR ASIGNAR";
 const CONTRATOS_BASE=["AP","P1","P2","P4","P5"];
 const C_IN="INACTIVO";
+const estValido=v=>typeof v==="string"&&(["L","V","X","T"].includes(v)||/^A:[A-Z0-9 ]{1,24}$/.test(v));
+const apoyoDe=(o,iso)=>{const v=o&&o.est&&o.est[iso];return v&&v.startsWith("A:")?v.slice(2):""};
+const ctrDia=(o,iso)=>apoyoDe(o,iso)||o.contrato;
+const trab52=(a,iso)=>esISO(a)?mod(diff(iso,a),7)<5:(dow(iso)!==0&&dow(iso)!==6);
+const DIAS_L=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const txt52=a=>esISO(a)?`5x2 desde el ${DIAS_L[dow(a)]}`:"5x2 de lunes a viernes";
 const grupoDe=c=>S.grupos.find(g=>g.c===c);
 const esApoyo=c=>c===C_ADM||(grupoDe(c)||{}).tipo==="apoyo";
 const esFaena=c=>!!c&&c!==C_PA&&c!==C_IN&&!esApoyo(c);
@@ -1224,7 +1251,7 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
   canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
-  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[],grupos:[],zonas:[],inac:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null,ficha:null,tap:false}};
+  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[],grupos:[],zonas:[],inac:new Map(),jefesLeg:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null,ficha:null,tap:false}};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -1252,10 +1279,10 @@ function mkOp(o){
   return {id:o.id,nombre:String(o.nombre||"").trim(),contrato:String(o.contrato||"").trim().toUpperCase()||"SIN CONTRATO",
     cr:(()=>{const r={};if(o.cr&&typeof o.cr==="object")for(const k in o.cr)if(esISO(k)&&esISO(o.cr[k])&&fechas.includes(k))r[k]=o.cr[k];return r})(),
     tr:(()=>{const r={};if(o.tr&&typeof o.tr==="object")for(const k in o.tr)if(esISO(k)&&(o.tr[k]==="D"||o.tr[k]==="N"))r[k]=o.tr[k];return r})(),
-    est:(()=>{const r={};if(o.est&&typeof o.est==="object")for(const k in o.est)if(esISO(k)&&["L","V","X"].includes(o.est[k]))r[k]=o.est[k];return r})(),nota:String(o.nota||"").slice(0,600),
+    est:(()=>{const r={};if(o.est&&typeof o.est==="object")for(const k in o.est)if(esISO(k)&&estValido(o.est[k]))r[k]=o.est[k];return r})(),i52:esISO(o.i52)?o.i52:"",nota:String(o.nota||"").slice(0,600),
     rol:String(o.rol||"operador").slice(0,40),rut:String(o.rut||"").trim(),ccosto:String(o.ccosto||"").trim().toUpperCase(),proceso:PIDX[o.proceso]!==undefined?o.proceso:"trozado",turno:["A","B","N","5x2"].includes(o.turno)?o.turno:"",foco:!!o.foco,ejemplo:!!o.ejemplo,fechas,set:new Set(fechas)};
 }
-const body=op=>({rol:op.rol||"operador",rut:op.rut||"",ccosto:op.ccosto||"",nombre:op.nombre,contrato:op.contrato,proceso:op.proceso,turno:op.turno,foco:op.foco,ejemplo:op.ejemplo,fechas:op.fechas,cr:op.cr,tr:op.tr||{},est:op.est||{},nota:op.nota||""});
+const body=op=>({rol:op.rol||"operador",rut:op.rut||"",ccosto:op.ccosto||"",nombre:op.nombre,contrato:op.contrato,proceso:op.proceso,turno:op.turno,foco:op.foco,ejemplo:op.ejemplo,fechas:op.fechas,cr:op.cr,tr:op.tr||{},est:op.est||{},nota:op.nota||"",i52:op.i52||""});
 function setFechas(op,arr){
   const nuevas=[...new Set(arr)].sort(),cr={};op.cr=op.cr||{};
   nuevas.forEach(f=>{if(op.cr[f])cr[f]=op.cr[f];else if(!op.set||!op.set.has(f))cr[f]=HOY});
@@ -1296,7 +1323,7 @@ const persistCfg=()=>persist("turnos",false,"config");
 const persistJd=()=>persist("jefesdia",false,"config");
 function cuerpo(col,id){
   if(col===COL){const o=per(id);return o?body(o):null}
-  if(col===COLJ){const j=S.jefes.get(id);return j?bodyJ(j):null}
+  if(col===COLJ){const j=S.jefesLeg.get(id);return j?bodyJ(j):null}
   if(col==="realizados")return realDocs.get(id)||null;
   if(col==="config"&&id==="jefesdia")return bodyJd();
   if(col==="turnosplan"){const p=S.tp.get(id);return p?bodyTP(p):null}
@@ -1352,7 +1379,7 @@ function sembrar(nuevo){
   if(!SEMILLA)return;
   if(nuevo)SEMILLA.ops.forEach((x,i)=>S.ops.set("tj"+pad(i),mkOp({id:"tj"+pad(i),nombre:x[0],contrato:x[1],proceso:x[2],turno:x[3]})));
   else{const m=new Map(SEMILLA.ops.map(x=>[norm(x[0]),x]));S.ops.forEach(o=>{const x=m.get(norm(o.nombre));if(x&&!o.turno&&x[1]===o.contrato)o.turno=mkOp({turno:x[3]}).turno})}
-  if(!S.jefes.size)SEMILLA.jefes.forEach((x,i)=>S.jefes.set("jf"+pad(i),mkJefe({id:"jf"+pad(i),nombre:x[0],contrato:x[1],turno:x[2]})));
+  if(!S.jefesLeg.size)SEMILLA.jefes.forEach((x,i)=>S.jefesLeg.set("jf"+pad(i),mkJefe({id:"jf"+pad(i),nombre:x[0],contrato:x[1],turno:x[2]})));
   if(!Object.keys(S.cfg.anclas).length)S.cfg=mkCfg({anclas:SEMILLA.anclas});
   if(!S.jd.nombres.length&&SEMILLA.jd)S.jd=mkJd(SEMILLA.jd);
 }
@@ -1384,9 +1411,9 @@ function sbDb(sb){
   const snap=rows=>({docs:rows.map(r=>({id:r.id,data:()=>r.d})),metadata:{fromCache:false}});
   const cargas={
     async operadores(){
-      const {data,error}=await sb.from("plan_operadores_v").select("id,nombre,contrato,proceso,turno,foco,ejemplo,dias_tarja,fechas,programado_el,rut,ccosto,rol,estados,nota").limit(5000);
+      const {data,error}=await sb.from("plan_operadores_v").select("id,nombre,contrato,proceso,turno,foco,ejemplo,dias_tarja,fechas,programado_el,rut,ccosto,rol,estados,nota,inicio52").limit(5000);
       if(error)throw errSb(error);
-      return data.map(r=>({id:r.id,d:{rol:r.rol||"operador",rut:r.rut||"",ccosto:r.ccosto||"",nombre:r.nombre,contrato:r.contrato,proceso:r.proceso,turno:r.turno||"",foco:!!r.foco,ejemplo:!!r.ejemplo,fechas:r.fechas||[],cr:r.programado_el||{},tr:r.dias_tarja||{},est:r.estados||{},nota:r.nota||""}}));
+      return data.map(r=>({id:r.id,d:{rol:r.rol||"operador",rut:r.rut||"",ccosto:r.ccosto||"",nombre:r.nombre,contrato:r.contrato,proceso:r.proceso,turno:r.turno||"",foco:!!r.foco,ejemplo:!!r.ejemplo,fechas:r.fechas||[],cr:r.programado_el||{},tr:r.dias_tarja||{},est:r.estados||{},nota:r.nota||"",i52:r.inicio52||""}}));
     },
     async jefes(){
       const {data,error}=await sb.from("plan_jefes").select("id,nombre,contrato,turno").limit(1000);
@@ -1543,7 +1570,7 @@ function conectar(){
     clearTimeout(t);if($("aviso").textContent.startsWith("Todavía"))aviso(avisoNivel());
     {const all=fusion(COL,s,new Map([...S.ops,...S.pers,...S.inac]),mkOp);S.ops=new Map();S.pers=new Map();S.inac=new Map();all.forEach(o=>ubicar(o))}S.cargado=true;if(!pumping)saveOk();renderSuave()},
     e=>{clearTimeout(t);S.cargado=true;setSave("err","No se pudo leer la programación");render()});
-  db.collection(COLJ).limit(300).onSnapshot(s=>{S.jefes=fusion(COLJ,s,S.jefes,mkJefe);renderSuave()},()=>{});
+  db.collection(COLJ).limit(300).onSnapshot(s=>{S.jefesLeg=fusion(COLJ,s,S.jefesLeg,mkJefe);renderSuave()},()=>{});
   db.collection("config").doc("turnos").onSnapshot(s=>{
     if(dirty.has("config/turnos")||writing==="config/turnos")return;
     let d=null;try{d=s.data()}catch(e){}
@@ -1672,13 +1699,13 @@ function diaOp(op,iso,sinPlan){
   const t=op.tr||{},cov=S.jd.d[op.contrato]||{},hay=Object.keys(t).length>0;
   if(t[iso])return {on:true,n:t[iso]==="N",real:true};
   if(hay&&cov[iso])return {on:false,n:false,real:true};
-  {const es=op.est&&op.est[iso];if(es)return {on:false,n:false,real:false,ex:es,est:es}}
+  {const es=op.est&&op.est[iso];if(es){if(es==="T")return {on:true,n:false,real:false,ex:"T",est:"T"};if(es.startsWith("A:"))return {on:false,n:false,real:false,ex:"A",est:"A",apoyo:es.slice(2)};return {on:false,n:false,real:false,ex:es,est:es}}}
   if(!sinPlan){const p=tpVigente(op.contrato,iso);
     if(p){const cu=cuadDe(p,op.id),ex=p.exO[op.id]&&p.exO[op.id][iso];
       if(ex)return {on:ex==="T"||ex==="D"||ex==="N",n:ex==="N"||(ex==="T"&&!!(cu&&cu.noche)),real:false,ex};
       if(cu)return {on:cuadTrabaja(p,cu,iso),n:cu.noche,real:false,plan:true};
-      if(p.modo==="planilla")return {on:false,n:false,real:false,plan:true}}}
-  if(op.turno==="5x2"){const w=dow(iso);return {on:w!==0&&w!==6,n:false,real:false}}
+      if(p.modo==="planilla"&&p.exO[op.id]&&Object.keys(p.exO[op.id]).length)return {on:false,n:false,real:false,plan:true}}}
+  if(op.turno==="5x2")return {on:trab52(op.i52,iso),n:false,real:false};
   if(hay){
     for(const sg of [-1,1]){let si=0,obs=0,nn=0;
       for(let k=1;k<=3;k++){const d=addDays(iso,sg*10*k);if(t[d]){si++;obs++;if(t[d]==="N")nn++}else if(cov[d])obs++}
@@ -1695,7 +1722,7 @@ function jefeDia(c,iso,sinMan){
   const pv=tpVigente(c,iso);
   if(mm[iso]&&!sinMan&&!pv)return {n:nom(mm[iso]),real:true,o:"man"};
   if(m[iso])return {n:nom(m[iso]),real:true,o:"tarja"};
-  if(pv){let tj;if(sinMan){const l=tpJefesBase(pv,iso);tj=l.length||pv.modo==="planilla"?l:null}else tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"}}
+  if(pv){let tj;if(sinMan){const l=tpJefesBase(pv,iso);tj=l.length?l:null}else tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"}}
   if(S.jd.proy[c]!=="habitual"){
     const v=d=>(mm[d]&&mm[d].length?mm[d]:null)||m[d];
     for(let k=1;k<=9;k++){const x=v(addDays(iso,-10*k));if(x)return {n:nom(x),real:false,o:"proy"}}
@@ -1713,8 +1740,34 @@ function statsJd(){
 }
 
 /* ---------- render ---------- */
+function nomJefe(o){
+  const c0=corto(o.nombre),cand=new Set([...S.jefesLeg.values()].map(j=>j.nombre).concat(S.jd.nombres));
+  S.tp.forEach(p=>{p.cuad.forEach(cu=>cu.jefes.forEach(n=>cand.add(n)));Object.values(p.exJ).forEach(l=>l.forEach(n=>cand.add(n)))});
+  return [...cand].find(n=>norm(n)===norm(c0))||[...cand].find(n=>nomCalza(n,o))||c0;
+}
+function derivarJefes(){
+  const m=new Map();
+  S.pers.forEach(o=>{if(o.rol!=="jefe_faena"||o.contrato===C_PA||o.contrato===C_IN)return;
+    m.set(o.id,{id:o.id,nombre:nomJefe(o),contrato:o.contrato,turno:o.turno==="A"||o.turno==="B"?o.turno:"",_o:o})});
+  S.jefes=m;
+}
+/* busca a un jefe de faena en Dotación por nombre (incluye la banca) */
+function jefeDot(n){
+  const l=[...S.pers.values()].filter(o=>o.rol==="jefe_faena"&&o.contrato!==C_IN);
+  return l.find(o=>norm(corto(o.nombre))===norm(n))||l.find(o=>nomCalza(n,o))||null;
+}
+/* deja a un jefe en el contrato c según Dotación: si está en la banca o es nuevo, queda en c; si está en otro contrato, solo se mueve con mover=true */
+function asegurarJefe(n,c,mover){
+  let o=jefeDot(n);
+  if(!S.canWrite)return o?{o,acc:o.contrato===c?"ya":"apoyo"}:{o:{nombre:n,contrato:"",id:""},acc:"externo"};
+  if(o){if(o.contrato===c)return {o,acc:"ya"};
+    if(o.contrato===C_PA||mover){const de=o.contrato;o.contrato=c;ubicar(o);persist(o.id);return {o,acc:"movido",de}}
+    return {o,acc:"apoyo"}}
+  o=mkOp({id:nuevoId("nm"),nombre:String(n).toUpperCase(),contrato:c,proceso:"sin",rol:"jefe_faena",turno:""});ubicar(o);persist(o.id);
+  return {o,acc:"nuevo"};
+}
 function render(){
-  calcCortos();CTL.length=0;
+  derivarJefes();calcCortos();CTL.length=0;
   if(S.view==="acc"&&S.nivel!=="admin")S.view="cal";
   ["cal","ops","dot","tur","ind","acc"].forEach(v=>{$("v-"+v).hidden=S.view!==v;$("tab-"+v).setAttribute("aria-selected",S.view===v)});
   document.body.classList.toggle("ro",!S.canWrite);if(S.view!=="dot"&&S.dot.sel.size){S.dot.sel.clear()}if(S.view!=="dot"&&S.dot.ficha)cerrarFicha(true);$("dot-sel").hidden=S.view!=="dot"||!S.dot.sel.size;
@@ -1785,7 +1838,8 @@ function filasJefes(c,dias){
     const cel=dias.map((d,i)=>{const x=info[i],k=x.n.findIndex(n=>norm(n)===norm(nombre)),w=dow(d);if(k===0)nd++;
       const est=k===0?"a cargo":k>0?"de apoyo":"no está";
       return `<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${esCambio(c,d)?" cb":""}"><button class="jc${k===0?" pri":k>0?" apo":""}${k>=0?" o-"+x.o:""}" data-i="${i}" data-d="${d}" aria-pressed="${k===0}" aria-label="${esc(nombre)}, ${corta(d)}: ${est}${k>=0?(x.o==="man"?", editado a mano":x.o==="tarja"?", según la tarja":", proyectado"):""}"${dis}></button></td>`}).join("");
-    const chip=j?`<button type="button" class="jt${j.turno?" t"+j.turno:""}" data-jid="${j.id}" title="Turno habitual: ${j.turno?"turno "+j.turno:"apoyo o reemplazo"}. Toca para cambiarlo."${dis}>${j.turno||"–"}</button>`:"";
+    const jd0=j?null:jefeDot(nombre);
+    const chip=j?`<button type="button" class="jt${j.turno?" t"+j.turno:""}" data-jid="${j.id}" title="Turno habitual: ${j.turno?"turno "+j.turno:"apoyo o reemplazo"}. Toca para cambiarlo."${dis}>${j.turno||"–"}</button>`:`<span class="jap" title="${jd0?(jd0.contrato===C_PA?"En Dotación está en la banca, sin contrato":"En Dotación es de "+esc(jd0.contrato)):"No está en Dotación"}">${jd0?(jd0.contrato===C_PA?"banca":"de "+esc(jd0.contrato)):"apoyo"}</span>`;
     h+=`<tr class="jf" data-jc="${esc(c)}" data-jn="${esc(nombre)}"><th scope="row"><div class="jfh"><button type="button" class="jfn" data-jfn="1" title="${esc(nombre)}: más opciones">${esc(nombre)}</button>${chip}<span class="ct" title="Días a cargo en el período">${nd}</span></div></th>${cel}</tr>`;
   });
   if(S.canWrite)h+=`<tr class="jfadd"><th scope="row"><button type="button" class="btn link" data-jadd="${esc(c)}">+ Agregar jefe de faena a ${esc(c)}</button></th><td colspan="${dias.length}"></td></tr>`;
@@ -1875,7 +1929,16 @@ function renderCal(){
       const p=PROCESOS[PIDX[o.proceso]];
       h+=`<tr class="p-${o.proceso}" data-row="${o.id}"><th scope="row"><button class="opb" data-op="${o.id}" title="${esc(titulo(o.nombre))} (${p.n}${turnoEf(o)?", "+nomT(turnoEf(o)).toLowerCase():""})"><span class="pr">${p.l}</span><span class="nm">${esc(nomOp(o))}</span>${o.foco?'<span class="fc">Foco</span>':""}${turnoEf(o)?`<span class="tu">${turnoEf(o)}</span>`:""}<span class="ct">${o._n}</span></button></th>`;
       for(const d of dias){const w=dow(d),st=diaOp(o,d);
-        h+=`<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${d<HOY?" past":""}${st.on?"":" off"}${st.on&&st.n?" noc":""}"><button class="c" data-o="${o.id}" data-d="${d}" aria-pressed="${o.set.has(d)}" aria-label="${esc(nomOp(o))}, ${corta(d)}${st.on?(st.n?", turno noche":""):", no trabaja"}"></button></td>`}
+        h+=`<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${d<HOY?" past":""}${st.on?"":" off"}${st.on&&st.n?" noc":""}${st.apoyo?" apo":""}"${st.apoyo?` title="Apoyo en ${esc(st.apoyo)}"`:""}><button class="c" data-o="${o.id}" data-d="${d}" aria-pressed="${o.set.has(d)}" aria-label="${esc(nomOp(o))}, ${corta(d)}${st.apoyo?", de apoyo en "+esc(st.apoyo):st.on?(st.n?", turno noche":""):", no trabaja"}">${st.apoyo?`<small class="apt">${esc(st.apoyo)}</small>`:""}</button></td>`}
+      h+="</tr>";
+    });
+    // operadores de otros contratos que vienen de apoyo en estos días
+    [...S.ops.values()].filter(o=>o.contrato!==c&&dias.some(d=>apoyoDe(o,d)===c)).sort((x,y)=>PIDX[x.proceso]-PIDX[y.proceso]||nomOp(x).localeCompare(nomOp(y),"es")).forEach(o=>{
+      const p=PROCESOS[PIDX[o.proceso]],nd=dias.filter(d=>apoyoDe(o,d)===c).length;
+      h+=`<tr class="p-${o.proceso} visita" data-row="v-${o.id}"><th scope="row"><button class="opb" data-op="${o.id}" title="${esc(titulo(o.nombre))}: de apoyo desde ${esc(o.contrato)}"><span class="pr">${p.l}</span><span class="nm">${esc(nomOp(o))}</span><span class="vt">Apoyo · ${esc(o.contrato)}</span><span class="ct">${nd}</span></button></th>`;
+      for(const d of dias){const w=dow(d),aqui=apoyoDe(o,d)===c;
+        h+=aqui?`<td class="d${w===0||w===6?" we":""}${d===HOY?" hoy":""}${d<HOY?" past":""}"><button class="c cv" data-o="${o.id}" data-d="${d}" data-cv="${esc(c)}" aria-pressed="${o.set.has(d)}" aria-label="${esc(nomOp(o))}, ${corta(d)}, de apoyo en ${esc(c)}"></button></td>`
+          :`<td class="d off fuera${w===0||w===6?" we":""}${d===HOY?" hoy":""}"></td>`}
       h+="</tr>";
     });
   });
@@ -1991,13 +2054,13 @@ function renderTur(){
   const js=[...S.jefes.values()].sort((x,y)=>{const ia=cs.indexOf(x.contrato),ib=cs.indexOf(y.contrato);return ia-ib||(x.turno||"Z").localeCompare(y.turno||"Z")||x.nombre.localeCompare(y.nombre,"es")});
   $("jef-tit").textContent=pl(js.length,"jefe de faena","jefes de faena");
   const sj=statsJd();
-  $("jef-t").innerHTML=!js.length?`<p class="h" style="margin:8px 0 0">Aún no hay jefes de faena. Súbelos desde la tarja o agrégalos arriba.</p>`:
+  $("jef-t").innerHTML=!js.length?`<p class="h" style="margin:8px 0 0">Aún no hay jefes de faena con contrato en Dotación. Agrégalos arriba o desde la pestaña Dotación.</p>`:
     `<table class="ops" data-keep style="min-width:640px"><thead><tr><th>Nombre</th><th>Contrato</th><th>Turno habitual</th><th>Días como jefe en la tarja</th><th></th></tr></thead><tbody>`+
-    js.map(j=>`<tr data-jid="${j.id}"><td><input type="text" data-k="nombre" value="${esc(j.nombre)}" aria-label="Nombre"${dis}></td>
+    js.map(j=>`<tr data-jid="${j.id}"><td><strong>${esc(j.nombre)}</strong><small style="display:block;color:var(--muted)">${esc(titulo(j._o.nombre))}</small></td>
       <td><select data-k="contrato" aria-label="Contrato"${dis}>${cs.map(c=>`<option${c===j.contrato?" selected":""}>${esc(c)}</option>`).join("")}</select></td>
       <td><select data-k="turno" aria-label="Turno"${dis}><option value="A"${j.turno==="A"?" selected":""}>Turno A</option><option value="B"${j.turno==="B"?" selected":""}>Turno B</option><option value=""${j.turno===""?" selected":""}>Apoyo o reemplazo</option></select></td>
       <td class="n">${(()=>{const e=sj.get(norm(j.nombre)+"|"+j.contrato);return e?`${e.dias}${e.apoyo?" (+"+e.apoyo+" de apoyo)":""}, último el ${corta(e.ult)}`:"Sin días en la tarja"})()}</td>
-      <td><button class="btn link danger" data-jdel="${j.id}"${dis}>Eliminar</button></td></tr>`).join("")+`</tbody></table>`;
+      <td><button class="btn link danger" data-jdel="${j.id}"${dis} title="Lo deja en la banca de Dotación, sin contrato">Quitar del contrato</button></td></tr>`).join("")+`</tbody></table><p class="h" style="margin:8px 0 0">Esta lista es la misma de Dotación: si cambias el contrato o el turno aquí, cambia allá, y al revés.</p>`;
 }
 
 /* ---------- eventos: calendario ---------- */
@@ -2011,16 +2074,17 @@ $("grid").addEventListener("click",e=>{
     const op=per(c.dataset.o),d=c.dataset.d;if(!op)return;
     const on=!op.set.has(d);
     setFechas(op,on?[...op.fechas,d]:op.fechas.filter(f=>f!==d));
-    c.setAttribute("aria-pressed",on);persist(op.id);
-    const avisos=[];
-    if(on&&!enTurno(op,d))avisos.push(`el ${corta(d)} ${nomOp(op)} no trabaja${diaOp(op,d).real?" (según la tarja)":" según su turno"}`);
-    if(on){const r=runsJF(op.contrato,d,d)[0];if(r&&r.alto)avisos.push(`${r.j||"el jefe de ese día"} queda con ${r.tot} controles en su turno (máximo ${r.max})`)}
+    document.querySelectorAll(`#grid .c[data-o="${CSS.escape(op.id)}"][data-d="${d}"]`).forEach(x=>x.setAttribute("aria-pressed",on));persist(op.id);
+    const avisos=[],ap=apoyoDe(op,d);
+    if(on&&ap&&!c.dataset.cv)avisos.push(`el ${corta(d)} ${nomOp(op)} está de apoyo en ${ap}: el control lo hará el jefe de ${ap}`);
+    else if(on&&!ap&&!enTurno(op,d))avisos.push(`el ${corta(d)} ${nomOp(op)} no trabaja${diaOp(op,d).real?" (según la tarja)":" según su turno"}`);
+    if(on){const r=runsJF(ctrDia(op,d),d,d)[0];if(r&&r.alto)avisos.push(`${r.j||"el jefe de ese día"} queda con ${r.tot} controles en su turno (máximo ${r.max})`)}
     if(avisos.length)toast("Ojo: "+avisos.join(", y ")+".");
     refrescarCtl(op.contrato);
     const dias=rango(),row=c.closest("tr"),ct=row.querySelector(".ct");
     if(ct)ct.textContent=enRango(op,dias[0],dias[dias.length-1]);
     const th=document.querySelector(`[data-t="${d}"]`);
-    if(th){const n=document.querySelectorAll(`.c[data-d="${d}"][aria-pressed="true"]`).length;th.textContent=n||"·";th.classList.toggle("cero",!n)}
+    if(th){const n=document.querySelectorAll(`.c:not(.cv)[data-d="${d}"][aria-pressed="true"]`).length;th.textContent=n||"·";th.classList.toggle("cero",!n)}
     clearTimeout(renderEstado.t);renderEstado.t=setTimeout(()=>{renderEstado(null,rango());renderCob(rango())},250);
     return;
   }
@@ -2324,7 +2388,7 @@ function cambiarJefes(fn,msg,dias){
 $("dj-ok").addEventListener("click",()=>{
   const a=$("dj-a").value,b=$("dj-b").value,j1=valJefe("dj-1","dj-o1"),j2=valJefe("dj-2","dj-o2");if(!j1||!esISO(a)||!esISO(b)||b<a)return;
   const c=djSel.c,l=[idxNombre(j1)];if(j2&&norm(j2)!==norm(j1))l.push(idxNombre(j2));
-  if(![...S.jefes.values()].some(x=>norm(x.nombre)===norm(j1)&&x.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:j1,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}
+  if(!jefeDot(j1))asegurarJefe(j1,c);
   cambiarJefes(m=>{for(let d=a;d<=b;d=addDays(d,1))m[d]=l.slice()},`${j1} quedó a cargo de ${c} del ${corta(a)} al ${corta(b)}`,rangoDias(a,b));
 });
 $("dj-clr").addEventListener("click",()=>{
@@ -2353,7 +2417,7 @@ function pintarJefe(c,J,dias,modo,apoyo){
     if(ig(nu,base))delete m[d];else m[d]=nu.map(n=>eq(n)?iJ:idxNombre(n));
   }),dias.length?`${J}: ${modo==="set"?(apoyo?"de apoyo":"a cargo"):(apoyo?"sin apoyo":"fuera")} en ${c} ${dias.length===1?"el "+corta(dias[0]):"del "+corta(dias[0])+" al "+corta(dias[dias.length-1])}`:"",dias);
   if(dias.map(d=>jefeDia(c,d).n.join("|")).join(";")===antes)toast(apoyo?`Sin cambios: ${J} ya está a cargo esos días. Para dejarlo de apoyo, marca primero a quien queda a cargo.`:"Sin cambios.");
-  if(!apoyo&&modo==="set"&&![...S.jefes.values()].some(x=>eq(x.nombre)&&x.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:J,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ);render()}
+  if(!apoyo&&modo==="set"&&!jefeDot(J)){asegurarJefe(J,c);render()}
 }
 function marcarArr(){
   if(!arrJ)return;const a=Math.min(arrJ.i0,arrJ.i1),b=Math.max(arrJ.i0,arrJ.i1);
@@ -2381,14 +2445,12 @@ document.addEventListener("pointercancel",()=>finArr(true));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")finArr(true)});
 function clicJefes(e){
   const t=e.target.closest("button.jt[data-jid]");
-  if(t){if(!S.canWrite)return true;const j=S.jefes.get(t.dataset.jid);if(j){j.turno=j.turno==="A"?"B":j.turno==="B"?"":"A";persist(j.id,false,COLJ);render();toast(`${j.nombre}: turno habitual ${j.turno?"“"+j.turno+"”":"apoyo o reemplazo"}`)}return true}
+  if(t){if(!S.canWrite)return true;const j=S.jefes.get(t.dataset.jid);if(j&&j._o){const o=j._o;o.turno=o.turno==="A"?"B":o.turno==="B"?"":"A";persist(o.id);render();toast(`${j.nombre}: turno habitual ${o.turno?"“"+o.turno+"”":"apoyo o reemplazo"}`)}return true}
   const n=e.target.closest("button.jfn");
   if(n){const tr=n.closest("tr.jf"),dias=rango(),a=dias[0]<HOY&&HOY<=dias[dias.length-1]?HOY:dias[0];abrirJefe(tr.dataset.jc,a,addDays(a,4));
     if(S.canWrite){const v=[...$("dj-1").options].find(o=>norm(o.value)===norm(tr.dataset.jn));if(v){$("dj-1").value=v.value;prevJefe()}}return true}
   const ad=e.target.closest("[data-jadd]");
-  if(ad){if(!S.canWrite)return true;const c=ad.dataset.jadd,nom=titulo(prompt(`Nombre y apellido del jefe de faena para ${c}:`)||"");if(!nom)return true;
-    if([...S.jefes.values()].some(x=>norm(x.nombre)===norm(nom)&&x.contrato===c)){toast(nom+" ya está en "+c);return true}
-    const nj=mkJefe({id:nuevoId("jf"),nombre:nom,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ);render();toast(`${nom} agregado a ${c}. Ahora marca sus días en su fila.`);return true}
+  if(ad){if(!S.canWrite)return true;elegirJefe(ad.dataset.jadd);return true}
   return false;
 }
 $("tur-cal").addEventListener("click",e=>{clicJefes(e)});
@@ -2403,21 +2465,22 @@ $("tur-rot").addEventListener("change",e=>{
 });
 $("b-jadd").addEventListener("click",()=>{
   const nombre=titulo($("j-nombre").value);if(!nombre){$("j-nombre").focus();return}
-  const contrato=$("j-contrato").value;
-  if([...S.jefes.values()].some(j=>norm(j.nombre)===norm(nombre)&&j.contrato===contrato)){toast("Ese jefe de faena ya está en el contrato "+contrato);return}
-  const j=mkJefe({id:nuevoId("jf"),nombre,contrato,turno:$("j-turno").value});S.jefes.set(j.id,j);persist(j.id,false,COLJ);
-  $("j-nombre").value="";render();toast("Jefe de faena agregado");
+  const contrato=$("j-contrato").value,r=asegurarJefe(nombre,contrato,true);
+  if(r.acc==="ya"&&r.o.turno===$("j-turno").value){toast("Ese jefe de faena ya está en el contrato "+contrato);return}
+  r.o.turno=$("j-turno").value;persist(r.o.id);
+  $("j-nombre").value="";render();toast(r.acc==="nuevo"?`${nombre} agregado a ${contrato} (también queda en Dotación)`:r.acc==="movido"?`${titulo(corto(r.o.nombre))} pasó de ${nomGrupo(r.de)} a ${contrato}`:"Turno actualizado");
 });
 $("j-nombre").addEventListener("keydown",e=>{if(e.key==="Enter")$("b-jadd").click()});
 $("jef-t").addEventListener("change",e=>{
   const tr=e.target.closest("tr[data-jid]"),k=e.target.dataset.k;if(!tr||!k||!S.canWrite)return;
-  const j=S.jefes.get(tr.dataset.jid);if(!j)return;
-  if(k==="nombre"){const v=e.target.value.trim();if(!v){e.target.value=j.nombre;return}j.nombre=v}else j[k]=e.target.value;
-  persist(j.id,false,COLJ);
+  const j=S.jefes.get(tr.dataset.jid);if(!j||!j._o)return;const o=j._o;
+  if(k==="contrato"){const de=o.contrato;o.contrato=e.target.value;ubicar(o);persist(o.id);render();toast(`${j.nombre} pasó de ${de} a ${o.contrato}`);return}
+  if(k==="turno"){o.turno=e.target.value;persist(o.id);render()}
 });
 $("jef-t").addEventListener("click",e=>{
   const b=e.target.closest("[data-jdel]");if(!b||!S.canWrite)return;
-  S.jefes.delete(b.dataset.jdel);persist(b.dataset.jdel,true,COLJ);renderTur();toast("Jefe de faena eliminado");
+  const j=S.jefes.get(b.dataset.jdel);if(!j||!j._o)return;const o=j._o,de=o.contrato;o.contrato=C_PA;ubicar(o);persist(o.id);render();
+  toast(`${j.nombre} quedó en la banca de Dotación`,()=>{o.contrato=de;ubicar(o);persist(o.id);render()});
 });
 
 /* ---------- lectura de la tarja: operadores, turnos y jefes ---------- */
@@ -2507,8 +2570,8 @@ function abrirTarja(res){
   const ops=res.ops.map(t=>{const ex=porNombre.get(norm(t.nombre));
     return {...t,ex,estado:!ex?"nuevo":(ex.contrato===t.contrato&&ex.proceso===t.proceso&&(ex.turno===t.turno||!t.turno)?"igual":"cambia")}})
     .sort((x,y)=>ordC(x.contrato,y.contrato)||(PIDX[x.proceso]-PIDX[y.proceso])||x.nombre.localeCompare(y.nombre,"es"));
-  const jefes=res.jefes.map(t=>{const ex=[...S.jefes.values()].find(j=>norm(j.nombre)===norm(t.nombre)&&j.contrato===t.contrato);
-    return {...t,ex,estado:!ex?"nuevo":(ex.turno===t.turno||!t.turno?"igual":"cambia")}})
+  const jefes=res.jefes.map(t=>{const o=jefeDot(t.nombre),ex=o?{id:o.id,contrato:o.contrato,turno:o.turno}:null;
+    return {...t,ex,estado:!ex?"nuevo":ex.contrato!==t.contrato&&ex.contrato!==C_PA?"apoyo":(ex.turno===t.turno||!t.turno?"igual":"cambia")}})
     .sort((x,y)=>ordC(x.contrato,y.contrato)||(x.turno||"Z").localeCompare(y.turno||"Z")||y.dias-x.dias);
   tjPlan={ops,jefes,anclas:res.anclas,porDia:res.porDia,min:res.min,max:res.max};
   const nd=Object.values(res.porDia).reduce((s,m)=>s+Object.keys(m).length,0);
@@ -2528,8 +2591,8 @@ function abrirTarja(res){
       return `<tr class="p-${t.proceso}"><td class="pc"></td><td><input type="checkbox" data-i="${i}" aria-label="Traer a ${esc(t.nombre)}"${t.estado==="igual"?" disabled":" checked"}></td>
        <td><strong>${esc(corto(t.nombre))}</strong><small>${esc(titulo(t.nombre))}</small>${t.otros.length?`<small>También trabajó en: ${esc(t.otros.join(", "))}</small>`:""}</td><td>${esc(t.contrato)}</td><td>${p.n}</td><td>${nomT(t.turno)}</td><td>${t.dias}${t.ult?`<small>último: ${corta(t.ult)}</small>`:""}</td><td>${est}</td></tr>`}).join("")+`</tbody></table>`;
   $("tj-j").innerHTML=jefes.length?`<table><thead><tr><th></th><th>Jefe de faena</th><th>Contrato</th><th>Turno habitual</th><th>Días como jefe</th><th>Estado</th></tr></thead><tbody>`+
-    jefes.map((t,i)=>`<tr><td><input type="checkbox" data-i="${i}" aria-label="Traer a ${esc(t.nombre)}"${t.estado==="igual"?" disabled":" checked"}></td><td>${esc(t.nombre)}</td><td>${esc(t.contrato)}</td><td>${t.turno?"Turno "+t.turno:"Apoyo o reemplazo"}</td><td>${t.dias}</td>
-      <td>${t.estado==="nuevo"?"Nuevo":t.estado==="igual"?'<span class="ya">Ya está igual</span>':'<span class="cam">Cambia de turno</span>'}</td></tr>`).join("")+`</tbody></table>`
+    jefes.map((t,i)=>`<tr><td><input type="checkbox" data-i="${i}" aria-label="Traer a ${esc(t.nombre)}"${t.estado==="igual"||t.estado==="apoyo"?" disabled":" checked"}></td><td>${esc(t.nombre)}</td><td>${esc(t.contrato)}</td><td>${t.turno?"Turno "+t.turno:"Apoyo o reemplazo"}</td><td>${t.dias}</td>
+      <td>${t.estado==="nuevo"?"Nuevo (se agrega a Dotación)":t.estado==="igual"?'<span class="ya">Ya está igual</span>':t.estado==="apoyo"?`<span class="ya">En Dotación es de ${esc(t.ex.contrato)}: se verá de apoyo</span>`:'<span class="cam">Cambia de turno</span>'}</td></tr>`).join("")+`</tbody></table>`
     :`<p class="h" style="padding:10px;margin:0">La tarja no trae la columna USUARIO, así que no se pueden leer los jefes de faena.</p>`;
   prevTarja();$("d-tj").showModal();
 }
@@ -2555,9 +2618,7 @@ $("tj-ok").addEventListener("click",()=>{
     if(ex){ex.contrato=t.contrato;ex.proceso=t.proceso;if(t.turno)ex.turno=t.turno;persist(ex.id);ac++}
     else{guardarOp(mkOp({id:nuevoId(),nombre:t.nombre,contrato:t.contrato,proceso:t.proceso,turno:t.turno,tr:$("tj-jd").checked?t.tr:{}}));nu++}});
   document.querySelectorAll("#tj-j input:checked").forEach(c=>{const t=tjPlan.jefes[+c.dataset.i];if(!t)return;
-    const ex=t.ex&&S.jefes.get(t.ex.id);
-    if(ex){ex.turno=t.turno;persist(ex.id,false,COLJ)}
-    else{const j=mkJefe({id:nuevoId("jf"),nombre:t.nombre,contrato:t.contrato,turno:t.turno});S.jefes.set(j.id,j);persist(j.id,false,COLJ)}nj++});
+    const r=asegurarJefe(t.nombre,t.contrato);if(r.acc!=="apoyo"&&t.turno){r.o.turno=t.turno;persist(r.o.id)}nj++});
   if($("tj-anc").checked&&Object.keys(tjPlan.anclas).length){for(const c in tjPlan.anclas)S.cfg.anclas[c]=tjPlan.anclas[c].ancla;persistCfg()}
   if($("tj-jd").checked&&tjPlan.min){
     const lim=addDays(tjPlan.max,-180),pt=new Map(tjPlan.ops.map(t=>[norm(t.nombre),t.tr]));
@@ -2640,7 +2701,7 @@ function calcInd(){
   prog.forEach(x=>{const r=(porOp.get(x.o.id)||[]).find(r=>!r.usado&&r.f===x.f);if(r){r.usado=true;x.ok=true;x.dia=true;x.r=r;r.x=x}});
   prog.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0).forEach(x=>{if(x.ok)return;const [a,b]=ventana(x.o,x.f),r=(porOp.get(x.o.id)||[]).find(r=>!r.usado&&r.f>=a&&r.f<=b);if(r){r.usado=true;x.ok=true;x.desp=r.f>x.f;x.r=r;r.x=x}});
   const mj=buscador([...S.jefes.values(),...S.jd.nombres.map(n=>({nombre:n}))]);
-  prog.forEach(x=>{x.jn=jefePrincipal(x.o.contrato,x.f)||"Sin jefe asignado"});
+  prog.forEach(x=>{x.jn=jefePrincipal(ctrDia(x.o,x.f),x.f)||"Sin jefe asignado"});
   regs.forEach(r=>{const j=mj(r.j);r.jn=j?j.nombre:(r.j?corto(r.j):"Sin registrar en la base")});
   const jefes=[...new Set([...prog.map(x=>x.jn),...regs.map(r=>r.jn)])].sort((a,b)=>a.localeCompare(b,"es"));
   if(F.jefe!=="*"&&!jefes.includes(F.jefe))F.jefe="*";
@@ -3044,12 +3105,12 @@ $("png-x").addEventListener("click",()=>$("d-png").close());
 $("png-ok").addEventListener("click",()=>{if(pngBlob)guardarArchivo(pngNombre(),pngBlob)});
 
 /* ---------- planificación de turnos por contrato (supervisores) ---------- */
-const CICLOS=[["A","5x5 · Turno A"],["B","5x5 · Turno B"],["5x2","5x2 · lunes a viernes"],["todos","Todos los días"]];
-const EXC={T:{l:"Trabaja día extra",c:"+",cls:"bT"},L:{l:"Licencia",c:"L",cls:"bL"},V:{l:"Vacaciones",c:"V",cls:"bV"},X:{l:"Libre o permiso",c:"–",cls:"bX"},D:{l:"Trabaja de día",c:"",cls:"bD"},N:{l:"Trabaja de noche",c:"N",cls:"bN"}};
+const CICLOS=[["A","5x5 · Turno A"],["B","5x5 · Turno B"],["5x2","5x2"],["todos","Todos los días"]];
+const EXC={A:{l:"Apoyo en otro contrato",c:"→",cls:"bA"},T:{l:"Trabaja día extra",c:"+",cls:"bT"},L:{l:"Licencia",c:"L",cls:"bL"},V:{l:"Vacaciones",c:"V",cls:"bV"},X:{l:"Libre o permiso",c:"–",cls:"bX"},D:{l:"Trabaja de día",c:"",cls:"bD"},N:{l:"Trabaja de noche",c:"N",cls:"bN"}};
 const BR_C=["T","L","V","X"];
 function mkTP(o){
   const cuad=(Array.isArray(o.cuad)?o.cuad:[]).map((x,i)=>({id:String(x.id||"cq"+i),nombre:String(x.nombre||"Cuadrilla").slice(0,40),
-    ciclo:["A","B","5x2","todos"].includes(x.ciclo)?x.ciclo:"A",noche:!!x.noche,
+    ciclo:["A","B","5x2","todos"].includes(x.ciclo)?x.ciclo:"A",noche:!!x.noche,i52:esISO(x.i52)?x.i52:"",
     jefes:[...new Set((Array.isArray(x.jefes)?x.jefes:[]).map(v=>String(v).trim()).filter(Boolean))],
     ops:[...new Set((Array.isArray(x.ops)?x.ops:[]).map(String))]}));
   const exJ={};if(o.exJ&&typeof o.exJ==="object")for(const f in o.exJ)if(esISO(f)&&Array.isArray(o.exJ[f]))exJ[f]=o.exJ[f].map(String);
@@ -3057,14 +3118,15 @@ function mkTP(o){
     for(const f in m)if(esISO(f)&&EXC[m[f]])r[f]=m[f];if(Object.keys(r).length)exO[id]=r}
   const ausJ={};if(o.ausJ&&typeof o.ausJ==="object")for(const n in o.ausJ){const m=o.ausJ[n];if(!m||typeof m!=="object")continue;const r={};
     for(const f in m)if(esISO(f)&&(m[f]==="L"||m[f]==="V"))r[f]=m[f];if(Object.keys(r).length)ausJ[n]=r}
-  return {id:o.id,ausJ,modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
+  const extraJ=[...new Set((Array.isArray(o.extraJ)?o.extraJ:[]).map(v=>String(v).trim()).filter(Boolean))].slice(0,30);
+  return {id:o.id,extraJ,ausJ,modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
 }
-const bodyTP=p=>({ausJ:p.ausJ||{},modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
+const bodyTP=p=>({extraJ:p.extraJ||[],ausJ:p.ausJ||{},modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
 const tpActivo=p=>!!p&&(p.cuad.length>0||p.modo==="planilla");
 const tpVigente=(c,iso)=>{const p=S.tp.get(c);return tpActivo(p)&&(!p.desde||iso>=p.desde)?p:null};
 const cuadDe=(p,id)=>p.cuad.find(cu=>cu.ops.includes(id));
 function cuadTrabaja(p,cu,iso){
-  if(cu.ciclo==="5x2"){const w=dow(iso);return w!==0&&w!==6}
+  if(cu.ciclo==="5x2")return trab52(cu.i52,iso);
   if(cu.ciclo==="todos")return true;
   return esISO(p.ancla)?turnoCon(p.ancla,iso)===cu.ciclo:true;
 }
@@ -3079,7 +3141,7 @@ function tpJefesBase(p,iso){
   const l=p.cuad.filter(cu=>cu.jefes.length&&cuadTrabaja(p,cu,iso)).sort((a,b)=>(a.noche-b.noche)||(ORDC[a.ciclo]-ORDC[b.ciclo]));
   return [...new Set(l.flatMap(cu=>cu.jefes))].filter(n=>!ausJefe(p,n,iso));
 }
-function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].filter(n=>!ausJefe(p,n,iso));const l=tpJefesBase(p,iso);return l.length||p.modo==="planilla"?l:null}
+function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].filter(n=>!ausJefe(p,n,iso));const l=tpJefesBase(p,iso);return l.length?l:null}
 function turnoEf(o){
   const p=S.tp.get(o.contrato),cu=p&&cuadDe(p,o.id);
   if(!cu)return o.turno||"";
@@ -3090,7 +3152,7 @@ const opsDe=c=>[...S.ops.values(),...[...S.pers.values()].filter(o=>o.rol!=="jef
 function jefesNombres(c,p){
   const s=new Map();[...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>s.set(norm(j.nombre),j.nombre));
   S.pers.forEach(o=>{if(o.rol==="jefe_faena"&&o.contrato===c){const n=nomOp(o);if(!s.has(norm(n)))s.set(norm(n),n)}});
-  if(p)p.cuad.forEach(cu=>cu.jefes.forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)}));
+  if(p){p.cuad.forEach(cu=>cu.jefes.forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)}));(p.extraJ||[]).forEach(n=>{if(!s.has(norm(n)))s.set(norm(n),n)})}
   return [...s.values()].sort((a,b)=>a.localeCompare(b,"es"));
 }
 const iniciales=n=>String(n).split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
@@ -3151,11 +3213,11 @@ function renderTP(){
     const libres=sinC,otros=ops.filter(o=>asig.has(o.id)&&asig.get(o.id)!==cu);
     const optO=(l,lab)=>l.length?`<optgroup label="${lab}">${l.map(o=>`<option value="${o.id}">${esc(PROCESOS[PIDX[o.proceso]].l+" · "+nomOp(o))}${asig.has(o.id)?" ("+esc(asig.get(o.id).nombre)+")":""}</option>`).join("")}</optgroup>`:"";
     h+=`<div class="tpc c${cu.ciclo}${cu.noche?" noche":""}" data-cq="${cu.id}"><header><input type="text" value="${esc(cu.nombre)}" data-cqk="nombre" aria-label="Nombre de la cuadrilla" data-keep${dis}>${S.canTurnos?`<button type="button" class="x" data-delc="${cu.id}" title="Quitar cuadrilla" aria-label="Quitar ${esc(cu.nombre)}">×</button>`:""}</header>
-      <div class="bd"><div class="fl"><label class="f"><span>Tipo de turno</span><select data-cqk="ciclo"${dis}>${CICLOS.map(([v,t])=>`<option value="${v}"${v===cu.ciclo?" selected":""}>${t}</option>`).join("")}</select></label>
+      <div class="bd"><div class="fl"><label class="f"><span>Tipo de turno</span><select data-cqk="ciclo"${dis}>${CICLOS.map(([v,t])=>`<option value="${v}"${v===cu.ciclo?" selected":""}>${t}</option>`).join("")}</select></label>${cu.ciclo==="5x2"?`<label class="f"><span>Primer día del 5x2</span><input type="date" data-cqk="i52" value="${cu.i52||""}" title="${esc(txt52(cu.i52))}"${dis}></label>`:""}
         <div class="seg" role="group" aria-label="Horario"><button type="button" data-noche="0" aria-pressed="${!cu.noche}"${dis}>Día</button><button type="button" data-noche="1" aria-pressed="${cu.noche}"${dis}>Noche</button></div></div>
       <div><div class="tp-lab"><span>Jefe de faena</span>${cu.jefes.length?"":'<span class="tp-warn">Sin jefe</span>'}</div>
         <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}</span>${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
-        ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Nuevo jefe de faena…</option></select>`:""}</div>
+        ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Otro jefe de Dotación…</option></select>`:""}</div>
       <div><div class="tp-lab"><span>Operadores (${cu.ops.length})</span><span class="mix">${mix}</span></div>
         <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=per(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
         ${S.canTurnos?`<select class="add" data-addo="1" aria-label="Agregar operador"><option value="">+ Agregar operador…</option>${optO(libres,"Sin cuadrilla")}${optO(otros,"Mover desde otra cuadrilla")}</select>`:""}</div>
@@ -3207,8 +3269,8 @@ function renderTPGrid(){
     return `<tr class="tpo p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><b>${P.l}</b>${esc(nomOp(o))}</th>`+dias.map(d=>{const w=dow(d),st=diaOp(o,d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(st.est||exs[d]):"";
       const cls=["d","tpd"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
       if(ex&&ex!=="D"&&ex!=="N")cls.push("ex"+ex);else{cls.push(st.on?"on":"off");if(st.on&&st.n)cls.push("noc")}
-      const txt=ex&&ex!=="D"&&ex!=="N"?EXC[ex].c:(st.on&&st.n?"N":""),cc=cu&&!cu.noche?colCiclo(cu):"var(--tA)";
-      const lab=nomOp(o)+", "+corta(d)+": "+(ex?EXC[ex].l:st.on?(st.n?"trabaja de noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":"");
+      const txt=ex==="A"?"→"+(st.apoyo||""):ex&&ex!=="D"&&ex!=="N"?EXC[ex].c:(st.on&&st.n?"N":""),cc=cu&&!cu.noche?colCiclo(cu):"var(--tA)";
+      const lab=nomOp(o)+", "+corta(d)+": "+(ex==="A"?"apoyo en "+st.apoyo:ex?EXC[ex].l:st.on?(st.n?"trabaja de noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":"");
       return `<td class="${cls.join(" ")}" data-tpd="${o.id}" data-d="${d}" style="--cc:${cc}" title="${esc(lab)}"><span>${txt}</span></td>`}).join("")+`</tr>`};
   const ops=opsDe(c),asig=new Set();
   p.cuad.forEach(cu=>{cu.ops.forEach(id=>asig.add(id));
@@ -3309,9 +3371,9 @@ function renderPLGrid(){
       const cel=dias.map((d,i)=>{const st=diaOp(o,d),w=dow(d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(st.est||(p.exO[o.id]||{})[d]):"";
         if(st.on){nd++;if(op)cnt[pp.id][i]++}
         const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
-        if(ex==="L"||ex==="V")cls.push("ex"+ex);else if(ex==="X"&&!st.on){}else if(st.on){cls.push("on");if(st.n)cls.push("noc")}
-        const txt=ex==="L"||ex==="V"?ex:(st.on&&st.n?"N":"");
-        return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(nomOp(o)+", "+corta(d)+": "+(ex==="L"?"licencia":ex==="V"?"vacaciones":st.on?(st.n?"noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":""))}"><span>${txt}</span></td>`}).join("");
+        if(ex==="L"||ex==="V"||ex==="A")cls.push("ex"+ex);else if(ex==="X"&&!st.on){}else if(st.on){cls.push("on");if(st.n)cls.push("noc")}
+        const txt=ex==="L"||ex==="V"?ex:ex==="A"?"→"+st.apoyo:(st.on&&st.n?"N":"");
+        return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(nomOp(o)+", "+corta(d)+": "+(ex==="L"?"licencia":ex==="V"?"vacaciones":ex==="A"?"apoyo en "+st.apoyo:st.on?(st.n?"noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":""))}"><span>${txt}</span></td>`}).join("");
       h+=`<tr class="plr p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><div class="plh"><b>${pp.l}</b><span class="nm">${esc(nomOp(o))}</span>${cu?`<span class="cq" title="Cuadrilla ${esc(cu.nombre)}">${esc(cu.nombre.length>8?cu.nombre.slice(0,7)+"…":cu.nombre)}</span>`:""}<span class="ct" title="Días de turno en el período">${nd}</span>${menu(ri,false)}</div></th>${cel}</tr>`});
   });
   if(ops.some(o=>o.rol==="operador")){
@@ -3361,9 +3423,7 @@ $("tp-body").addEventListener("click",e=>{
     tpEditar(p=>{p.modo=md.dataset.modo;if(p.modo==="cuadrillas"&&!p.cuad.length)p.cuad=[{id:nuevoId("cq"),nombre:"Turno A",ciclo:"A",noche:false,jefes:[],ops:[]},{id:nuevoId("cq"),nombre:"Turno B",ciclo:"B",noche:false,jefes:[],ops:[]}]},
       md.dataset.modo==="planilla"?"Ahora planificas en la planilla":"Ahora planificas por cuadrillas");return}
   const bp=t.closest("[data-brpl]");if(bp){S.plBrush=bp.dataset.brpl;document.querySelectorAll("#tp-body [data-brpl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.brpl===S.plBrush));return}
-  if(t.closest("[data-pladdj]")&&S.canTurnos){const n=titulo(prompt(`Nombre y apellido del jefe de faena de ${c}:`)||"");if(!n)return;
-    if(![...S.jefes.values()].some(j=>norm(j.nombre)===norm(n)&&j.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:n,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}
-    render();toast(`${n} agregado. Marca sus días en su fila.`);return}
+  if(t.closest("[data-pladdj]")&&S.canTurnos){elegirJefe(c,nombre=>{if(!S.tp.get(c))return;tpEditar(p=>{p.extraJ=p.extraJ||[];if(!p.extraJ.some(x=>norm(x)===norm(nombre)))p.extraJ.push(nombre)},`${nombre} agregado a la planilla. Marca sus días en su fila.`)});return}
   if(t.closest("[data-plrep]")&&S.canTurnos){const p=S.tp.get(c);if(!p)return;const L=S.plCiclo,dias=PLD;if(dias.length<=L){toast("Muestra más semanas para poder repetir.");return}
     if(!confirm(`Se copiará lo marcado del ${corta(dias[0])} al ${corta(dias[L-1])} a todos los días siguientes hasta el ${corta(dias[dias.length-1])}, para jefes y operadores. ¿Continuar?`))return;
     const antes=plFoto(p);let n=0;
@@ -3381,7 +3441,7 @@ $("tp-body").addEventListener("change",e=>{
   if(t.dataset.plq!==undefined&&S.canTurnos){const v=t.value;t.value="";if(!v)return;const p=S.tp.get(c),R=PLR[+t.dataset.plq];if(!p||!R)return;
     const antes=plFoto(p);let n=0;
     PLD.forEach(d=>{const w=dow(d),tt=esISO(p.ancla)?turnoCon(p.ancla,d):"";
-      const k=v==="clr"?"X":v==="todos"?"D":v==="5x2"?(w!==0&&w!==6?"D":"X"):v==="A"||v==="B"?(tt===v?"D":"X"):(tt===v.slice(1)?"N":"X");
+      const k=v==="clr"?"X":v==="todos"?"D":v==="5x2"?(trab52(R.t==="o"&&per(R.id)?per(R.id).i52:"",d)?"D":"X"):v==="A"||v==="B"?(tt===v?"D":"X"):(tt===v.slice(1)?"N":"X");
       n+=plAplicarCelda(p,c,R,d,k)});
     if(n){persistTP(c);render();plDeshacible(c,antes,`Fila rellenada: ${pl(n,"día","días")}`)}else toast("La fila ya estaba así.");return}
 });
@@ -3549,9 +3609,9 @@ $("tp-body").addEventListener("change",e=>{
   if(!cq)return;
   if(t.dataset.cqk==="nombre"){const v=t.value.trim().slice(0,40);if(v)tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.nombre=v});return}
   if(t.dataset.cqk==="ciclo"){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ciclo=t.value});return}
+  if(t.dataset.cqk==="i52"){const v=esISO(t.value)?t.value:"";tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.i52=v},v?`La cuadrilla trabaja ${txt52(v).replace("5x2 ","")} y descansa 2 días`:"5x2 de lunes a viernes");return}
   if(t.dataset.addj){let n=t.value;if(!n)return;
-    if(n==="__nuevo"){n=titulo(prompt(`Nombre y apellido del nuevo jefe de faena de ${c}:`)||"");if(!n){t.value="";return}
-      if(![...S.jefes.values()].some(j=>norm(j.nombre)===norm(n)&&j.contrato===c)){const nj=mkJefe({id:nuevoId("jf"),nombre:n,contrato:c,turno:""});S.jefes.set(nj.id,nj);persist(nj.id,false,COLJ)}}
+    if(n==="__nuevo"){t.value="";elegirJefe(c,nombre=>tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu&&!cu.jefes.some(x=>norm(x)===norm(nombre)))cu.jefes.push(nombre)},`${nombre} es jefe de faena de esa cuadrilla`));return}
     tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu&&!cu.jefes.some(x=>norm(x)===norm(n)))cu.jefes.push(n)},`${n} es jefe de faena de esa cuadrilla`);return}
   if(t.dataset.addo){const id=t.value;if(!id)return;const o=per(id);
     tpEditar(p=>{p.cuad.forEach(cu=>{cu.ops=cu.ops.filter(x=>x!==id)});const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ops.push(id)},o?`${nomOp(o)} agregado`:"");return}
@@ -3712,6 +3772,8 @@ function moverDot(ids,c){
   render();
   const ops=lote.filter(x=>{const o=per(x.id);return o&&o.rol==="operador"}).length;
   const extra=c===C_IN?" · sale del calendario y de las listas":ops&&esFaena(c)?` · ${pl(ops,"operador entra","operadores entran")} al calendario`:"";
+  const conCtl=lote.map(x=>per(x.id)).filter(o=>o&&(o.fechas||[]).some(f=>f>=HOY));
+  if(conCtl.length)notas.push(conCtl.length===1?`ojo: tiene ${pl(conCtl[0].fechas.filter(f=>f>=HOY).length,"control programado","controles programados")} desde hoy (${conCtl[0].fechas.filter(f=>f>=HOY).slice(0,3).map(corta).join(", ")}${conCtl[0].fechas.filter(f=>f>=HOY).length>3?"…":""}); ahora quedan para ${nomGrupo(c)}`:`ojo: ${conCtl.length} de ellos tienen controles programados desde hoy; ahora quedan para ${nomGrupo(c)}`);
   toast((lote.length===1?`${nomOp(per(lote[0].id))} → ${nomGrupo(c)}`:`${lote.length} personas → ${nomGrupo(c)}`)+(notas.length?" · "+notas.join(" · "):"")+extra,deshacerDot);
 }
 function asignarLider(ids,zid,slot){
@@ -3778,8 +3840,37 @@ $("dot").addEventListener("drop",e=>{const col=e.target.closest(".dcol,.zslot[da
 $("dot").addEventListener("dragend",()=>{$("dot").classList.remove("arrastra");if(!S.dot.drag)return;S.dot.drag=null;$("dot").querySelectorAll(".over,.arr").forEach(x=>x.classList.remove("over","arr"));if(renderPend){renderPend=false;render()}});
 
 
+
+/* ---------- elegir jefe de faena desde Dotación ---------- */
+let jselCb=null,jselC="";
+function elegirJefe(c,cb){
+  jselC=c;jselCb=cb||null;
+  const todos=[...S.pers.values()].filter(o=>o.rol==="jefe_faena"&&o.contrato!==C_IN).sort((a,b)=>nomOp(a).localeCompare(nomOp(b),"es"));
+  const g=(l,lab)=>l.length?`<optgroup label="${lab}">${l.map(o=>`<option value="${o.id}">${esc(titulo(corto(o.nombre)))}${o.contrato!==C_PA&&o.contrato!==c?" ("+esc(o.contrato)+")":""}</option>`).join("")}</optgroup>`:"";
+  const en=todos.filter(o=>o.contrato===c),banca=todos.filter(o=>o.contrato===C_PA),otros=todos.filter(o=>o.contrato!==c&&o.contrato!==C_PA);
+  $("jsel-t").textContent=(cb?"Jefe de faena para la cuadrilla":"Agregar jefe de faena a ")+(cb?"":c);
+  $("jsel-s").innerHTML=(cb?g(en,"De "+esc(c)):"")+g(banca,"En la banca (sin contrato)")+g(otros,"De otros contratos")+`<option value="__n">Persona nueva…</option>`;
+  $("jsel-n").value="";$("jsel-a").checked=!!cb||!S.canWrite;$("jsel-a").disabled=!S.canWrite;
+  $("jsel-h").textContent=S.canWrite?"Los jefes de faena salen de Dotación. Si eliges a alguien de otro contrato, se cambia de contrato en Dotación (salvo que marques “solo de apoyo”).":"Los jefes de faena salen de Dotación. Con tu permiso puedes sumarlos a la planificación como apoyo; para cambiarlos de contrato en Dotación, pídelo a un editor.";
+  jselPrev();$("d-jsel").showModal();
+}
+function jselPrev(){const v=$("jsel-s").value,o=per(v);$("jsel-nl").hidden=v!=="__n";$("jsel-al").hidden=!(o&&o.contrato!==C_PA&&o.contrato!==jselC)}
+$("jsel-s").addEventListener("change",jselPrev);
+$("jsel-x").addEventListener("click",()=>$("d-jsel").close());
+$("jsel-f").addEventListener("submit",e=>{
+  e.preventDefault();const v=$("jsel-s").value,c=jselC;let r;
+  if(v==="__n"){const n=$("jsel-n").value.replace(/\s+/g," ").trim();if(n.split(" ").length<2){$("jsel-n").focus();toast("Escribe nombre y apellido");return}
+    if(jefeDot(n)){r=asegurarJefe(n,c,!$("jsel-a").checked)}else r=asegurarJefe(n,c)}
+  else{const o=per(v);if(!o)return;r=asegurarJefe(corto(o.nombre),c,!$("jsel-a").checked)}
+  const nom=r.acc==="externo"?titulo(corto(r.o.nombre)):nomJefe(r.o);$("d-jsel").close();
+  if(jselCb)jselCb(nom);render();
+  if(!jselCb&&(r.acc==="apoyo"||r.acc==="externo")){const dias=rango(),a=dias[0]<HOY&&HOY<=dias[dias.length-1]?HOY:dias[0];abrirJefe(c,a,addDays(a,4));const v=[...$("dj-1").options].find(x=>norm(x.value)===norm(nom));if(v){$("dj-1").value=v.value}else{$("dj-1").value="__otro";$("dj-o1").value=nom}prevJefe()}
+  toast(r.acc==="nuevo"?`${nom} agregado a ${c} y a Dotación`:r.acc==="movido"?`${nom} pasó de ${nomGrupo(r.de)} a ${c} en Dotación`:r.acc==="apoyo"?`${nom} queda de apoyo en ${c} (en Dotación sigue en ${nomGrupo(r.o.contrato)})`:r.acc==="externo"?`${nom} queda en la planificación. Para sumarlo a Dotación, pídelo a un editor`:`${nom} ya es jefe de ${c}`);
+});
+
 /* ---------- ficha de la persona ---------- */
-const EST_N={T:"Trabajando",N:"Trabajando de noche",D:"Descanso",L:"Licencia",V:"Vacaciones",X:"Permiso o ausente",Q:"Sin turno registrado"};
+const EST_N={T:"Trabajando",N:"Trabajando de noche",D:"Descanso",L:"Licencia",V:"Vacaciones",X:"Permiso o libre",Q:"Sin turno registrado",A:"Apoyo en otro contrato",E:"Día extra"};
+const estTxt=v=>v&&v.startsWith("A:")?"Apoyo en "+v.slice(2):v==="T"?"Día extra trabajado":EST_N[v]||v;
 function jefeNombreDe(o){
   const c=o.contrato,p=S.tp.get(c),cand=new Set();
   [...S.jefes.values()].forEach(j=>{if(j.contrato===c)cand.add(j.nombre)});
@@ -3788,7 +3879,7 @@ function jefeNombreDe(o){
   return [...cand].find(n=>nomCalza(n,o))||"";
 }
 function estadoDe(o,d){
-  if(o.est&&o.est[d]&&!(o.tr&&o.tr[d]))return {k:o.est[d]};
+  if(o.est&&o.est[d]&&!(o.tr&&o.tr[d])){const v=o.est[d];return v.startsWith("A:")?{k:"A",ap:v.slice(2)}:v==="T"?{k:"E"}:{k:v}}
   if(o.rol==="jefe_faena"){
     const n=o._jn!==undefined?o._jn:(o._jn=jefeNombreDe(o));if(!n)return {k:"Q"};
     const p=tpVigente(o.contrato,d),a=ausJefe(p,n,d);if(a)return {k:a};
@@ -3821,9 +3912,9 @@ function pintarFicha(forzar){
   const P=o.rol==="operador"?PROCESOS[PIDX[o.proceso]]:null;
   const linea=[rolN(o.rol),P?P.n:"",nomGrupo(o.contrato),o.turno?(o.turno==="5x2"?"5x2":o.turno==="N"?"Noche":"Turno "+o.turno):""].filter(Boolean).join(" · ");
   const hoy=estadoDe(o,HOY),dias=[];for(let i=0;i<14;i++)dias.push(addDays(HOY,i));
-  const tira=dias.map(d=>{const e=estadoDe(o,d),w=dow(d);return `<div class="e-${e.k}${d===HOY?" hoy":""}" title="${esc(corta(d)+": "+EST_N[e.k])}"><b>${e.k==="L"||e.k==="V"?e.k:e.k==="N"?"N":e.k==="X"?"–":""}</b>${"DLMMJVS"[w]}</div>`}).join("");
+  const tira=dias.map(d=>{const e=estadoDe(o,d),w=dow(d);return `<div class="e-${e.k}${d===HOY?" hoy":""}" title="${esc(corta(d)+": "+(e.k==="A"?"Apoyo en "+e.ap:EST_N[e.k]))}"><b>${e.k==="L"||e.k==="V"?e.k:e.k==="N"?"N":e.k==="X"?"–":e.k==="A"?"→":e.k==="E"?"+":""}</b>${"DLMMJVS"[w]}</div>`}).join("");
   const usados=new Set(dias.map(d=>estadoDe(o,d).k));
-  const ley=["T","N","D","L","V","X","Q"].filter(k=>usados.has(k)).map(k=>`<span class="e-${k}"><i></i>${EST_N[k]}</span>`).join("");
+  const ley=["T","E","N","D","A","L","V","X","Q"].filter(k=>usados.has(k)).map(k=>`<span class="e-${k}"><i></i>${EST_N[k]}</span>`).join("");
   // equipo
   const p=S.tp.get(o.contrato);let eq="";
   if(zona){const n=zona.contratos.reduce((s,c)=>s+todosDot().filter(x=>x.contrato===c&&x.id!==o.id).length,0);eq=`<dt>A cargo de</dt><dd>Zona ${esc(nomZona(zona))} · ${pl(n,"persona","personas")}</dd>`}
@@ -3839,19 +3930,22 @@ function pintarFicha(forzar){
   F.style.setProperty("--gc",col?col.color:"var(--accent)");
   F.innerHTML=`<div class="fh${zona?" lider":""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><div style="min-width:0"><h2 id="fi-n">${esc(titulo(o.nombre))}${o.foco?'<span class="fbadge">Foco</span>':""}</h2><p>${esc(linea)}</p></div><button class="fx" type="button" data-fx aria-label="Cerrar ficha">×</button></div>
   <div class="fb">
-    <section><h3>Estado</h3><div class="fhoy e-${hoy.k}"><i></i>${EST_N[hoy.k]}<small>hoy${hoy.real?" · según la tarja":""}</small></div>
+    <section><h3>Estado</h3><div class="fhoy e-${hoy.k}"><i></i>${hoy.k==="A"?"Apoyo en "+esc(hoy.ap):EST_N[hoy.k]}<small>hoy${hoy.real?" · según la tarja":""}</small></div>
       <div class="ftira">${tira}</div><div class="fley">${ley}</div>
       ${puedeEst?`<form class="freg" data-freg style="margin-top:12px">
-        <label class="f tipo"><span>Registrar</span><select name="k"><option value="L">Licencia</option><option value="V">Vacaciones</option><option value="X">Permiso o ausente</option></select></label>
+        <label class="f tipo"><span>Registrar</span><select name="k"><option value="L">Licencia</option><option value="V">Vacaciones</option><option value="X">Permiso o día libre</option><option value="T">Trabaja (día extra)</option><option value="A">Apoyo en otro contrato</option></select></label>
+        <label class="f tipo" data-fap hidden><span>Contrato donde apoya</span><select name="ac">${contratos().filter(c=>c!==o.contrato&&esFaena(c)).map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
         <label class="f"><span>Desde</span><input type="date" name="d" value="${HOY}" required></label>
         <label class="f"><span>Hasta</span><input type="date" name="h" value="${HOY}" required></label>
         <button class="btn primary" type="submit">Registrar</button></form>`:""}
-      ${rg.length?`<ul class="fests">${rg.map(r=>`<li class="e-${r.k}"><i></i>${EST_N[r.k]}: ${r.d===r.h?corta(r.d):corta(r.d)+" al "+corta(r.h)}${puedeEst?`<button class="btn link danger" type="button" data-fquita="${r.d}|${r.h}">Quitar</button>`:""}</li>`).join("")}</ul>`:""}
+      ${rg.length?`<ul class="fests">${rg.map(r=>`<li class="e-${r.k.startsWith("A:")?"A":r.k==="T"?"E":r.k}"><i></i>${esc(estTxt(r.k))}: ${r.d===r.h?corta(r.d):corta(r.d)+" al "+corta(r.h)}${puedeEst?`<button class="btn link danger" type="button" data-fquita="${r.d}|${r.h}">Quitar</button>`:""}</li>`).join("")}</ul>`:""}
     </section>
     <section><h3>Datos</h3><dl>${o.rut?`<dt>RUT</dt><dd>${esc(o.rut)}</dd>`:""}${o.ccosto?`<dt>Centro de costo</dt><dd>${esc(o.ccosto)}</dd>`:""}${eq}<dt>Tarja (30 días)</dt><dd>${nt?pl(nt,"día trabajado","días trabajados"):"Sin registros"}</dd></dl></section>
     ${ctl}
     <section><h3>Notas</h3>${S.canWrite?`<textarea class="fnota" data-fnota maxlength="600" placeholder="Ej.: en inducción hasta el 15 de diciembre">${esc(o.nota||"")}</textarea>`:`<p style="margin:0;font-size:14px">${o.nota?esc(o.nota):'<span style="color:var(--muted)">Sin notas</span>'}</p>`}</section>
     ${S.canWrite?`<section><h3>Mover a</h3><div class="fmov">${cols.map(c=>`<button type="button" data-fmov="${esc(c.c)}" style="--gc:${c.color}"${c.c===o.contrato?' aria-current="true"':""}><i></i>${esc(c.n)}</button>`).join("")}</div>
+      <div class="facc"><label class="f"><span>Turno</span><select data-ftur>${TURNOS.map(([v,t])=>`<option value="${v}"${v===(o.turno||"")?" selected":""}>${t}</option>`).join("")}</select></label>${o.turno==="5x2"?`<label class="f"><span>Primer día del 5x2</span><input type="date" data-fi52 value="${o.i52||""}"></label>`:""}</div>
+      ${o.turno==="5x2"?`<p class="h" style="margin:6px 0 0">${esc(txt52(o.i52))}: trabaja 5 días seguidos y descansa 2. Para un cambio puntual, registra arriba “Permiso o día libre” o “Trabaja (día extra)”.</p>`:""}
       <div class="facc"><label class="f"><span>Rol</span><select data-frol>${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===o.rol?" selected":""}>${esc(n)}</option>`).join("")}</select></label></div>
       <div class="facc">${S.ops.has(o.id)?`<button class="btn" type="button" data-fcal>Ver en el calendario</button>`:""}<button class="btn" type="button" data-fsel>Seleccionar para mover en grupo</button></div></section>`
       :(S.ops.has(o.id)?`<section><div class="facc"><button class="btn" type="button" data-fcal>Ver en el calendario</button></div></section>`:"")}
@@ -3867,19 +3961,29 @@ async function guardarEstados(o,nuevo,msg){
 $("ficha").addEventListener("click",e=>{
   const o=per(S.dot.ficha);if(e.target.closest("[data-fx]")){cerrarFicha();return}if(!o)return;
   const m=e.target.closest("[data-fmov]");if(m&&S.canWrite){if(m.dataset.fmov!==o.contrato)moverDot([o.id],m.dataset.fmov);return}
-  const q=e.target.closest("[data-fquita]");if(q){const [a,b]=q.dataset.fquita.split("|"),n={...o.est};for(let d=a;d<=b;d=addDays(d,1))delete n[d];guardarEstados(o,n,`${EST_N[o.est[a]]||"Estado"} quitado: ${a===b?corta(a):corta(a)+" al "+corta(b)}`);return}
+  const q=e.target.closest("[data-fquita]");if(q){const [a,b]=q.dataset.fquita.split("|"),n={...o.est};for(let d=a;d<=b;d=addDays(d,1))delete n[d];guardarEstados(o,n,`${estTxt(o.est[a])} quitado: ${a===b?corta(a):corta(a)+" al "+corta(b)}`);return}
   if(e.target.closest("[data-fsel]")){S.dot.sel.add(o.id);cerrarFicha(true);renderDot();return}
   if(e.target.closest("[data-fcal]")){const id=o.id;cerrarFicha(true);S.view="cal";S.contrato=o.contrato;if(S.rolCal!=="operador"&&S.rolCal!=="*")S.rolCal="operador";render();
     setTimeout(()=>{const r=document.querySelector(`#grid tr[data-row="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({block:"center"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1700)}},60);return}
 });
 $("ficha").addEventListener("submit",e=>{
   const f=e.target.closest("[data-freg]");if(!f)return;e.preventDefault();const o=per(S.dot.ficha);if(!o)return;
-  const k=f.k.value;let a=f.d.value,b=f.h.value;if(!esISO(a)||!esISO(b)){toast("Revisa las fechas");return}if(b<a)[a,b]=[b,a];
+  let k=f.k.value;let a=f.d.value,b=f.h.value;if(!esISO(a)||!esISO(b)){toast("Revisa las fechas");return}if(b<a)[a,b]=[b,a];
+  if(k==="A"){const ac=f.ac&&f.ac.value;if(!ac){toast("No hay otro contrato donde apoyar");return}k="A:"+ac}
+  const ctl=(o.fechas||[]).filter(d=>d>=a&&d<=b);
+  if(ctl.length&&k!=="T"&&!confirm(`Ojo: ${nomOp(o)} tiene ${ctl.length===1?"un control programado el "+corta(ctl[0]):ctl.length+" controles programados ("+ctl.map(corta).join(", ")+")"} en esas fechas.
+
+${k.startsWith("A:")?"Esos días estará de apoyo en "+k.slice(2)+": el control lo tendrá que hacer el jefe de faena de "+k.slice(2)+", o reprogramarlo.":"Esos días no estará trabajando: conviene reprogramar el control."}
+
+¿Registrar igual?`))return;
   let n=0;const nuevo={...o.est};for(let d=a;d<=b&&n<370;d=addDays(d,1)){nuevo[d]=k;n++}
-  guardarEstados(o,nuevo,`${EST_N[k]} registrada para ${nomOp(o)}: ${a===b?corta(a):corta(a)+" al "+corta(b)}`.replace("Permiso o ausente registrada","Permiso registrado"));
+  guardarEstados(o,nuevo,`${estTxt(k)} para ${nomOp(o)}: ${a===b?corta(a):corta(a)+" al "+corta(b)}`+(ctl.length&&k!=="T"?` · ojo: ${ctl.length===1?"tenía un control ese día":"tenía "+ctl.length+" controles"}`:""));
 });
 $("ficha").addEventListener("change",e=>{
+  if(e.target.name==="k"){const f=e.target.form,ap=f&&f.querySelector("[data-fap]");if(ap)ap.hidden=e.target.value!=="A";return}
   const o=per(S.dot.ficha);if(!o||!S.canWrite)return;
+  if(e.target.matches("[data-ftur]")){o.turno=e.target.value;if(o.turno!=="5x2")o.i52="";persist(o.id);render();pintarFicha(true);toast(`${nomOp(o)}: ${o.turno?(o.turno==="5x2"?txt52(o.i52):o.turno==="N"?"turno noche":"turno "+o.turno):"sin turno definido"}`);return}
+  if(e.target.matches("[data-fi52]")){o.i52=esISO(e.target.value)?e.target.value:"";persist(o.id);render();pintarFicha(true);toast(`${nomOp(o)}: ${txt52(o.i52)}, descansa los 2 días siguientes`);return}
   if(e.target.matches("[data-fnota]")){const v=e.target.value.slice(0,600);if(v===(o.nota||""))return;o.nota=v;persist(o.id);toast("Nota guardada");return}
   if(e.target.matches("[data-frol]")){const v=rolElegido(e.target,o.rol);if(!v||v===o.rol){e.target.value=o.rol;return}
     const lote=[{id:o.id,contrato:o.contrato,rol:o.rol}],z0=snapZ();if(!ROL_LIDER[v]&&quitarLider(o.id)){lote.zonas=z0;persist("zonas",false,"config")}
