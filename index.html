@@ -3149,6 +3149,12 @@ function turnoEf(o){
 }
 function persistTP(c){const p=S.tp.get(c);if(!p)return;p.por=S.yo||p.por||"";p.en=new Date().toISOString();persist(c,false,"turnosplan")}
 const opsDe=c=>[...S.ops.values(),...[...S.pers.values()].filter(o=>o.rol!=="jefe_faena")].filter(o=>o.contrato===c).sort((x,y)=>((x.rol!=="operador")-(y.rol!=="operador"))||(x.rol==="operador"?PIDX[x.proceso]-PIDX[y.proceso]:ordRol(x.rol)-ordRol(y.rol))||nomOp(x).localeCompare(nomOp(y),"es"));
+function tagJefe(n,c){
+  if([...S.jefes.values()].some(j=>j.contrato===c&&norm(j.nombre)===norm(n)))return "";
+  const o=jefeDot(n);
+  const t=!o?"no está en Dotación":o.contrato===C_PA?"en la banca":"de "+o.contrato;
+  return ` <span class="jap" title="${o?`En Dotación ${o.contrato===C_PA?"está en la banca, sin contrato":"es jefe de "+esc(o.contrato)}: aquí cuenta como apoyo`:"No está en Dotación"}">${esc(t)}</span>`;
+}
 function jefesNombres(c,p){
   const s=new Map();[...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>s.set(norm(j.nombre),j.nombre));
   S.pers.forEach(o=>{if(o.rol==="jefe_faena"&&o.contrato===c){const n=nomOp(o);if(!s.has(norm(n)))s.set(norm(n),n)}});
@@ -3168,7 +3174,8 @@ function tpNuevo(c,modo){
     p.cuad=[A,B,N,Q].filter((cu,i)=>i<2||cu.ops.length);
   }else if(modo==="planilla"){p.modo="planilla";p.cuad=[]}
   else p.cuad=[mk("Turno A","A",false),mk("Turno B","B",false)];
-  const mm=S.jd.man[c]||{};for(const d in mm)if(d>=p.desde&&mm[d].length)p.exJ[d]=mm[d].map(i=>S.jd.nombres[i]).filter(Boolean);
+  const deC=new Set([...S.jefes.values()].filter(j=>j.contrato===c).map(j=>norm(j.nombre)));
+  const mm=S.jd.man[c]||{};for(const d in mm)if(d>=p.desde&&mm[d].length){const l=mm[d].map(i=>S.jd.nombres[i]).filter(n=>n&&deC.has(norm(n)));if(l.length)p.exJ[d]=l}
   return p;
 }
 function contratoTP(){
@@ -3216,8 +3223,8 @@ function renderTP(){
       <div class="bd"><div class="fl"><label class="f"><span>Tipo de turno</span><select data-cqk="ciclo"${dis}>${CICLOS.map(([v,t])=>`<option value="${v}"${v===cu.ciclo?" selected":""}>${t}</option>`).join("")}</select></label>${cu.ciclo==="5x2"?`<label class="f"><span>Primer día del 5x2</span><input type="date" data-cqk="i52" value="${cu.i52||""}" title="${esc(txt52(cu.i52))}"${dis}></label>`:""}
         <div class="seg" role="group" aria-label="Horario"><button type="button" data-noche="0" aria-pressed="${!cu.noche}"${dis}>Día</button><button type="button" data-noche="1" aria-pressed="${cu.noche}"${dis}>Noche</button></div></div>
       <div><div class="tp-lab"><span>Jefe de faena</span>${cu.jefes.length?"":'<span class="tp-warn">Sin jefe</span>'}</div>
-        <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}</span>${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
-        ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Otro jefe de Dotación…</option></select>`:""}</div>
+        <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}${tagJefe(n,c)}</span>${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
+        ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Otro jefe de Dotación…</option></select>${cu.jefes.some(n=>tagJefe(n,c))?`<p class="h" style="margin:6px 0 0">Los jefes marcados no son de ${esc(c)} en Dotación: cuentan como apoyo. Si de verdad son de ${esc(c)}, muévelos en la pestaña Dotación.</p>`:""}`:""}</div>
       <div><div class="tp-lab"><span>Operadores (${cu.ops.length})</span><span class="mix">${mix}</span></div>
         <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=per(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
         ${S.canTurnos?`<select class="add" data-addo="1" aria-label="Agregar operador"><option value="">+ Agregar operador…</option>${optO(libres,"Sin cuadrilla")}${optO(otros,"Mover desde otra cuadrilla")}</select>`:""}</div>
@@ -3357,7 +3364,7 @@ function renderPLGrid(){
       const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(real)cls.push("real");if(pre)cls.push("pre");
       if(au)cls.push("ex"+au);else if(k===0)cls.push("on");else if(k>0)cls.push("apo");
       return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(n+", "+corta(d)+": "+(au==="L"?"licencia":au==="V"?"vacaciones":k===0?"a cargo":k>0?"de apoyo":"no está")+(real?" (según la tarja)":""))}"><span>${au}</span></td>`}).join("");
-    h+=`<tr class="plr"><th scope="row"><div class="plh"><span class="nm">${esc(n)}</span><span class="ct" title="Días a cargo en el período">${nd}</span>${menu(ri,true)}</div></th>${cel}</tr>`});
+    h+=`<tr class="plr"><th scope="row"><div class="plh"><span class="nm">${esc(n)}${tagJefe(n,c)}</span><span class="ct" title="Días a cargo en el período">${nd}</span>${menu(ri,true)}</div></th>${cel}</tr>`});
   if(S.canTurnos)h+=`<tr class="pladd"><th scope="row"><button type="button" class="btn link" data-pladdj="1">+ Agregar jefe de faena</button></th><td colspan="${dias.length}"></td></tr>`;
   h+=`<tr class="pls"><th scope="row">Jefes a cargo</th>${jd.map(x=>`<td class="${x.n.length?"":"cero"}" title="${esc(x.n.join(" / ")||"Sin jefe")}">${x.n.length?esc(iniciales(x.n[0])):"!"}</td>`).join("")}</tr>`;
   // operadores por proceso
@@ -3666,7 +3673,7 @@ const colPer=o=>o.rol==="operador"?`var(--${PIDX[o.proceso]!==undefined?o.proces
 const claveDot=o=>o.rol==="operador"?"op:"+(PIDX[o.proceso]!==undefined?o.proceso:"sin"):o.rol;
 const nomClave=k=>k.startsWith("op:")?"Operadores · "+PROCESOS[PIDX[k.slice(3)]].n:rolN(k);
 const colClave=k=>k.startsWith("op:")?`var(--${k.slice(3)})`:colRol(k);
-const ordClave=k=>k.startsWith("op:")?ordRol("operador")+PIDX[k.slice(3)]/10:ordRol(k);
+const ordClave=k=>k==="jefe_faena"?-100:k.startsWith("op:")?ordRol("operador")+PIDX[k.slice(3)]/10:ordRol(k);
 function leerGrupos(d){
   const fijos=new Set([...CONTRATOS_BASE,C_ADM,C_PA,C_IN]);
   return d&&Array.isArray(d.lista)?d.lista.filter(g=>g&&g.c&&!fijos.has(String(g.c))).map(g=>({c:String(g.c).slice(0,24),n:String(g.n||g.c).slice(0,24),color:/^#[0-9a-f]{6}$/i.test(g.color)?g.color:"#5A6D66",tipo:g.tipo==="apoyo"?"apoyo":"faena"})):[];
