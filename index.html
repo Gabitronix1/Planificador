@@ -195,8 +195,8 @@ table.ops td.pc{width:6px;padding:0;background:var(--pc)}
 .dsec span{font-weight:500;letter-spacing:0}
 .dvac{color:var(--muted);font-size:13px;text-align:center;padding:26px 8px;border:1.5px dashed var(--line);border-radius:10px;margin:6px 2px}
 .dc{display:flex;align-items:center;gap:9px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin:0 0 5px;cursor:default;user-select:none;-webkit-user-select:none;transition:transform .12s,box-shadow .12s,border-color .12s}
-body:not(.ro) .dc{cursor:grab}
-body:not(.ro) .dc:hover{border-color:var(--muted);box-shadow:0 2px 8px rgba(22,48,42,.12);transform:translateY(-1px)}
+body.dotw .dc{cursor:grab}
+body.dotw .dc:hover{border-color:var(--muted);box-shadow:0 2px 8px rgba(22,48,42,.12);transform:translateY(-1px)}
 .dc.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft)}
 .dc.arr{opacity:.4}
 .dc .av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.02em;background:color-mix(in srgb,var(--c) 22%,var(--surface));border:2px solid var(--c);color:var(--ink)}
@@ -314,7 +314,7 @@ tr.flash th,tr.flash td{animation:flash 1.6s ease-out}
 .tipo-l small{display:block;color:var(--muted);font-size:12.5px}
 .tipo-l input{margin-top:3px;accent-color:var(--accent)}
 @media (max-width:640px){.dot:not(.arrastra){scroll-snap-type:x proximity}.dcol{flex-basis:84vw;max-height:calc(100vh - 200px)}.dot-sel{border-radius:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:9px 10px}.dot-sel .ch{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.dot-sel button{flex:none}}
-@media (prefers-reduced-motion:reduce){.dc.llega{animation:none}.dc,.dcol{transition:none}body:not(.ro) .dc:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.dc.llega{animation:none}.dc,.dcol{transition:none}body.dotw .dc:hover{transform:none}}
 
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(520px,calc(100vw - 24px));box-shadow:var(--shadow)}
 dialog::backdrop{background:rgba(10,20,17,.5)}
@@ -959,7 +959,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
   <section id="v-acc" hidden>
     <div class="card">
       <h2>Accesos al planificador</h2>
-      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Planificar turnos</b> (solo cuadrillas, jefes y turnos, como los supervisores), <b>Programar</b> (controles y todo lo demás) o <b>Administrar</b> (además maneja esta pestaña), o quitas el acceso. “Sus contratos” solo marca cuáles aparecen primero para esa persona; pueden planificar cualquiera. Los supervisores asignados a una zona en <b>Dotación</b> reciben solos el permiso de planificar turnos y los contratos de su zona. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
+      <p class="h">Las cuentas son las mismas de la app de Flota Menor. Todas pueden <b>ver</b> el planificador sin cambiar nada. Aquí das permiso para <b>Planificar turnos</b> (solo cuadrillas, jefes y turnos, como los supervisores), <b>Programar</b> (controles y todo lo demás) o <b>Administrar</b> (además maneja esta pestaña), o quitas el acceso. “Sus contratos” solo marca cuáles aparecen primero para esa persona; pueden planificar cualquiera. Los supervisores asignados a una zona en <b>Dotación</b> reciben solos el permiso de planificar turnos y los contratos de su zona. Quienes planifican turnos también pueden editar la Dotación. El jefe CDG y el jefe de maquinarias administran automáticamente.</p>
       <div class="row" style="margin-bottom:12px">
         <label class="f grow"><span>Buscar persona</span><input type="search" id="acc-q" placeholder="Nombre, RUT o correo" data-keep></label>
         <label class="f"><span>Mostrar</span><select id="acc-f"><option value="con">Planifican turnos, programan o administran, y solicitudes</option><option value="sin">Sin acceso</option><option value="todos">Todas las cuentas</option></select></label>
@@ -1251,7 +1251,7 @@ const esISO=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
 const HOY=hoyISO();
 const S={ops:new Map(),jefes:new Map(),cfg:{anclas:{},max:6},view:"cal",contrato:"*",procesos:new Set(PROCESOS.map(p=>p.id)),desde:weekStart(HOY),hor:45,orden:"foco",soloSin:false,verJefes:true,
   canWrite:true,cargado:false,q:"",real:null,jd:{nombres:[],d:{},man:{},proy:{}},ind:{desde:"",hasta:"",contrato:"*",crit:"turno",proc:"*",sinRetro:false,jefe:"*"},
-  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,misC:[],grupos:[],zonas:[],inac:new Map(),jefesLeg:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null,ficha:null,tap:false}};
+  pers:new Map(),qp:"",fp:"*",fpc:"*",rolesC:[],rolCal:"operador",ccmap:{},cc:"*",tp:new Map(),tpC:"",tpDesde:"",tpHor:35,tpBrush:"T",tpBrushJ:"",canTurnos:false,canDot:false,misC:[],grupos:[],zonas:[],inac:new Map(),jefesLeg:new Map(),dot:{q:"",rol:"*",sel:new Set(),undo:[],llega:new Set(),drag:null,ficha:null,tap:false}};
 let db=null, opSel=null;
 
 const $=id=>document.getElementById(id);
@@ -1462,7 +1462,7 @@ function sbDb(sb){
       doc(id){return {
         onSnapshot(ok,err){if(!L.cfg.has(id))L.cfg.set(id,new Set());L.cfg.get(id).add({ok,err});pedir("cfg",0);return ()=>{}},
         set(b){
-          if(col===COL)return chk(sb.rpc("plan_guardar_operador",{p:{id,...b}}));
+          if(col===COL)return chk(S.canWrite?sb.rpc("plan_guardar_operador",{p:{id,...b}}):sb.rpc("plan_ajustar_persona",{p:{id,...b}}));
           if(col===COLJ)return chk(sb.from("plan_jefes").upsert({id,nombre:b.nombre,contrato:b.contrato,turno:b.turno||""}));
           return chk(sb.from("plan_config").upsert({clave:col==="realizados"?"realizados/"+id:col==="turnosplan"?"turnos_plan/"+id:id,valor:b}));
         },
@@ -1552,7 +1552,7 @@ async function entrar(){
     A("a-sol-ok").textContent=acc.pendiente?"Actualizar solicitud":"Solicitar acceso";
     pantalla("a-sin");return;
   }
-  S.nivel=acc.nivel;S.canWrite=acc.nivel==="editor"||acc.nivel==="admin";S.canTurnos=S.canWrite||acc.nivel==="turnos";S.yo=nombre;
+  S.nivel=acc.nivel;S.canWrite=acc.nivel==="editor"||acc.nivel==="admin";S.canTurnos=S.canWrite||acc.nivel==="turnos";S.canDot=S.canTurnos;S.yo=nombre;
   S.misC=Array.isArray(acc.contratos)?acc.contratos.map(String):[];if(acc.nivel==="turnos"&&!dentro)S.view="tur";
   $("usr-n").textContent=nombre||"Mi cuenta";$("usr-l").textContent=NIVEL_TXT[acc.nivel]||acc.nivel;$("usr").hidden=false;
   $("tab-acc").hidden=acc.nivel!=="admin";
@@ -1759,7 +1759,7 @@ function jefeDot(n){
 /* deja a un jefe en el contrato c según Dotación: si está en la banca o es nuevo, queda en c; si está en otro contrato, solo se mueve con mover=true */
 function asegurarJefe(n,c,mover){
   let o=jefeDot(n);
-  if(!S.canWrite)return o?{o,acc:o.contrato===c?"ya":"apoyo"}:{o:{nombre:n,contrato:"",id:""},acc:"externo"};
+  if(!S.canDot)return o?{o,acc:o.contrato===c?"ya":"apoyo"}:{o:{nombre:n,contrato:"",id:""},acc:"externo"};
   if(o){if(o.contrato===c)return {o,acc:"ya"};
     if(o.contrato===C_PA||mover){const de=o.contrato;o.contrato=c;ubicar(o);persist(o.id);return {o,acc:"movido",de}}
     return {o,acc:"apoyo"}}
@@ -1770,7 +1770,7 @@ function render(){
   derivarJefes();calcCortos();CTL.length=0;
   if(S.view==="acc"&&S.nivel!=="admin")S.view="cal";
   ["cal","ops","dot","tur","ind","acc"].forEach(v=>{$("v-"+v).hidden=S.view!==v;$("tab-"+v).setAttribute("aria-selected",S.view===v)});
-  document.body.classList.toggle("ro",!S.canWrite);if(S.view!=="dot"&&S.dot.sel.size){S.dot.sel.clear()}if(S.view!=="dot"&&S.dot.ficha)cerrarFicha(true);$("dot-sel").hidden=S.view!=="dot"||!S.dot.sel.size;
+  document.body.classList.toggle("ro",!S.canWrite);document.body.classList.toggle("dotw",!!S.canDot);if(S.view!=="dot"&&S.dot.sel.size){S.dot.sel.clear()}if(S.view!=="dot"&&S.dot.ficha)cerrarFicha(true);$("dot-sel").hidden=S.view!=="dot"||!S.dot.sel.size;
   ["b-rep","b-add","b-imp","b-roles","dop-ok","dop-clr","rep-ok","dop-foco","tj-file","tj-file2","b-jadd","ib-file"].forEach(id=>{$(id).disabled=!S.canWrite});
   renderFiltros();
   if(S.view==="cal")renderCal();else if(S.view==="ops")renderOps();else if(S.view==="dot")renderDot();else if(S.view==="tur")renderTur();else if(S.view==="acc")renderAcc();else renderInd();
@@ -3710,12 +3710,12 @@ function renderDot(){
    $("dot-rol").innerHTML=`<option value="*">Todos los roles</option>`+ks.map(k=>`<option value="${esc(k)}"${k===D.rol?" selected":""}>${esc(nomClave(k))} (${cnt.get(k)})</option>`).join("");
    $("dot-ley").innerHTML=ks.map(k=>`<span><i style="--c:${colClave(k)}"></i>${esc(nomClave(k))}</span>`).join("");}
   if($("dot-q").value!==D.q)$("dot-q").value=D.q;
-  $("dot-undo").disabled=!S.canWrite||!D.undo.length;$("dot-new").disabled=!S.canWrite;$("dot-zon").disabled=!S.canWrite;
+  $("dot-undo").disabled=!S.canDot||!D.undo.length;$("dot-new").disabled=!S.canDot;$("dot-zon").disabled=!S.canDot;
   const act=todos.filter(o=>o.contrato!==C_IN).length,nb=todos.filter(o=>o.contrato===C_PA).length;
-  $("dot-help").textContent=S.canWrite?`${pl(act,"persona activa","personas activas")}${nb?`, ${nb} en la banca esperando contrato`:""}. Arrastra a una persona a otra columna para cambiarla de contrato o grupo. Haz clic en alguien para ver su ficha. Para mover varias juntas, usa Ctrl + clic (en el celular, mantén apretada la tarjeta).`:`${pl(act,"persona activa","personas activas")}. Haz clic en alguien para ver su ficha. Solo lectura: para mover gente necesitas permiso de edición.`;
+  $("dot-help").textContent=S.canDot?`${pl(act,"persona activa","personas activas")}${nb?`, ${nb} en la banca esperando contrato`:""}. Arrastra a una persona a otra columna para cambiarla de contrato o grupo. Haz clic en alguien para ver su ficha. Para mover varias juntas, usa Ctrl + clic (en el celular, mantén apretada la tarjeta).`:`${pl(act,"persona activa","personas activas")}. Haz clic en alguien para ver su ficha. Solo lectura: para mover gente necesitas permiso de edición.`;
   // conservar scroll
   const box=$("dot"),sx=box.scrollLeft,sy={};box.querySelectorAll(".dcol").forEach(c=>{sy[c.dataset.gc]=c.querySelector(".dbody").scrollTop});
-  const traer=S.canWrite&&D.sel.size;
+  const traer=S.canDot&&D.sel.size;
   const colHtml=col=>{
     const mi=todos.filter(o=>o.contrato===col.c&&!esLider(o.id)),l=mi.filter(vis);
     const comp=new Map();mi.forEach(o=>{const k=claveDot(o);comp.set(k,(comp.get(k)||0)+1)});
@@ -3727,20 +3727,20 @@ function renderDot(){
     let h="",prev=null;
     l.forEach(o=>{const k=claveDot(o);if(k!==prev){const n=l.filter(x=>claveDot(x)===k).length;h+=`<div class="dsec">${esc(nomClave(k))}<span>${n}</span></div>`;prev=k}
       const sel=D.sel.has(o.id),p=o.rol==="operador"?PROCESOS[PIDX[o.proceso]]||PROCESOS[PIDX.sin]:null;
-      h+=`<div class="dc${sel?" sel":""}${D.llega.has(o.id)?" llega":""}${D.ficha===o.id?" act":""}" data-dp="${o.id}"${S.canWrite?' draggable="true"':""} tabindex="0" role="button" aria-pressed="${sel}" title="${esc(titulo(o.nombre))} · ${esc(rolN(o.rol))}${o.rut?" · "+esc(o.rut):""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(nomOp(o))}</b><small>${p?`<i>${p.l}</i> ${esc(p.n)}`:esc(rolN(o.rol))}</small></span></div>`});
-    if(!h)h=`<div class="dvac">${mi.length?"Nadie coincide con el filtro":S.canWrite?"Arrastra personas aquí":"Sin personas"}</div>`;
+      h+=`<div class="dc${sel?" sel":""}${D.llega.has(o.id)?" llega":""}${D.ficha===o.id?" act":""}" data-dp="${o.id}"${S.canDot?' draggable="true"':""} tabindex="0" role="button" aria-pressed="${sel}" title="${esc(titulo(o.nombre))} · ${esc(rolN(o.rol))}${o.rut?" · "+esc(o.rut):""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(nomOp(o))}</b><small>${p?`<i>${p.l}</i> ${esc(p.n)}`:esc(rolN(o.rol))}</small></span></div>`});
+    if(!h)h=`<div class="dvac">${mi.length?"Nadie coincide con el filtro":S.canDot?"Arrastra personas aquí":"Sin personas"}</div>`;
     return `<div class="dcol ${col.tipo}" data-gc="${esc(col.c)}" style="--gc:${col.color}" aria-label="${esc(col.n)}">
       <div class="dhead"><h3>${esc(col.n)}<b>${mi.length}</b></h3><div class="sub">${resumen}${tag}</div>
-      ${col.propio&&S.canWrite?`<button class="ed" type="button" data-gedit="${esc(col.c)}">Editar</button>`:""}
+      ${col.propio&&S.canDot?`<button class="ed" type="button" data-gedit="${esc(col.c)}">Editar</button>`:""}
       ${col.tipo==="banca"||col.tipo==="inactivo"?"":`<div class="dbar" title="${esc(segs.map(([k,n])=>nomClave(k)+": "+n).join(" · "))}">${segs.map(([k,n])=>`<i style="--c:${colClave(k)};width:${n/mi.length*100}%"></i>`).join("")}</div>`}
       ${traer?`<button class="dtraer" type="button" data-gtraer="${esc(col.c)}">Traer aquí (${D.sel.size})</button>`:""}</div>
       <div class="dbody">${h}</div></div>`};
-  const tarjeta=(o,papel)=>{const sel=D.sel.has(o.id);return `<div class="dc lider${sel?" sel":""}${D.llega.has(o.id)?" llega":""}${D.ficha===o.id?" act":""}" data-dp="${o.id}"${S.canWrite?' draggable="true"':""} tabindex="0" role="button" aria-pressed="${sel}" title="${esc(titulo(o.nombre))} · ${papel}${o.rut?" · "+esc(o.rut):""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(titulo(corto(o.nombre)))}</b><small>${papel}</small></span></div>`};
+  const tarjeta=(o,papel)=>{const sel=D.sel.has(o.id);return `<div class="dc lider${sel?" sel":""}${D.llega.has(o.id)?" llega":""}${D.ficha===o.id?" act":""}" data-dp="${o.id}"${S.canDot?' draggable="true"':""} tabindex="0" role="button" aria-pressed="${sel}" title="${esc(titulo(o.nombre))} · ${papel}${o.rut?" · "+esc(o.rut):""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(titulo(corto(o.nombre)))}</b><small>${papel}</small></span></div>`};
   const banda=(z,cs)=>{
     const n=cs.reduce((s,c)=>s+todos.filter(o=>o.contrato===c).length,0);
-    if(!z)return `<div class="zband sinz"><div class="zt"><h3>Sin zona</h3><small>${pl(n,"persona","personas")}</small></div><div class="zvac">Estos contratos no tienen supervisor asignado.${S.canWrite?" Crea una zona para asignarlo.":""}</div>${S.canWrite?`<button class="ztraer" type="button" data-znueva="${esc(cs.join(","))}">Crear zona con ${esc(cs.join(" · "))}</button>`:""}</div>`;
-    const slot=(k,t,vac)=>{const l=lideresZ(z,k);return `<div class="zslot" data-zslot="${k}" data-zid="${esc(z.id)}"><span>${t}</span>${l.length?l.map(o=>tarjeta(o,t)).join(""):`<div class="zvac">${S.canWrite?vac:"Sin asignar"}</div>`}${traer?`<button class="zasig" type="button" data-zasig="${esc(z.id)}|${k}">Asignar aquí como ${t.toLowerCase()}</button>`:""}</div>`};
-    return `<div class="zband" data-zband="${esc(z.id)}"><div class="zt"><h3>${esc(nomZona(z))}</h3><small>${pl(n,"persona","personas")}</small>${S.canWrite?`<button class="zed" type="button" data-zedit="${esc(z.id)}">Editar zona</button>`:""}</div>
+    if(!z)return `<div class="zband sinz"><div class="zt"><h3>Sin zona</h3><small>${pl(n,"persona","personas")}</small></div><div class="zvac">Estos contratos no tienen supervisor asignado.${S.canDot?" Crea una zona para asignarlo.":""}</div>${S.canDot?`<button class="ztraer" type="button" data-znueva="${esc(cs.join(","))}">Crear zona con ${esc(cs.join(" · "))}</button>`:""}</div>`;
+    const slot=(k,t,vac)=>{const l=lideresZ(z,k);return `<div class="zslot" data-zslot="${k}" data-zid="${esc(z.id)}"><span>${t}</span>${l.length?l.map(o=>tarjeta(o,t)).join(""):`<div class="zvac">${S.canDot?vac:"Sin asignar"}</div>`}${traer?`<button class="zasig" type="button" data-zasig="${esc(z.id)}|${k}">Asignar aquí como ${t.toLowerCase()}</button>`:""}</div>`};
+    return `<div class="zband" data-zband="${esc(z.id)}"><div class="zt"><h3>${esc(nomZona(z))}</h3><small>${pl(n,"persona","personas")}</small>${S.canDot?`<button class="zed" type="button" data-zedit="${esc(z.id)}">Editar zona</button>`:""}</div>
       <div class="zl">${slot("sup","Supervisor","Arrastra aquí a quien será supervisor")}${slot("maq","Sup. de maquinarias","Arrastra aquí a quien será supervisor de maquinarias")}</div>
 </div>`};
   const porC=new Map(cols.map(c=>[c.c,c])),usados=new Set();let out="";
@@ -3759,12 +3759,12 @@ function renderDot(){
 }
 function pintarSelDot(){
   const D=S.dot,b=$("dot-sel");
-  if(S.view!=="dot"||!D.sel.size||!S.canWrite){b.hidden=true;return}
+  if(S.view!=="dot"||!D.sel.size||!S.canDot){b.hidden=true;return}
   b.innerHTML=`<b>${pl(D.sel.size,"seleccionada","seleccionadas")}</b><span>Mover a</span><span class="ch">${columnasDot().map(c=>`<button type="button" data-gmov="${esc(c.c)}" style="--gc:${c.color}"><i></i>${esc(c.n)}</button>`).join("")}</span><button type="button" class="x" data-gclr>Quitar selección</button>`;
   b.hidden=false;
 }
 function moverDot(ids,c){
-  if(!S.canWrite)return;
+  if(!S.canDot)return;
   const lote=[],z0=snapZ(),notas=[];let zc=false;
   ids.forEach(id=>{const o=per(id);if(!o)return;const info=quitarLider(id),pr={id,contrato:o.contrato,rol:o.rol};let ch=false;
     if(info){zc=true;if(info.prev&&info.prev.rol&&ROL_LIDER[o.rol]&&info.prev.rol!==o.rol){o.rol=info.prev.rol;ch=true;notas.push(`vuelve a ser ${rolN(o.rol)}`)}
@@ -3784,7 +3784,7 @@ function moverDot(ids,c){
   toast((lote.length===1?`${nomOp(per(lote[0].id))} → ${nomGrupo(c)}`:`${lote.length} personas → ${nomGrupo(c)}`)+(notas.length?" · "+notas.join(" · "):"")+extra,deshacerDot);
 }
 function asignarLider(ids,zid,slot){
-  const z=S.zonas.find(x=>x.id===zid);if(!z||!S.canWrite)return;
+  const z=S.zonas.find(x=>x.id===zid);if(!z||!S.canDot)return;
   const lote=[],z0=snapZ(),usados=new Set(),msgs=[];let malo=0,sale=0;
   ids.forEach(id=>{const o=per(id);if(!o)return;const k=slot||ROL_LIDER[o.rol];if(!k||usados.has(k)){malo++;return}usados.add(k);
     const nuevo=k==="sup"?"supervisor":"r_supervisor_maquinarias",prev={id,contrato:o.contrato,rol:o.rol};
@@ -3801,7 +3801,7 @@ function asignarLider(ids,zid,slot){
   toast((msgs.length===1?msgs[0]:`${msgs.length} personas asignadas a ${nomZona(z)}`)+(sale?" · sale del calendario de controles":"")+(malo?` · ${malo} no se movieron (un puesto por persona)`:""),deshacerDot);
 }
 function deshacerDot(){
-  const lote=S.dot.undo.pop();if(!lote||!S.canWrite)return;
+  const lote=S.dot.undo.pop();if(!lote||!S.canDot)return;
   lote.forEach(x=>{const o=per(x.id);if(!o)return;o.contrato=x.contrato;if(x.rol)o.rol=x.rol;ubicar(o);persist(o.id)});
   if(lote.zonas){S.zonas=leerZonas({lista:JSON.parse(lote.zonas)});persist("zonas",false,"config")}
   S.dot.llega=new Set(lote.map(x=>x.id));render();toast(lote.length>1?`${lote.length} movimientos deshechos`:"Movimiento deshecho");
@@ -3818,13 +3818,13 @@ $("dot").addEventListener("click",e=>{
   const c=e.target.closest(".dc[data-dp]");if(!c)return;
   if(S.dot.tap){S.dot.tap=false;return}
   const id=c.dataset.dp;
-  if(S.canWrite&&(e.ctrlKey||e.metaKey||e.shiftKey||S.dot.sel.size)){toggleSelDot(id);return}
+  if(S.canDot&&(e.ctrlKey||e.metaKey||e.shiftKey||S.dot.sel.size)){toggleSelDot(id);return}
   abrirFicha(id);
 });
-function toggleSelDot(id){const D=S.dot;if(!S.canWrite)return;if(D.sel.has(id))D.sel.delete(id);else D.sel.add(id);renderDot();const n=$("dot").querySelector(`.dc[data-dp="${CSS.escape(id)}"]`);if(n)n.focus({preventScroll:true})}
-$("dot").addEventListener("keydown",e=>{const c=e.target.closest(".dc[data-dp]");if(!c)return;if(e.key==="Enter"){e.preventDefault();abrirFicha(c.dataset.dp)}else if(e.key===" "){e.preventDefault();if(S.canWrite)toggleSelDot(c.dataset.dp);else abrirFicha(c.dataset.dp)}});
+function toggleSelDot(id){const D=S.dot;if(!S.canDot)return;if(D.sel.has(id))D.sel.delete(id);else D.sel.add(id);renderDot();const n=$("dot").querySelector(`.dc[data-dp="${CSS.escape(id)}"]`);if(n)n.focus({preventScroll:true})}
+$("dot").addEventListener("keydown",e=>{const c=e.target.closest(".dc[data-dp]");if(!c)return;if(e.key==="Enter"){e.preventDefault();abrirFicha(c.dataset.dp)}else if(e.key===" "){e.preventDefault();if(S.canDot)toggleSelDot(c.dataset.dp);else abrirFicha(c.dataset.dp)}});
 {let lp=null;
- $("dot").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!S.canWrite)return;const c=e.target.closest(".dc[data-dp]");if(!c)return;const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);
+ $("dot").addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!S.canDot)return;const c=e.target.closest(".dc[data-dp]");if(!c)return;const x=e.clientX,y=e.clientY;clearTimeout(lp&&lp.t);
    lp={x,y,t:setTimeout(()=>{S.dot.tap=true;lp=null;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}toggleSelDot(c.dataset.dp)},480)}});
  const fin=e=>{if(!lp)return;if(e.type==="pointermove"&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)<10)return;clearTimeout(lp.t);lp=null};
  ["pointerup","pointercancel","pointermove"].forEach(t=>$("dot").addEventListener(t,fin));
@@ -3835,7 +3835,7 @@ $("dot-sel").addEventListener("click",e=>{
   if(e.target.closest("[data-gclr]")){S.dot.sel.clear();renderDot()}
 });
 $("dot").addEventListener("dragstart",e=>{
-  const c=e.target.closest(".dc[data-dp]");if(!c||!S.canWrite){e.preventDefault();return}
+  const c=e.target.closest(".dc[data-dp]");if(!c||!S.canDot){e.preventDefault();return}
   const id=c.dataset.dp,D=S.dot;D.drag=D.sel.has(id)?[...D.sel]:[id];$("dot").classList.add("arrastra");
   try{e.dataTransfer.setData("text/plain",D.drag.join(","));e.dataTransfer.effectAllowed="move"}catch(x){}
   requestAnimationFrame(()=>D.drag&&D.drag.forEach(i=>{const n=$("dot").querySelector(`.dc[data-dp="${CSS.escape(i)}"]`);if(n)n.classList.add("arr")}));
@@ -3857,8 +3857,8 @@ function elegirJefe(c,cb){
   const en=todos.filter(o=>o.contrato===c),banca=todos.filter(o=>o.contrato===C_PA),otros=todos.filter(o=>o.contrato!==c&&o.contrato!==C_PA);
   $("jsel-t").textContent=(cb?"Jefe de faena para la cuadrilla":"Agregar jefe de faena a ")+(cb?"":c);
   $("jsel-s").innerHTML=(cb?g(en,"De "+esc(c)):"")+g(banca,"En la banca (sin contrato)")+g(otros,"De otros contratos")+`<option value="__n">Persona nueva…</option>`;
-  $("jsel-n").value="";$("jsel-a").checked=!!cb||!S.canWrite;$("jsel-a").disabled=!S.canWrite;
-  $("jsel-h").textContent=S.canWrite?"Los jefes de faena salen de Dotación. Si eliges a alguien de otro contrato, se cambia de contrato en Dotación (salvo que marques “solo de apoyo”).":"Los jefes de faena salen de Dotación. Con tu permiso puedes sumarlos a la planificación como apoyo; para cambiarlos de contrato en Dotación, pídelo a un editor.";
+  $("jsel-n").value="";$("jsel-a").checked=!!cb||!S.canDot;$("jsel-a").disabled=!S.canDot;
+  $("jsel-h").textContent=S.canDot?"Los jefes de faena salen de Dotación. Si eliges a alguien de otro contrato, se cambia de contrato en Dotación (salvo que marques “solo de apoyo”).":"Los jefes de faena salen de Dotación. Con tu permiso puedes sumarlos a la planificación como apoyo; para cambiarlos de contrato en Dotación, pídelo a un editor.";
   jselPrev();$("d-jsel").showModal();
 }
 function jselPrev(){const v=$("jsel-s").value,o=per(v);$("jsel-nl").hidden=v!=="__n";$("jsel-al").hidden=!(o&&o.contrato!==C_PA&&o.contrato!==jselC)}
@@ -3932,7 +3932,7 @@ function pintarFicha(forzar){
   if(o.rol==="operador"){const f=o.fechas||[],ult=f.filter(d=>d<=HOY).pop(),prox=f.find(d=>d>HOY);
     ctl=`<section><h3>Controles</h3><dl><dt>Último</dt><dd>${ult?corta(ult):"—"}</dd><dt>Próximo</dt><dd>${prox?corta(prox):"Sin programar"}</dd><dt>Programados</dt><dd>${f.length}</dd></dl></section>`}
   const desde30=addDays(HOY,-30),nt=Object.keys(o.tr||{}).filter(d=>d>=desde30&&d<=HOY).length;
-  const puedeEst=S.canWrite||S.canTurnos,rg=rangosEst(o.est).filter(r=>r.h>=addDays(HOY,-60));
+  const puedeEst=S.canDot||S.canTurnos,rg=rangosEst(o.est).filter(r=>r.h>=addDays(HOY,-60));
   const cols=columnasDot();
   F.style.setProperty("--gc",col?col.color:"var(--accent)");
   F.innerHTML=`<div class="fh${zona?" lider":""}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><div style="min-width:0"><h2 id="fi-n">${esc(titulo(o.nombre))}${o.foco?'<span class="fbadge">Foco</span>':""}</h2><p>${esc(linea)}</p></div><button class="fx" type="button" data-fx aria-label="Cerrar ficha">×</button></div>
@@ -3949,8 +3949,8 @@ function pintarFicha(forzar){
     </section>
     <section><h3>Datos</h3><dl>${o.rut?`<dt>RUT</dt><dd>${esc(o.rut)}</dd>`:""}${o.ccosto?`<dt>Centro de costo</dt><dd>${esc(o.ccosto)}</dd>`:""}${eq}<dt>Tarja (30 días)</dt><dd>${nt?pl(nt,"día trabajado","días trabajados"):"Sin registros"}</dd></dl></section>
     ${ctl}
-    <section><h3>Notas</h3>${S.canWrite?`<textarea class="fnota" data-fnota maxlength="600" placeholder="Ej.: en inducción hasta el 15 de diciembre">${esc(o.nota||"")}</textarea>`:`<p style="margin:0;font-size:14px">${o.nota?esc(o.nota):'<span style="color:var(--muted)">Sin notas</span>'}</p>`}</section>
-    ${S.canWrite?`<section><h3>Mover a</h3><div class="fmov">${cols.map(c=>`<button type="button" data-fmov="${esc(c.c)}" style="--gc:${c.color}"${c.c===o.contrato?' aria-current="true"':""}><i></i>${esc(c.n)}</button>`).join("")}</div>
+    <section><h3>Notas</h3>${S.canDot?`<textarea class="fnota" data-fnota maxlength="600" placeholder="Ej.: en inducción hasta el 15 de diciembre">${esc(o.nota||"")}</textarea>`:`<p style="margin:0;font-size:14px">${o.nota?esc(o.nota):'<span style="color:var(--muted)">Sin notas</span>'}</p>`}</section>
+    ${S.canDot?`<section><h3>Mover a</h3><div class="fmov">${cols.map(c=>`<button type="button" data-fmov="${esc(c.c)}" style="--gc:${c.color}"${c.c===o.contrato?' aria-current="true"':""}><i></i>${esc(c.n)}</button>`).join("")}</div>
       <div class="facc"><label class="f"><span>Turno</span><select data-ftur>${TURNOS.map(([v,t])=>`<option value="${v}"${v===(o.turno||"")?" selected":""}>${t}</option>`).join("")}</select></label>${o.turno==="5x2"?`<label class="f"><span>Primer día del 5x2</span><input type="date" data-fi52 value="${o.i52||""}"></label>`:""}</div>
       ${o.turno==="5x2"?`<p class="h" style="margin:6px 0 0">${esc(txt52(o.i52))}: trabaja 5 días seguidos y descansa 2. Para un cambio puntual, registra arriba “Permiso o día libre” o “Trabaja (día extra)”.</p>`:""}
       <div class="facc"><label class="f"><span>Rol</span><select data-frol>${rolesAll().map(([k,n])=>`<option value="${esc(k)}"${k===o.rol?" selected":""}>${esc(n)}</option>`).join("")}</select></label></div>
@@ -3960,14 +3960,14 @@ function pintarFicha(forzar){
 }
 async function guardarEstados(o,nuevo,msg){
   const antes={...o.est};o.est=nuevo;
-  if(S.canWrite){persist(o.id)}
+  if(S.canDot){persist(o.id)}
   else if(S.canTurnos&&sb){try{const {error}=await sb.rpc("plan_set_estados",{p_id:o.id,p_estados:nuevo});if(error)throw error}catch(e){o.est=antes;toast("No se pudo guardar: "+msgAuth(e));pintarFicha(true);return}}
   else{o.est=antes;return}
   render();pintarFicha(true);toast(msg,()=>guardarEstados(o,antes,"Estado restaurado"));
 }
 $("ficha").addEventListener("click",e=>{
   const o=per(S.dot.ficha);if(e.target.closest("[data-fx]")){cerrarFicha();return}if(!o)return;
-  const m=e.target.closest("[data-fmov]");if(m&&S.canWrite){if(m.dataset.fmov!==o.contrato)moverDot([o.id],m.dataset.fmov);return}
+  const m=e.target.closest("[data-fmov]");if(m&&S.canDot){if(m.dataset.fmov!==o.contrato)moverDot([o.id],m.dataset.fmov);return}
   const q=e.target.closest("[data-fquita]");if(q){const [a,b]=q.dataset.fquita.split("|"),n={...o.est};for(let d=a;d<=b;d=addDays(d,1))delete n[d];guardarEstados(o,n,`${estTxt(o.est[a])} quitado: ${a===b?corta(a):corta(a)+" al "+corta(b)}`);return}
   if(e.target.closest("[data-fsel]")){S.dot.sel.add(o.id);cerrarFicha(true);renderDot();return}
   if(e.target.closest("[data-fcal]")){const id=o.id;cerrarFicha(true);S.view="cal";S.contrato=o.contrato;if(S.rolCal!=="operador"&&S.rolCal!=="*")S.rolCal="operador";render();
@@ -3988,7 +3988,7 @@ ${k.startsWith("A:")?"Esos días estará de apoyo en "+k.slice(2)+": el control 
 });
 $("ficha").addEventListener("change",e=>{
   if(e.target.name==="k"){const f=e.target.form,ap=f&&f.querySelector("[data-fap]");if(ap)ap.hidden=e.target.value!=="A";return}
-  const o=per(S.dot.ficha);if(!o||!S.canWrite)return;
+  const o=per(S.dot.ficha);if(!o||!S.canDot)return;
   if(e.target.matches("[data-ftur]")){o.turno=e.target.value;if(o.turno!=="5x2")o.i52="";persist(o.id);render();pintarFicha(true);toast(`${nomOp(o)}: ${o.turno?(o.turno==="5x2"?txt52(o.i52):o.turno==="N"?"turno noche":"turno "+o.turno):"sin turno definido"}`);return}
   if(e.target.matches("[data-fi52]")){o.i52=esISO(e.target.value)?e.target.value:"";persist(o.id);render();pintarFicha(true);toast(`${nomOp(o)}: ${txt52(o.i52)}, descansa los 2 días siguientes`);return}
   if(e.target.matches("[data-fnota]")){const v=e.target.value.slice(0,600);if(v===(o.nota||""))return;o.nota=v;persist(o.id);toast("Nota guardada");return}
@@ -4002,7 +4002,7 @@ $("ficha").addEventListener("focusout",()=>{if(fichaPend)setTimeout(()=>{if(!$("
 /* zonas de supervisión */
 let zonEd=null;
 function abrirZona(zid,pre){
-  if(!S.canWrite)return;
+  if(!S.canDot)return;
   const z=zid?S.zonas.find(x=>x.id===zid):null;zonEd=z?z.id:null;
   $("zon-t").textContent=z?"Editar zona "+nomZona(z):"Nueva zona de supervisión";$("zon-del").hidden=!z;
   const cs=columnasDot().filter(c=>c.tipo==="faena").map(c=>c.c).sort((a,b)=>rangoC(a)-rangoC(b)),mio=new Set(z?z.contratos:(pre||[]));
@@ -4014,7 +4014,7 @@ function abrirZona(zid,pre){
 $("dot-zon").addEventListener("click",()=>abrirZona(null));
 $("zon-x").addEventListener("click",()=>$("d-zon").close());
 $("zon-f").addEventListener("submit",e=>{
-  e.preventDefault();if(!S.canWrite)return;
+  e.preventDefault();if(!S.canDot)return;
   const cs=[...$("zon-c").querySelectorAll("input:checked")].map(i=>i.value),sup=$("zon-sup").value,maq=$("zon-maq").value;
   if(!cs.length){toast("Marca al menos un contrato para la zona");return}
   const z0=snapZ();let z=zonEd?S.zonas.find(x=>x.id===zonEd):null;
@@ -4028,7 +4028,7 @@ $("zon-f").addEventListener("submit",e=>{
   persist("zonas",false,"config");$("d-zon").close();render();toast(`Zona ${nomZona(z)} guardada`,deshacerDot);
 });
 $("zon-del").addEventListener("click",()=>{
-  const z=S.zonas.find(x=>x.id===zonEd);if(!z||!S.canWrite)return;
+  const z=S.zonas.find(x=>x.id===zonEd);if(!z||!S.canDot)return;
   if(!confirm(`¿Eliminar la zona ${nomZona(z)}? Los contratos y su gente no cambian; solo se quitan los supervisores a cargo.`))return;
   const lote=[];lote.zonas=snapZ();S.dot.undo.push(lote);
   S.zonas=S.zonas.filter(x=>x!==z);persist("zonas",false,"config");$("d-zon").close();render();toast(`Zona ${nomZona(z)} eliminada`,deshacerDot);
@@ -4038,7 +4038,7 @@ $("d-zon").addEventListener("close",()=>{zonEd=null;if(renderPend){renderPend=fa
 /* grupos propios */
 let grpEd=null;
 function abrirGrupo(c){
-  if(!S.canWrite)return;
+  if(!S.canDot)return;
   const g=c?grupoDe(c):null;grpEd=g?g.c:null;
   $("grp-t").textContent=g?"Editar grupo":"Nuevo grupo";$("grp-ok").textContent=g?"Guardar":"Crear grupo";$("grp-del").hidden=!g;
   $("grp-n").value=g?g.n:"";
@@ -4052,7 +4052,7 @@ const codGrupo=n=>norm(n).replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ").trim().s
 $("dot-new").addEventListener("click",()=>abrirGrupo(null));
 $("grp-x").addEventListener("click",()=>$("d-grp").close());
 $("grp-f").addEventListener("submit",e=>{
-  e.preventDefault();if(!S.canWrite)return;
+  e.preventDefault();if(!S.canDot)return;
   const n=$("grp-n").value.replace(/\s+/g," ").trim(),c=codGrupo(n),tipo=document.querySelector('input[name="grp-tipo"]:checked').value,color=(document.querySelector('input[name="grp-col"]:checked')||{}).value||PAL_G[0];
   if(!c){$("grp-n").setCustomValidity("Escribe un nombre con letras o números");$("grp-n").reportValidity();return}
   const ocup=new Set([...CONTRATOS_BASE,C_ADM,C_PA,C_IN,"POR ASIGNAR","ADMINISTRACION","BANCA","INACTIVOS",...S.grupos.filter(g=>g.c!==grpEd).map(g=>g.c),...contratos().filter(x=>x!==grpEd)]);
@@ -4072,7 +4072,7 @@ $("grp-f").addEventListener("submit",e=>{
 });
 $("grp-n").addEventListener("input",e=>e.target.setCustomValidity(""));
 $("grp-del").addEventListener("click",()=>{
-  const g=grupoDe(grpEd);if(!g||!S.canWrite)return;
+  const g=grupoDe(grpEd);if(!g||!S.canDot)return;
   const mi=todosDot().filter(o=>o.contrato===g.c);
   if(!confirm(`¿Eliminar el grupo “${g.n}”?${mi.length?` Sus ${mi.length} personas vuelven a la banca.`:""}`))return;
   mi.forEach(o=>{o.contrato=C_PA;ubicar(o);persist(o.id)});
