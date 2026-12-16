@@ -514,6 +514,33 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tp-sec>p.h{margin:0 0 12px;color:var(--muted);font-size:13.5px;max-width:80ch}
 .tp-meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
 .tp-ciclo{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.rtira{display:flex;gap:2px;margin-top:8px;flex-wrap:wrap}
+.rtira span{width:22px;border-radius:5px;text-align:center;font-size:10.5px;font-weight:600;line-height:1.15;padding:2px 0;background:var(--band);color:var(--muted);border:1px solid transparent}
+.rtira span small{display:block;font-size:9px;font-weight:700}
+.rtira span.on{background:color-mix(in srgb,var(--accent) 22%,var(--surface));color:var(--ink)}
+.rtira span.st{border-color:var(--accent)}
+.rtira span.hoy{box-shadow:inset 0 -2px 0 var(--ink)}
+.rotb{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;font-size:11px;line-height:1;padding:2px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;margin-left:4px;font-weight:700}
+.rotb small{font-size:10px;font-weight:700}
+.rotb.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.rotb:disabled{cursor:default}
+.pill2 .rotb{margin:0 0 0 2px}
+td.tpd.ini:not(.cq)>span::before,td.pld.ini>span::before{content:"▸";position:absolute;left:1px;top:-1px;font-size:9px;color:var(--ink);opacity:.75}
+td.tpd,td.pld{position:relative}
+tr.tpqd td.cq{cursor:pointer}
+tr.tpqd td.cq.on{background:var(--cc)}
+tr.tpqd td.cq.off{background:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 6px)}
+tr.tpqd td.cq>span{font-size:10px;font-weight:800;color:var(--ink)}
+.bS{background:var(--ink);color:var(--surface)}
+.busq{position:relative;margin-top:8px}
+.busq input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
+.bres{display:grid;gap:4px;margin-top:4px}
+.bres button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px;text-align:left;cursor:pointer;color:var(--ink)}
+.bres button:hover,.bres button:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.bres .av{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;background:color-mix(in srgb,var(--c) 22%,var(--surface));border:2px solid var(--c)}
+.bres .tx{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.bres .tx b{font-size:13.5px;font-weight:600}
+.bres .tx small{font-size:11.5px;color:var(--muted)}
 .tp-strip{display:flex;gap:2px;flex-wrap:wrap;align-items:flex-end}
 .tp-strip span{width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;line-height:1.05;text-align:center}
 .tp-strip span small{display:block;font-weight:500;font-size:9px;opacity:.75}
@@ -1046,6 +1073,17 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
     </div>
     <div class="foot" style="margin-top:14px"><button class="btn" type="button" id="roles-x">Cerrar</button></div>
   </div>
+</dialog>
+
+<dialog id="d-rot">
+  <form class="dlg" id="rot-f" method="dialog">
+    <h2 id="rot-t">Rotación</h2>
+    <p class="h" id="rot-h"></p>
+    <fieldset><legend>Rotación</legend><div class="tipo-l" id="rot-op"></div></fieldset>
+    <label class="f" id="rot-il" style="margin-bottom:10px"><span>Primer día de trabajo (parte el)</span><input type="date" id="rot-i"></label>
+    <div id="rot-prev"></div>
+    <div class="foot"><button class="btn" type="button" id="rot-x">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div>
+  </form>
 </dialog>
 
 <dialog id="d-jsel">
@@ -1703,6 +1741,7 @@ function diaOp(op,iso,sinPlan){
   if(!sinPlan){const p=tpVigente(op.contrato,iso);
     if(p){const cu=cuadDe(p,op.id),ex=p.exO[op.id]&&p.exO[op.id][iso];
       if(ex)return {on:ex==="T"||ex==="D"||ex==="N",n:ex==="N"||(ex==="T"&&!!(cu&&cu.noche)),real:false,ex};
+      {const rp=p.rot&&p.rot[op.id];if(rp)return {on:rotTrab(rp.r,rp.i,iso),n:!!(cu&&cu.noche),real:false,plan:true}}
       if(cu)return {on:cuadTrabaja(p,cu,iso),n:cu.noche,real:false,plan:true};
       if(p.modo==="planilla"&&p.exO[op.id]&&Object.keys(p.exO[op.id]).length)return {on:false,n:false,real:false,plan:true}}}
   if(op.turno==="5x2")return {on:trab52(op.i52,iso),n:false,real:false};
@@ -1722,7 +1761,7 @@ function jefeDia(c,iso,sinMan){
   const pv=tpVigente(c,iso);
   if(mm[iso]&&!sinMan&&!pv)return {n:nom(mm[iso]),real:true,o:"man"};
   if(m[iso])return {n:nom(m[iso]),real:true,o:"tarja"};
-  if(pv){let tj;if(sinMan){const l=tpJefesBase(pv,iso);tj=l.length?l:null}else tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"}}
+  if(pv){let tj;if(sinMan){const l=tpJefesBase(pv,iso);tj=l.length||Object.keys(pv.rotJ||{}).length?l:null}else tj=tpJefes(c,iso);if(tj)return {n:tj,real:false,o:"plan"}}
   if(S.jd.proy[c]!=="habitual"){
     const v=d=>(mm[d]&&mm[d].length?mm[d]:null)||m[d];
     for(let k=1;k<=9;k++){const x=v(addDays(iso,-10*k));if(x)return {n:nom(x),real:false,o:"proy"}}
@@ -3105,32 +3144,45 @@ $("png-x").addEventListener("click",()=>$("d-png").close());
 $("png-ok").addEventListener("click",()=>{if(pngBlob)guardarArchivo(pngNombre(),pngBlob)});
 
 /* ---------- planificación de turnos por contrato (supervisores) ---------- */
-const CICLOS=[["A","5x5 · Turno A"],["B","5x5 · Turno B"],["5x2","5x2"],["todos","Todos los días"]];
+const CICLOS=[["A","5x5 · Turno A"],["B","5x5 · Turno B"],["X","5x5 desfasado"],["5x2","5x2"],["todos","Todos los días"]];
+const ROTS=[["5x5","5x5 · 5 días de trabajo y 5 de descanso"],["5x2","5x2 · 5 días de trabajo y 2 de descanso"],["todos","Todos los días"]];
+function rotTrab(r,ini,iso){if(r==="todos")return true;if(r==="5x2")return trab52(ini,iso);if(r==="5x5")return esISO(ini)?mod(diff(iso,ini),10)<5:true;return true}
+const rotTxt=(r,ini)=>r==="todos"?"Todos los días":r==="5x2"?(esISO(ini)?`5x2 · parte el ${DIAS_L[dow(ini)]} ${corta(ini)}`:"5x2 · lunes a viernes"):r==="5x5"?(esISO(ini)?`5x5 · parte el ${corta(ini)}`:"5x5 · sin fecha de inicio"):"";
+const rotCorto=(r,ini)=>r==="todos"?"todos":r==="5x2"?(esISO(ini)?"5x2·"+DIAS_L[dow(ini)].slice(0,3):"5x2"):r==="5x5"?(esISO(ini)?"5x5·"+corta(ini):"5x5"):"";
+function normTP(p){
+  const a=p.cuad.find(cu=>cu.rot==="5x5"&&esISO(cu.ini));if(a)p.ancla=a.ini;
+  p.cuad.forEach(cu=>{cu.ciclo=cu.rot==="5x2"?"5x2":cu.rot==="todos"?"todos":(!esISO(cu.ini)||!esISO(p.ancla))?"A":({0:"A",5:"B"})[mod(diff(cu.ini,p.ancla),10)]||"X";if(cu.rot==="5x2")cu.i52=cu.ini});
+  return p;
+}
+function rotJefe(p,n){if(!p||!p.rotJ)return null;const k=Object.keys(p.rotJ).find(x=>norm(x)===norm(n));return k?p.rotJ[k]:null}
+function setRotJefe(p,n,v){p.rotJ=p.rotJ||{};Object.keys(p.rotJ).filter(x=>norm(x)===norm(n)).forEach(x=>delete p.rotJ[x]);if(v)p.rotJ[n]=v}
 const EXC={A:{l:"Apoyo en otro contrato",c:"→",cls:"bA"},T:{l:"Trabaja día extra",c:"+",cls:"bT"},L:{l:"Licencia",c:"L",cls:"bL"},V:{l:"Vacaciones",c:"V",cls:"bV"},X:{l:"Libre o permiso",c:"–",cls:"bX"},D:{l:"Trabaja de día",c:"",cls:"bD"},N:{l:"Trabaja de noche",c:"N",cls:"bN"}};
 const BR_C=["T","L","V","X"];
 function mkTP(o){
-  const cuad=(Array.isArray(o.cuad)?o.cuad:[]).map((x,i)=>({id:String(x.id||"cq"+i),nombre:String(x.nombre||"Cuadrilla").slice(0,40),
-    ciclo:["A","B","5x2","todos"].includes(x.ciclo)?x.ciclo:"A",noche:!!x.noche,i52:esISO(x.i52)?x.i52:"",
+  const cuad=(Array.isArray(o.cuad)?o.cuad:[]).map((x,i)=>{
+    const ciclo=["A","B","X","5x2","todos"].includes(x.ciclo)?x.ciclo:"A";
+    const rot=["5x5","5x2","todos"].includes(x.rot)?x.rot:(ciclo==="5x2"?"5x2":ciclo==="todos"?"todos":"5x5");
+    const ini=esISO(x.ini)?x.ini:rot==="5x2"?(esISO(x.i52)?x.i52:""):rot==="5x5"&&esISO(o.ancla)?(ciclo==="B"?addDays(o.ancla,5):o.ancla):"";
+    return {id:String(x.id||"cq"+i),nombre:String(x.nombre||"Cuadrilla").slice(0,40),ciclo,rot,ini,noche:!!x.noche,i52:esISO(x.i52)?x.i52:"",
     jefes:[...new Set((Array.isArray(x.jefes)?x.jefes:[]).map(v=>String(v).trim()).filter(Boolean))],
-    ops:[...new Set((Array.isArray(x.ops)?x.ops:[]).map(String))]}));
+    ops:[...new Set((Array.isArray(x.ops)?x.ops:[]).map(String))]}});
+  const sanR=m=>{const r={};if(m&&typeof m==="object")for(const k in m){const v=m[k];if(v&&["5x5","5x2","todos"].includes(v.r))r[String(k)]={r:v.r,i:esISO(v.i)?v.i:""}}return r};
   const exJ={};if(o.exJ&&typeof o.exJ==="object")for(const f in o.exJ)if(esISO(f)&&Array.isArray(o.exJ[f]))exJ[f]=o.exJ[f].map(String);
   const exO={};if(o.exO&&typeof o.exO==="object")for(const id in o.exO){const m=o.exO[id];if(!m||typeof m!=="object")continue;const r={};
     for(const f in m)if(esISO(f)&&EXC[m[f]])r[f]=m[f];if(Object.keys(r).length)exO[id]=r}
   const ausJ={};if(o.ausJ&&typeof o.ausJ==="object")for(const n in o.ausJ){const m=o.ausJ[n];if(!m||typeof m!=="object")continue;const r={};
     for(const f in m)if(esISO(f)&&(m[f]==="L"||m[f]==="V"))r[f]=m[f];if(Object.keys(r).length)ausJ[n]=r}
   const extraJ=[...new Set((Array.isArray(o.extraJ)?o.extraJ:[]).map(v=>String(v).trim()).filter(Boolean))].slice(0,30);
-  return {id:o.id,extraJ,ausJ,modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")};
+  return normTP({id:o.id,extraJ,ausJ,rot:sanR(o.rot),rotJ:sanR(o.rotJ),modo:o.modo==="planilla"?"planilla":"cuadrillas",ancla:esISO(o.ancla)?o.ancla:"",desde:esISO(o.desde)?o.desde:"",cuad,exJ,exO,por:String(o.por||""),en:String(o.en||"")});
 }
-const bodyTP=p=>({extraJ:p.extraJ||[],ausJ:p.ausJ||{},modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
+const bodyTP=p=>({rot:p.rot||{},rotJ:p.rotJ||{},extraJ:p.extraJ||[],ausJ:p.ausJ||{},modo:p.modo||"cuadrillas",ancla:p.ancla,desde:p.desde,cuad:p.cuad,exJ:p.exJ,exO:p.exO,por:p.por,en:p.en});
 const tpActivo=p=>!!p&&(p.cuad.length>0||p.modo==="planilla");
 const tpVigente=(c,iso)=>{const p=S.tp.get(c);return tpActivo(p)&&(!p.desde||iso>=p.desde)?p:null};
 const cuadDe=(p,id)=>p.cuad.find(cu=>cu.ops.includes(id));
 function cuadTrabaja(p,cu,iso){
-  if(cu.ciclo==="5x2")return trab52(cu.i52,iso);
-  if(cu.ciclo==="todos")return true;
-  return esISO(p.ancla)?turnoCon(p.ancla,iso)===cu.ciclo:true;
+  return rotTrab(cu.rot,cu.ini,iso);
 }
-const ORDC={A:0,B:0,"5x2":1,todos:2};
+const ORDC={A:0,B:0,X:0,"5x2":1,todos:2};
 const tokN=n=>norm(n).split(" ").filter(w=>w.length>1);
 function nomCalza(n,o){const a=tokN(n),b=new Set(tokN(o.nombre));return a.length>=2&&a.every(w=>b.has(w))}
 function jefePer(n){const l=[...S.pers.values()].filter(o=>o.rol==="jefe_faena"&&nomCalza(n,o));return l.length===1?l[0]:null}
@@ -3138,12 +3190,15 @@ function ausJefe(p,n,d){if(p&&p.ausJ)for(const k in p.ausJ)if(norm(k)===norm(n)&
 function setAusJefe(p,n,d,v){p.ausJ=p.ausJ||{};let k=Object.keys(p.ausJ).find(x=>norm(x)===norm(n));if(!k){if(!v)return;k=n;p.ausJ[k]={}}
   if(v)p.ausJ[k][d]=v;else delete p.ausJ[k][d];if(!Object.keys(p.ausJ[k]).length)delete p.ausJ[k]}
 function tpJefesBase(p,iso){
-  const l=p.cuad.filter(cu=>cu.jefes.length&&cuadTrabaja(p,cu,iso)).sort((a,b)=>(a.noche-b.noche)||(ORDC[a.ciclo]-ORDC[b.ciclo]));
-  return [...new Set(l.flatMap(cu=>cu.jefes))].filter(n=>!ausJefe(p,n,iso));
+  const l=p.cuad.filter(cu=>cu.jefes.length).sort((a,b)=>(a.noche-b.noche)||(ORDC[a.ciclo]-ORDC[b.ciclo])),out=[];
+  l.forEach(cu=>cu.jefes.forEach(n=>{const r=rotJefe(p,n);if(r?rotTrab(r.r,r.i,iso):cuadTrabaja(p,cu,iso))out.push(n)}));
+  Object.keys(p.rotJ||{}).forEach(n=>{if(!p.cuad.some(cu=>cu.jefes.some(x=>norm(x)===norm(n)))){const r=p.rotJ[n];if(rotTrab(r.r,r.i,iso))out.push(n)}});
+  return [...new Set(out)].filter(n=>!ausJefe(p,n,iso));
 }
-function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].filter(n=>!ausJefe(p,n,iso));const l=tpJefesBase(p,iso);return l.length?l:null}
+function tpJefes(c,iso){const p=tpVigente(c,iso);if(!p)return null;if(p.exJ[iso])return p.exJ[iso].filter(n=>!ausJefe(p,n,iso));const l=tpJefesBase(p,iso);return l.length||Object.keys(p.rotJ||{}).length?l:null}
 function turnoEf(o){
-  const p=S.tp.get(o.contrato),cu=p&&cuadDe(p,o.id);
+  const p=S.tp.get(o.contrato),cu=p&&cuadDe(p,o.id),rp=p&&p.rot&&p.rot[o.id];
+  if(rp)return rp.r==="5x2"?"5x2":rp.r==="todos"?"":(esISO(p.ancla)&&esISO(rp.i)?({0:"A",5:"B"})[mod(diff(rp.i,p.ancla),10)]||"":"");
   if(!cu)return o.turno||"";
   return cu.ciclo==="5x2"?"5x2":cu.noche?"N":cu.ciclo==="todos"?"":cu.ciclo;
 }
@@ -3165,8 +3220,8 @@ const iniciales=n=>String(n).split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).
 const colCiclo=cu=>cu.noche?"":cu.ciclo==="A"?"var(--tA)":cu.ciclo==="B"?"var(--tB)":cu.ciclo==="5x2"?"var(--accent-soft)":"color-mix(in srgb,var(--muted) 22%,var(--surface))";
 function tpNuevo(c,modo){
   const anc=esISO(S.cfg.anclas[c])?S.cfg.anclas[c]:weekStart(HOY);
-  const p={id:c,ancla:anc,desde:HOY,cuad:[],exJ:{},exO:{},por:"",en:""};
-  const mk=(nombre,ciclo,noche)=>({id:nuevoId("cq"),nombre,ciclo,noche,jefes:[],ops:[]});
+  const p={id:c,ancla:anc,desde:HOY,cuad:[],exJ:{},exO:{},rot:{},rotJ:{},por:"",en:""};
+  const mk=(nombre,ciclo,noche)=>({id:nuevoId("cq"),nombre,ciclo,rot:ciclo==="5x2"?"5x2":ciclo==="todos"?"todos":"5x5",ini:ciclo==="A"?anc:ciclo==="B"?addDays(anc,5):"",noche,jefes:[],ops:[]});
   if(modo==="actual"){
     const A=mk("Turno A","A",false),B=mk("Turno B","B",false),N=mk("Noche","todos",true),Q=mk("5x2","5x2",false);
     opsDe(c).forEach(o=>{const t=o.turno;(t==="A"?A:t==="B"?B:t==="N"?N:t==="5x2"?Q:null)?.ops.push(o.id)});
@@ -3176,7 +3231,7 @@ function tpNuevo(c,modo){
   else p.cuad=[mk("Turno A","A",false),mk("Turno B","B",false)];
   const deC=new Set([...S.jefes.values()].filter(j=>j.contrato===c).map(j=>norm(j.nombre)));
   const mm=S.jd.man[c]||{};for(const d in mm)if(d>=p.desde&&mm[d].length){const l=mm[d].map(i=>S.jd.nombres[i]).filter(n=>n&&deC.has(norm(n)));if(l.length)p.exJ[d]=l}
-  return p;
+  return normTP(p);
 }
 function contratoTP(){
   const cs=contratos();
@@ -3202,15 +3257,10 @@ function renderTP(){
   }
   const ops=opsDe(c),asig=new Map();p.cuad.forEach(cu=>cu.ops.forEach(id=>asig.set(id,cu)));
   const sinC=ops.filter(o=>!asig.has(o.id)),jn=jefesNombres(c,p);
-  // 1. ciclo
-  let prox="",strip="";
-  if(esISO(p.ancla)){const d1=addDays(HOY,mod(-diff(HOY,p.ancla),5)||5);prox=`Próximo cambio: ${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][dow(d1)]} ${corta(d1)}, entra el turno ${turnoCon(p.ancla,d1)}.`;
-    for(let k=0;k<20;k++){const d=addDays(HOY,k),t=turnoCon(p.ancla,d);strip+=`<span class="${t}${d===HOY?" hoy":""}" title="${larga(d)}: turno ${t}">${+d.slice(8)}<small>${t}</small></span>`}}
+  // 1. vigencia
   const meta=p.en?`Última modificación${p.por?" por <b>"+esc(titulo(p.por))+"</b>":""} el ${corta(p.en.slice(0,10))} a las ${new Date(p.en).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}`:"Aún sin guardar cambios";
-  let h=`<div class="tp-sec"><h3><span class="n">1</span>Ciclo de turnos</h3><p class="h">El 5x5 alterna Turno A y Turno B cada 5 días. Indica un día en que parte el Turno A y desde qué fecha rige esta planificación.</p>
-    <div class="tp-ciclo"><label class="f"><span>Un día en que parte el Turno A</span><input type="date" data-tpk="ancla" value="${p.ancla}"${dis}></label>
-    <label class="f"><span>Rige desde</span><input type="date" data-tpk="desde" value="${p.desde}"${dis}></label>
-    <div><div class="tp-strip" aria-label="Próximos 20 días">${strip}</div><div class="tp-meta" style="margin-top:6px">${prox}</div></div></div>
+  let h=`<div class="tp-sec"><h3><span class="n">1</span>Vigencia</h3><p class="h">Desde qué fecha rige esta planificación. La rotación de cada cuadrilla y de cada persona (5x5, 5x2 y el día en que parte) se define más abajo, o directo en el calendario con el pincel “Parte aquí”.</p>
+    <div class="tp-ciclo"><label class="f"><span>Rige desde</span><input type="date" data-tpk="desde" value="${p.desde}"${dis}></label></div>
     <div class="tp-meta" style="margin-top:10px"><span>${meta}</span>${S.canTurnos?`<button type="button" class="btn link danger" data-tpdel="1">Borrar la planificación de ${esc(c)}</button>`:""}</div></div>`;
   const h1=htmlRecoCC(c,p)+modoSeg(p)+h;h="";
   // 2. cuadrillas
@@ -3220,32 +3270,35 @@ function renderTP(){
     const libres=sinC,otros=ops.filter(o=>asig.has(o.id)&&asig.get(o.id)!==cu);
     const optO=(l,lab)=>l.length?`<optgroup label="${lab}">${l.map(o=>`<option value="${o.id}">${esc(PROCESOS[PIDX[o.proceso]].l+" · "+nomOp(o))}${asig.has(o.id)?" ("+esc(asig.get(o.id).nombre)+")":""}</option>`).join("")}</optgroup>`:"";
     h+=`<div class="tpc c${cu.ciclo}${cu.noche?" noche":""}" data-cq="${cu.id}"><header><input type="text" value="${esc(cu.nombre)}" data-cqk="nombre" aria-label="Nombre de la cuadrilla" data-keep${dis}>${S.canTurnos?`<button type="button" class="x" data-delc="${cu.id}" title="Quitar cuadrilla" aria-label="Quitar ${esc(cu.nombre)}">×</button>`:""}</header>
-      <div class="bd"><div class="fl"><label class="f"><span>Tipo de turno</span><select data-cqk="ciclo"${dis}>${CICLOS.map(([v,t])=>`<option value="${v}"${v===cu.ciclo?" selected":""}>${t}</option>`).join("")}</select></label>${cu.ciclo==="5x2"?`<label class="f"><span>Primer día del 5x2</span><input type="date" data-cqk="i52" value="${cu.i52||""}" title="${esc(txt52(cu.i52))}"${dis}></label>`:""}
+      <div class="bd"><div class="fl"><label class="f"><span>Rotación</span><select data-cqk="rot"${dis}>${ROTS.map(([v,t])=>`<option value="${v}"${v===cu.rot?" selected":""}>${t.split(" · ")[0]}</option>`).join("")}</select></label>${cu.rot!=="todos"?`<label class="f"><span>Parte el</span><input type="date" data-cqk="ini" value="${cu.ini||""}"${dis}></label>`:""}
         <div class="seg" role="group" aria-label="Horario"><button type="button" data-noche="0" aria-pressed="${!cu.noche}"${dis}>Día</button><button type="button" data-noche="1" aria-pressed="${cu.noche}"${dis}>Noche</button></div></div>
+        ${tiraRot(cu.rot,cu.ini,p)}
       <div><div class="tp-lab"><span>Jefe de faena</span>${cu.jefes.length?"":'<span class="tp-warn">Sin jefe</span>'}</div>
-        <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}${tagJefe(n,c)}</span>${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
+        <div class="pills">${cu.jefes.map((n,i)=>`<span class="pill2 jf"><span>${esc(n)}${tagJefe(n,c)}</span>${btnRot("j",n,p)}${S.canTurnos?`<button type="button" data-rmj="${i}" aria-label="Quitar a ${esc(n)}">×</button>`:""}</span>`).join("")}</div>
         ${S.canTurnos?`<select class="add" data-addj="1" aria-label="Agregar jefe de faena"><option value="">+ ${cu.jefes.length?"Agregar otro jefe (apoyo)":"Elegir jefe de faena"}…</option>${jn.filter(n=>!cu.jefes.some(x=>norm(x)===norm(n))).map(n=>`<option>${esc(n)}</option>`).join("")}<option value="__nuevo">Otro jefe de Dotación…</option></select>${cu.jefes.some(n=>tagJefe(n,c))?`<p class="h" style="margin:6px 0 0">Los jefes marcados no son de ${esc(c)} en Dotación: cuentan como apoyo. Si de verdad son de ${esc(c)}, muévelos en la pestaña Dotación.</p>`:""}`:""}</div>
       <div><div class="tp-lab"><span>Operadores (${cu.ops.length})</span><span class="mix">${mix}</span></div>
-        <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=per(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
-        ${S.canTurnos?`<select class="add" data-addo="1" aria-label="Agregar operador"><option value="">+ Agregar operador…</option>${optO(libres,"Sin cuadrilla")}${optO(otros,"Mover desde otra cuadrilla")}</select>`:""}</div>
+        <div class="lst"><div class="pills">${cu.ops.map(id=>{const o=per(id);if(!o)return "";return `<span class="pill2 p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b><span>${esc(nomOp(o))}</span>${btnRot("o",o.id,p)}${S.canTurnos?`<button type="button" data-rmo="${o.id}" aria-label="Quitar a ${esc(nomOp(o))}">×</button>`:""}</span>`}).join("")||'<span class="tp-meta">Sin operadores todavía</span>'}</div></div>
+        ${S.canTurnos?`<select class="add" data-addo="1" aria-label="Agregar operador"><option value="">+ Agregar operador de ${esc(c)}…</option>${optO(libres,"Sin cuadrilla")}${optO(otros,"Mover desde otra cuadrilla")}</select>${buscador("cq:"+cu.id)}`:""}</div>
       </div></div>`;
   });
   if(S.canTurnos)h+=`<button type="button" class="tp-new" data-newc="1"><span>+ Nueva cuadrilla<small>Por ejemplo: noche, 5x2 o un equipo de apoyo</small></span></button>`;
   h+=`</div>`;
+  if(S.canTurnos&&!p.cuad.length&&p.modo!=="planilla")h+=`<div class="tp-sin">${buscador("pl")}</div>`;
   if(sinC.length&&p.modo!=="planilla"){
     h+=`<div class="tp-sin"><h4>${pl(sinC.length,"operador","operadores")} de ${esc(c)} sin cuadrilla</h4>`+
-      sinC.map(o=>`<div class="r"><span class="nm p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b>${esc(nomOp(o))}</span>${S.canTurnos?p.cuad.map(cu=>`<button type="button" data-asg="${o.id}" data-cq="${cu.id}">${esc(cu.nombre)}</button>`).join(""):""}</div>`).join("")+
-      `<p class="tp-meta" style="margin:6px 0 0">Mientras no tengan cuadrilla, el calendario los proyecta con la tarja como hasta ahora.</p></div>`;
+      sinC.map(o=>`<div class="r"><span class="nm p-${o.proceso}"><b>${PROCESOS[PIDX[o.proceso]].l}</b>${esc(nomOp(o))}</span>${btnRot("o",o.id,p)}${S.canTurnos?p.cuad.map(cu=>`<button type="button" data-asg="${o.id}" data-cq="${cu.id}">${esc(cu.nombre)}</button>`).join(""):""}</div>`).join("")+
+      `<p class="tp-meta" style="margin:6px 0 0">Mientras no tengan cuadrilla, el calendario los proyecta con la tarja como hasta ahora, salvo que les pongas una rotación personal (botón ⟳).</p></div>`;
   }
   h+=`</div>`;
   const hC=h;h="";
   // 3. calendario
-  h+=`<div class="tp-sec"><h3><span class="n">3</span>Calendario del contrato</h3><p class="h">Así queda cada día según las cuadrillas. Elige un pincel y toca o arrastra sobre los días de un operador, o sobre la fila del jefe de faena, para marcar coberturas, licencias, vacaciones o días extra.</p>
+  h+=`<div class="tp-sec"><h3><span class="n">3</span>Calendario del contrato</h3><p class="h">Así queda cada día según las cuadrillas. Con el pincel <b>“Parte aquí”</b> tocas el día en que parte una cuadrilla (en su fila) o una persona (en su fila). Los demás pinceles marcan coberturas, licencias, vacaciones o días extra. La ▸ marca el primer día de cada bloque de trabajo.</p>
     <div class="row" style="margin-bottom:10px"><label class="f"><span>Desde</span><input type="date" id="tp-desde" value="${S.tpDesde||weekStart(HOY)}"></label>
     <label class="f"><span>Ver</span><select id="tp-hor">${[21,35,49,63].map(n=>`<option value="${n}"${n===S.tpHor?" selected":""}>${n/7} semanas</option>`).join("")}</select></label></div>`;
   if(S.canTurnos){
     const bj=S.tpBrushJ&&jn.some(n=>norm(n)===norm(S.tpBrushJ))?S.tpBrushJ:(jn[0]||"");S.tpBrushJ=bj;
     h+=`<div class="tp-tools" role="toolbar" aria-label="Pincel"><span>Pincel</span>`+
+      `<button type="button" class="brush" data-br="S" aria-pressed="${S.tpBrush==="S"}"><i class="bS">▸</i>Parte aquí</button>`+
       BR_C.map(k=>[k,EXC[k]]).map(([k,e])=>`<button type="button" class="brush" data-br="${k}" aria-pressed="${S.tpBrush===k}"><i class="${e.cls}">${e.c}</i>${e.l}</button>`).join("")+
       (jn.length?`<span class="brush" data-br="J" aria-pressed="${S.tpBrush==="J"}" role="button" tabindex="0"><i class="bJ">J</i>Jefe que cubre:<select id="tp-bj" aria-label="Jefe que cubre">${jn.map(n=>`<option${norm(n)===norm(bj)?" selected":""}>${esc(n)}</option>`).join("")}</select></span>`:"")+
       `<button type="button" class="brush" data-br="P" aria-pressed="${S.tpBrush==="P"}"><i class="bP">↺</i>Volver a lo planificado</button></div>`;
@@ -3272,9 +3325,9 @@ function renderTPGrid(){
   h+=`<tr class="tpj"><th scope="row">Jefe de faena por día</th>`+dias.map(d=>{const w=dow(d),j=jefeDia(c,d),real=!!cov[d],pre=p.desde&&d<p.desde,ex=!real&&!pre&&p.exJ[d];
       const t=anclaDe(c)&&esISO(anclaDe(c))?turnoCon(anclaDe(c),d):"",cc=t==="A"?"var(--tA)":t==="B"?"var(--tB)":"var(--band)";
       return `<td class="d tpd jd${w===0||w===6?" we":""}${d===HOY?" hoy":""}${real?" real":""}${pre?" pre":""}${ex?" exJ":""}${j.n.length?"":" sinj"}" data-tpd="__j" data-d="${d}" style="--cc:${cc}" title="${esc(corta(d)+": "+(j.n.length?j.n.join(" / "):"sin jefe")+(real?" (según la tarja)":ex?" (cubre)":""))}"><span>${j.n.length?esc(iniciales(j.n[0])):"?"}</span></td>`}).join("")+`</tr>`;
-  const fila=(o,cu)=>{const P=PROCESOS[PIDX[o.proceso]],exs=p.exO[o.id]||{};
-    return `<tr class="tpo p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><b>${P.l}</b>${esc(nomOp(o))}</th>`+dias.map(d=>{const w=dow(d),st=diaOp(o,d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(st.est||exs[d]):"";
-      const cls=["d","tpd"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
+  const fila=(o,cu)=>{const P=PROCESOS[PIDX[o.proceso]],exs=p.exO[o.id]||{};let prev=diaOp(o,addDays(dias[0],-1)).on;
+    return `<tr class="tpo p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><b>${P.l}</b>${esc(nomOp(o))}${btnRot("o",o.id,p)}</th>`+dias.map(d=>{const w=dow(d),st=diaOp(o,d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(st.est||exs[d]):"",ini=st.on&&!prev;prev=st.on;
+      const cls=["d","tpd"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");if(ini&&!st.real)cls.push("ini");
       if(ex&&ex!=="D"&&ex!=="N")cls.push("ex"+ex);else{cls.push(st.on?"on":"off");if(st.on&&st.n)cls.push("noc")}
       const txt=ex==="A"?"→"+(st.apoyo||""):ex&&ex!=="D"&&ex!=="N"?EXC[ex].c:(st.on&&st.n?"N":""),cc=cu&&!cu.noche?colCiclo(cu):"var(--tA)";
       const lab=nomOp(o)+", "+corta(d)+": "+(ex==="A"?"apoyo en "+st.apoyo:ex?EXC[ex].l:st.on?(st.n?"trabaja de noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":"");
@@ -3282,7 +3335,9 @@ function renderTPGrid(){
   const ops=opsDe(c),asig=new Set();
   p.cuad.forEach(cu=>{cu.ops.forEach(id=>asig.add(id));
     const l=cu.ops.map(id=>per(id)).filter(Boolean);
-    h+=`<tr class="tpq"><th scope="rowgroup">${esc(cu.nombre)}<span>${esc(CICLOS.find(x=>x[0]===cu.ciclo)[1])}${cu.noche?" · noche":""} · ${cu.jefes.length?esc(cu.jefes.join(", ")):"sin jefe"}</span></th><td colspan="${dias.length}"></td></tr>`;
+    {let pv=cuadTrabaja(p,cu,addDays(dias[0],-1));
+    h+=`<tr class="tpq tpqd"><th scope="rowgroup">${esc(cu.nombre)}<span>${esc(rotTxt(cu.rot,cu.ini))}${cu.noche?" · noche":""} · ${cu.jefes.length?esc(cu.jefes.join(", ")):"sin jefe"}</span></th>`+dias.map(d=>{const on=cuadTrabaja(p,cu,d),ini=on&&!pv;pv=on;
+      return `<td class="d tpd cq${on?" on":" off"}${ini?" ini":""}${dow(d)===0||dow(d)===6?" we":""}${d===HOY?" hoy":""}" data-tpd="__q:${cu.id}" data-d="${d}" style="--cc:${colCiclo(cu)||"color-mix(in srgb,var(--ink) 78%,transparent)"}" title="${esc(cu.nombre+", "+corta(d)+": "+(on?"trabaja":"descansa")+(ini?" (parte el bloque)":""))}"><span>${ini?"▸":""}</span></td>`}).join("")+`</tr>`}
     if(!l.length)h+=`<tr class="tpo"><th scope="row" style="color:var(--muted);font-style:italic">Sin operadores</th><td colspan="${dias.length}"></td></tr>`;
     l.forEach(o=>{h+=fila(o,cu)});
   });
@@ -3299,7 +3354,7 @@ function modoSeg(p){
   return `<div class="tp-modo"><b>Cómo planificar</b><div class="seg" role="group" aria-label="Forma de planificar"><button type="button" data-modo="cuadrillas" aria-pressed="${p.modo!=="planilla"}"${dis}>Por cuadrillas</button><button type="button" data-modo="planilla" aria-pressed="${p.modo==="planilla"}"${dis}>Planilla tipo Excel</button></div>
     <span class="tp-meta">${p.modo==="planilla"?"Marcas a mano los días de cada persona, como en el Excel. Lo que no marques queda de descanso.":"Los días salen solos del turno de cada cuadrilla; después ajustas las excepciones."}</span></div>`;
 }
-function baseOp(p,o,d){const cu=cuadDe(p,o.id);if(cu)return {on:cuadTrabaja(p,cu,d),n:cu.noche};if(p.modo==="planilla")return {on:false,n:false};const x=diaOp(o,d,true);return {on:x.on,n:x.n}}
+function baseOp(p,o,d){const rp=p.rot&&p.rot[o.id];if(rp){const c0=cuadDe(p,o.id);return {on:rotTrab(rp.r,rp.i,d),n:!!(c0&&c0.noche)}}const cu=cuadDe(p,o.id);if(cu)return {on:cuadTrabaja(p,cu,d),n:cu.noche};if(p.modo==="planilla")return {on:false,n:false};const x=diaOp(o,d,true);return {on:x.on,n:x.n}}
 function plSetOp(p,o,d,k){
   if(p.desde&&d<p.desde)return 0;if(diaOp(o,d).real)return 0;
   const b=baseOp(p,o,d),m=p.exO[o.id]||{};let v=k==="L"||k==="V"?k:k;
@@ -3338,14 +3393,15 @@ function htmlPlanilla(p,c){
     <label class="f"><span>Ver</span><select id="pl-hor">${[14,21,35,49,63].map(n=>`<option value="${n}"${n===S.tpHor?" selected":""}>${n/7} semanas</option>`).join("")}</select></label></div>`;
   if(S.canTurnos){
     h+=`<div class="pl-tools" role="toolbar" aria-label="Pincel"><span>Pincel</span>`+
-      BR_P.map(([k,l])=>`<button type="button" class="brush" data-brpl="${k}" aria-pressed="${S.plBrush===k}"><i class="${EXC[k].cls}">${EXC[k].c}</i>${l}</button>`).join("")+
+      `<button type="button" class="brush" data-brpl="S" aria-pressed="${S.plBrush==="S"}"><i class="bS">▸</i>Parte aquí</button>`+BR_P.map(([k,l])=>`<button type="button" class="brush" data-brpl="${k}" aria-pressed="${S.plBrush===k}"><i class="${EXC[k].cls}">${EXC[k].c}</i>${l}</button>`).join("")+
       `<span class="sep"></span><span>Repetir</span><select id="pl-ciclo" aria-label="Largo del ciclo"><option value="10"${S.plCiclo===10?" selected":""}>ciclo 5x5 (10 días)</option><option value="7"${S.plCiclo===7?" selected":""}>semana (7 días)</option></select>
       <button type="button" class="btn" data-plrep="1" title="Copia lo marcado en el primer ciclo del período a todos los días siguientes">Repetir hasta el final</button></div>`;
   }
+  if(S.canTurnos)h+=`<div style="margin:0 0 10px">${buscador("pl")}</div>`;
   h+=`<div class="grid" id="pl-grid"></div>
-    <div class="ley2"><span><i style="background:var(--tA)"></i>Trabaja de día (día de Turno A)</span><span><i style="background:var(--tB)"></i>Trabaja de día (día de Turno B)</span>
+    <div class="ley2"><span>▸ Primer día de un bloque · ⟳ rotación personal: con ella la fila se completa sola y lo que marques a mano manda encima</span><span><i style="background:var(--tA)"></i>Trabaja de día (día de Turno A)</span><span><i style="background:var(--tB)"></i>Trabaja de día (día de Turno B)</span>
     <span><i style="background:color-mix(in srgb,var(--ink) 78%,transparent)"></i>Noche</span><span><i class="bL"></i>Licencia</span><span><i class="bV"></i>Vacaciones</span>
-    <span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Jefe de apoyo</span><span>Vacío: descanso</span><span>Licencia y vacaciones también sirven para los jefes: sacan al jefe de ese día</span><span>● Día con tarja: se muestra lo real</span>${anc?"":"<span>Define arriba el día en que parte el Turno A para ver los colores del 5x5.</span>"}</div></div>`;
+    <span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Jefe de apoyo</span><span>Vacío: descanso</span><span>Licencia y vacaciones también sirven para los jefes: sacan al jefe de ese día</span><span>● Día con tarja: se muestra lo real</span></div></div>`;
   return h;
 }
 function renderPLGrid(){
@@ -3353,7 +3409,7 @@ function renderPLGrid(){
   const d0=esISO(S.tpDesde)?S.tpDesde:weekStart(HOY);PLD=[];for(let i=0;i<S.tpHor;i++)PLD.push(addDays(d0,i));
   const dias=PLD,camb=cambiosVisibles([c],dias),cov=S.jd.d[c]||{},anc=esISO(p.ancla)?p.ancla:"",dis=S.canTurnos?"":" disabled";
   const cc=d=>{const t=anc?turnoCon(anc,d):"";return t==="B"?"var(--tB)":"var(--tA)"};
-  const menu=(ri,jefe)=>S.canTurnos?`<select class="q" data-plq="${ri}" aria-label="Rellenar la fila" title="Rellenar la fila"><option value="">⋯</option>${anc?`<option value="A">Turno A (día)</option><option value="B">Turno B (día)</option><option value="NA">Turno A de noche</option><option value="NB">Turno B de noche</option>`:""}<option value="5x2">5x2: lunes a viernes</option><option value="todos">Todos los días</option><option value="clr">Limpiar fila</option></select>`:"";
+  const menu=(ri,jefe)=>S.canTurnos?`<select class="q" data-plq="${ri}" aria-label="Rellenar la fila" title="Rellenar la fila"><option value="">⋯</option><option value="rot">Rotación personal (5x5 / 5x2)…</option>${anc?`<option value="A">Turno A (día)</option><option value="B">Turno B (día)</option><option value="NA">Turno A de noche</option><option value="NB">Turno B de noche</option>`:""}<option value="5x2">5x2: lunes a viernes</option><option value="todos">Todos los días</option><option value="clr">Limpiar fila</option></select>`:"";
   PLR=[];
   let h=`<table class="g"><thead>${encabezado(dias,camb,`<strong>${esc(c)}</strong><span class="ayuda">Rige desde el ${corta(p.desde||HOY)}</span>`,2)}</thead><tbody>`;
   // jefes
@@ -3364,7 +3420,7 @@ function renderPLGrid(){
       const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(real)cls.push("real");if(pre)cls.push("pre");
       if(au)cls.push("ex"+au);else if(k===0)cls.push("on");else if(k>0)cls.push("apo");
       return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(n+", "+corta(d)+": "+(au==="L"?"licencia":au==="V"?"vacaciones":k===0?"a cargo":k>0?"de apoyo":"no está")+(real?" (según la tarja)":""))}"><span>${au}</span></td>`}).join("");
-    h+=`<tr class="plr"><th scope="row"><div class="plh"><span class="nm">${esc(n)}${tagJefe(n,c)}</span><span class="ct" title="Días a cargo en el período">${nd}</span>${menu(ri,true)}</div></th>${cel}</tr>`});
+    h+=`<tr class="plr"><th scope="row"><div class="plh"><span class="nm">${esc(n)}${tagJefe(n,c)}</span>${btnRot("j",n,p)}<span class="ct" title="Días a cargo en el período">${nd}</span>${menu(ri,true)}</div></th>${cel}</tr>`});
   if(S.canTurnos)h+=`<tr class="pladd"><th scope="row"><button type="button" class="btn link" data-pladdj="1">+ Agregar jefe de faena</button></th><td colspan="${dias.length}"></td></tr>`;
   h+=`<tr class="pls"><th scope="row">Jefes a cargo</th>${jd.map(x=>`<td class="${x.n.length?"":"cero"}" title="${esc(x.n.join(" / ")||"Sin jefe")}">${x.n.length?esc(iniciales(x.n[0])):"!"}</td>`).join("")}</tr>`;
   // operadores por proceso
@@ -3374,14 +3430,14 @@ function renderPLGrid(){
   grupos.forEach(({pp,gn,op,l})=>{
     if(!l.length)return;
     h+=`<tr class="tpq p-${pp.id}"><th scope="rowgroup" style="box-shadow:inset 4px 0 0 var(--pc)">${esc(gn)}<span>${op?pl(l.length,"operador","operadores"):pl(l.length,"persona","personas")}</span></th><td colspan="${dias.length}"></td></tr>`;
-    l.forEach(o=>{const ri=PLR.push({t:"o",id:o.id})-1,cu=cuadDe(p,o.id);let nd=0;
-      const cel=dias.map((d,i)=>{const st=diaOp(o,d),w=dow(d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(st.est||(p.exO[o.id]||{})[d]):"";
+    l.forEach(o=>{const ri=PLR.push({t:"o",id:o.id})-1,cu=cuadDe(p,o.id);let nd=0,prev=diaOp(o,addDays(dias[0],-1)).on;
+      const cel=dias.map((d,i)=>{const st=diaOp(o,d),w=dow(d),pre=p.desde&&d<p.desde,ex=!st.real&&!pre?(st.est||(p.exO[o.id]||{})[d]):"",ini=st.on&&!prev&&!st.real;prev=st.on;
         if(st.on){nd++;if(op)cnt[pp.id][i]++}
-        const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");
+        const cls=["d","pld"];if(w===0||w===6)cls.push("we");if(d===HOY)cls.push("hoy");if(st.real)cls.push("real");if(pre)cls.push("pre");if(ini)cls.push("ini");
         if(ex==="L"||ex==="V"||ex==="A")cls.push("ex"+ex);else if(ex==="X"&&!st.on){}else if(st.on){cls.push("on");if(st.n)cls.push("noc")}
         const txt=ex==="L"||ex==="V"?ex:ex==="A"?"→"+st.apoyo:(st.on&&st.n?"N":"");
         return `<td class="${cls.join(" ")}" data-ri="${ri}" data-di="${i}" style="--cc:${cc(d)}" title="${esc(nomOp(o)+", "+corta(d)+": "+(ex==="L"?"licencia":ex==="V"?"vacaciones":ex==="A"?"apoyo en "+st.apoyo:st.on?(st.n?"noche":"trabaja"):"descanso")+(st.real?" (según la tarja)":""))}"><span>${txt}</span></td>`}).join("");
-      h+=`<tr class="plr p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><div class="plh"><b>${pp.l}</b><span class="nm">${esc(nomOp(o))}</span>${cu?`<span class="cq" title="Cuadrilla ${esc(cu.nombre)}">${esc(cu.nombre.length>8?cu.nombre.slice(0,7)+"…":cu.nombre)}</span>`:""}<span class="ct" title="Días de turno en el período">${nd}</span>${menu(ri,false)}</div></th>${cel}</tr>`});
+      h+=`<tr class="plr p-${o.proceso}"><th scope="row" title="${esc(titulo(o.nombre))}"><div class="plh"><b>${pp.l}</b><span class="nm">${esc(nomOp(o))}</span>${cu?`<span class="cq" title="Cuadrilla ${esc(cu.nombre)}">${esc(cu.nombre.length>8?cu.nombre.slice(0,7)+"…":cu.nombre)}</span>`:""}${btnRot("o",o.id,p)}<span class="ct" title="Días de turno en el período">${nd}</span>${menu(ri,false)}</div></th>${cel}</tr>`});
   });
   if(ops.some(o=>o.rol==="operador")){
     h+=`<tr class="pls"><th scope="row">Operadores en turno</th>${dias.map((d,i)=>{const n=PROCESOS.reduce((s,pp)=>s+cnt[pp.id][i],0);return `<td class="${n?"":"cero"}">${n}</td>`}).join("")}</tr>`;
@@ -3393,9 +3449,9 @@ function plAplicarCelda(p,c,r,d,k){
   if(r.t==="j")return plSetJefe(p,c,r.n,d,k);
   const o=per(r.id);return o?plSetOp(p,o,d,k):0;
 }
-const plFoto=p=>JSON.stringify({exO:p.exO,exJ:p.exJ,ausJ:p.ausJ||{}});
+const plFoto=p=>JSON.stringify({exO:p.exO,exJ:p.exJ,ausJ:p.ausJ||{},rot:p.rot||{},rotJ:p.rotJ||{}});
 function plDeshacible(c,antes,msg){
-  toast(msg,()=>{const p=S.tp.get(c);if(!p)return;const x=JSON.parse(antes);p.exO=x.exO;p.exJ=x.exJ;p.ausJ=x.ausJ||{};persistTP(c);render();toast("Cambio deshecho")});
+  toast(msg,()=>{const p=S.tp.get(c);if(!p)return;const x=JSON.parse(antes);p.exO=x.exO;p.exJ=x.exJ;p.ausJ=x.ausJ||{};p.rot=x.rot||{};p.rotJ=x.rotJ||{};persistTP(c);render();toast("Cambio deshecho")});
 }
 /* selección rectangular con el mouse, como en Excel */
 let plSel=null;
@@ -3416,6 +3472,11 @@ document.addEventListener("pointermove",e=>{
 });
 const plFin=()=>{
   if(!plSel)return;const x=plSel;plSel=null;const c=S.tpC,p=S.tp.get(c);if(!p){plMarcar();return}
+  if(S.plBrush==="S"){plMarcar();const R=PLR[x.r0],d=PLD[x.c0];if(!R||!d)return;
+    if(p.desde&&d<p.desde){toast(`Esta planificación rige desde el ${corta(p.desde)}.`);return}
+    const cur=R.t==="j"?rotJefe(p,R.n):(p.rot||{})[R.id],r=cur?cur.r:"5x5";if(r==="todos"){toast("Esa persona trabaja todos los días: no tiene día de inicio.");return}
+    const nom=R.t==="j"?R.n:nomOp(per(R.id)||{nombre:"",id:""});
+    tpEditar(pp=>{if(R.t==="j")setRotJefe(pp,R.n,{r,i:d});else{pp.rot=pp.rot||{};pp.rot[R.id]={r,i:d}}syncRotDot(pp,R.t==="j"?"j":"o",R.t==="j"?R.n:R.id)},`${nom}: ${rotTxt(r,d)}. Su fila se completa sola; lo marcado a mano manda encima.`);return}
   const r0=Math.min(x.r0,x.r1),r1=Math.max(x.r0,x.r1),c0=Math.min(x.c0,x.c1),c1=Math.max(x.c0,x.c1),antes=plFoto(p);let n=0,saltados=0;
   for(let r=r0;r<=r1;r++){const R=PLR[r];if(!R)continue;for(let i=c0;i<=c1;i++){const d=PLD[i];const k=plAplicarCelda(p,c,R,d,S.plBrush);n+=k;if(!k&&((p.desde&&d<p.desde)||(S.jd.d[c]||{})[d]))saltados++}}
   if(n){persistTP(c);renderPend=false;render();const celdas=(r1-r0+1)*(c1-c0+1);if(celdas>6)plDeshacible(c,antes,`${pl(n,"día marcado","días marcados")}`)}
@@ -3427,7 +3488,7 @@ $("tp-body").addEventListener("click",e=>{
   const md=t.closest("[data-modo]");if(md&&S.canTurnos){const p=S.tp.get(c);if(!p||p.modo===md.dataset.modo)return;
     if(md.dataset.modo==="planilla"){const sin=opsDe(c).filter(o=>!cuadDe(p,o.id)).length;
       if(sin&&!confirm(`En la planilla, los ${pl(sin,"operador","operadores")} sin cuadrilla quedan de descanso los días que no marques. ¿Cambiar a planilla?`))return}
-    tpEditar(p=>{p.modo=md.dataset.modo;if(p.modo==="cuadrillas"&&!p.cuad.length)p.cuad=[{id:nuevoId("cq"),nombre:"Turno A",ciclo:"A",noche:false,jefes:[],ops:[]},{id:nuevoId("cq"),nombre:"Turno B",ciclo:"B",noche:false,jefes:[],ops:[]}]},
+    tpEditar(p=>{p.modo=md.dataset.modo;if(p.modo==="cuadrillas"&&!p.cuad.length){const a0=esISO(p.ancla)?p.ancla:(p.desde||HOY);p.cuad=[{id:nuevoId("cq"),nombre:"Turno A",ciclo:"A",rot:"5x5",ini:a0,noche:false,jefes:[],ops:[]},{id:nuevoId("cq"),nombre:"Turno B",ciclo:"B",rot:"5x5",ini:addDays(a0,5),noche:false,jefes:[],ops:[]}]}},
       md.dataset.modo==="planilla"?"Ahora planificas en la planilla":"Ahora planificas por cuadrillas");return}
   const bp=t.closest("[data-brpl]");if(bp){S.plBrush=bp.dataset.brpl;document.querySelectorAll("#tp-body [data-brpl]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.brpl===S.plBrush));return}
   if(t.closest("[data-pladdj]")&&S.canTurnos){elegirJefe(c,nombre=>{if(!S.tp.get(c))return;tpEditar(p=>{p.extraJ=p.extraJ||[];if(!p.extraJ.some(x=>norm(x)===norm(nombre)))p.extraJ.push(nombre)},`${nombre} agregado a la planilla. Marca sus días en su fila.`)});return}
@@ -3446,6 +3507,8 @@ $("tp-body").addEventListener("change",e=>{
   if(t.id==="pl-hor"){S.tpHor=+t.value;renderPLGrid();return}
   if(t.id==="pl-ciclo"){S.plCiclo=+t.value;return}
   if(t.dataset.plq!==undefined&&S.canTurnos){const v=t.value;t.value="";if(!v)return;const p=S.tp.get(c),R=PLR[+t.dataset.plq];if(!p||!R)return;
+    if(v==="rot"){abrirRot(R.t==="j"?"j":"o",R.t==="j"?R.n:R.id);return}
+    if(v==="clr"){if(R.t==="j"&&rotJefe(p,R.n))setRotJefe(p,R.n,null);if(R.t==="o"&&p.rot&&p.rot[R.id])delete p.rot[R.id]}
     const antes=plFoto(p);let n=0;
     PLD.forEach(d=>{const w=dow(d),tt=esISO(p.ancla)?turnoCon(p.ancla,d):"";
       const k=v==="clr"?"X":v==="todos"?"D":v==="5x2"?(trab52(R.t==="o"&&per(R.id)?per(R.id).i52:"",d)?"D":"X"):v==="A"||v==="B"?(tt===v?"D":"X"):(tt===v.slice(1)?"N":"X");
@@ -3589,13 +3652,13 @@ $("tp-body").addEventListener("change",async e=>{
 });
 
 /* edición */
-function tpEditar(fn,msg){const c=S.tpC,p=S.tp.get(c);if(!p||!S.canTurnos)return;fn(p);persistTP(c);render();if(msg)toast(msg)}
+function tpEditar(fn,msg,undo){const c=S.tpC,p=S.tp.get(c);if(!p||!S.canTurnos)return;fn(p);normTP(p);persistTP(c);render();if(msg)toast(msg,undo)}
 $("tp-cs").addEventListener("click",e=>{const b=e.target.closest("[data-tpc]");if(b){S.tpC=b.dataset.tpc;render()}});
 $("tp-body").addEventListener("click",e=>{
   const t=e.target,c=S.tpC;
   const cr=t.closest("[data-crear]");if(cr&&S.canTurnos){const p=tpNuevo(c,cr.dataset.crear);S.tp.set(c,p);persistTP(c);render();toast(cr.dataset.crear==="actual"?`Planificación de ${c} creada con los turnos actuales. Revisa las cuadrillas.`:cr.dataset.crear==="planilla"?`Planilla de ${c} creada. Elige un pincel y arrastra sobre los días.`:`Planificación de ${c} creada. Completa las cuadrillas.`);return}
   if(t.closest("[data-tpdel]")){if(!S.canTurnos||!confirm(`Se borrará la planificación de turnos de ${c}. El calendario volverá a usar la tarja. ¿Continuar?`))return;S.tp.delete(c);persist(c,true,"turnosplan");render();toast(`Planificación de ${c} borrada`);return}
-  if(t.closest("[data-newc]")){tpEditar(p=>p.cuad.push({id:nuevoId("cq"),nombre:"Cuadrilla "+(p.cuad.length+1),ciclo:"A",noche:false,jefes:[],ops:[]}),"Cuadrilla agregada");return}
+  if(t.closest("[data-newc]")){tpEditar(p=>p.cuad.push({id:nuevoId("cq"),nombre:"Cuadrilla "+(p.cuad.length+1),ciclo:"A",rot:"5x5",ini:esISO(p.ancla)?p.ancla:(p.desde||HOY),noche:false,jefes:[],ops:[]}),"Cuadrilla agregada. Elige su rotación y el día en que parte.");return}
   const card=t.closest("[data-cq]"),cq=card&&card.dataset.cq;
   const dc=t.closest("[data-delc]");if(dc){const p=S.tp.get(c),cu=p&&p.cuad.find(x=>x.id===dc.dataset.delc);if(!cu)return;
     if(cu.ops.length&&!confirm(`${cu.nombre} tiene ${pl(cu.ops.length,"operador","operadores")}. Quedarán sin cuadrilla. ¿Quitarla?`))return;
@@ -3615,7 +3678,8 @@ $("tp-body").addEventListener("change",e=>{
   if(t.dataset.tpk){const k=t.dataset.tpk;if(t.value&&!esISO(t.value))return;tpEditar(p=>{p[k]=t.value||""},k==="ancla"?"Ciclo de turnos actualizado":"Fecha de inicio actualizada");return}
   if(!cq)return;
   if(t.dataset.cqk==="nombre"){const v=t.value.trim().slice(0,40);if(v)tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.nombre=v});return}
-  if(t.dataset.cqk==="ciclo"){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ciclo=t.value});return}
+  if(t.dataset.cqk==="rot"){tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(!cu)return;cu.rot=t.value;if(cu.rot!=="todos"&&!esISO(cu.ini))cu.ini=esISO(p.ancla)&&cu.rot==="5x5"?p.ancla:(p.desde||HOY)});return}
+  if(t.dataset.cqk==="ini"){if(!esISO(t.value))return;let cu0=null;tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu){cu.ini=t.value;cu0=cu}},`Parte el ${DIAS_L[dow(t.value)]} ${corta(t.value)}`);return}
   if(t.dataset.cqk==="i52"){const v=esISO(t.value)?t.value:"";tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.i52=v},v?`La cuadrilla trabaja ${txt52(v).replace("5x2 ","")} y descansa 2 días`:"5x2 de lunes a viernes");return}
   if(t.dataset.addj){let n=t.value;if(!n)return;
     if(n==="__nuevo"){t.value="";elegirJefe(c,nombre=>tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu&&!cu.jefes.some(x=>norm(x)===norm(nombre)))cu.jefes.push(nombre)},`${nombre} es jefe de faena de esa cuadrilla`));return}
@@ -3629,6 +3693,16 @@ function tpAplicar(td){
   const c=S.tpC,p=S.tp.get(c),d=td.dataset.d,k=td.dataset.tpd+"|"+d;if(!p||tpPaint.seen.has(k))return;tpPaint.seen.add(k);
   if(p.desde&&d<p.desde){tpPaint.msg=`Esta planificación rige desde el ${corta(p.desde)}. Cambia “Rige desde” para editar días anteriores.`;return}
   const b=S.tpBrush;
+  if(b==="S"){
+    if(tpPaint.seen.size>1)return;
+    const k=td.dataset.tpd;
+    if(k==="__j"){tpPaint.msg="Para que un jefe parta en otro día, usa el botón ⟳ junto a su nombre en la cuadrilla.";return}
+    if(k.startsWith("__q:")){const cu=p.cuad.find(x=>x.id===k.slice(4));if(!cu)return;if(cu.rot==="todos"){tpPaint.msg=`${cu.nombre} trabaja todos los días: no tiene día de inicio.`;return}
+      cu.ini=d;tpPaint.n++;tpPaint.ok=`${cu.nombre}: ${rotTxt(cu.rot,d)}`;return}
+    const o=per(k);if(!o)return;const cu=cuadDe(p,o.id),rp=p.rot&&p.rot[o.id],r=rp?rp.r:cu?cu.rot:"5x5";
+    if(r==="todos"){tpPaint.msg=`${nomOp(o)} trabaja todos los días: no tiene día de inicio.`;return}
+    p.rot=p.rot||{};p.rot[o.id]={r,i:d};tpPaint.n++;tpPaint.ok=`${nomOp(o)}: ${rotTxt(r,d)}${cu&&!rp?" (rotación personal, distinta de su cuadrilla)":""}`;tpPaint.sync=o.id;return}
+  if(td.dataset.tpd.startsWith("__q:")){tpPaint.msg="En la fila de la cuadrilla se usa el pincel “Parte aquí”.";return}
   if(td.dataset.tpd==="__j"){
     if((S.jd.d[c]||{})[d]){tpPaint.msg="Ese día ya tiene tarja: se muestra el jefe real.";return}
     if(b==="P"){if(p.exJ[d]){delete p.exJ[d];tpPaint.n++}return}
@@ -3641,7 +3715,7 @@ function tpAplicar(td){
   const o=per(td.dataset.tpd);if(!o)return;
   const st=diaOp(o,d);if(st.real){tpPaint.msg="Ese día ya tiene tarja: se muestra lo que pasó realmente.";return}
   if(b==="J"){tpPaint.msg="El pincel de jefe se usa en la fila “Jefe de faena por día”.";return}
-  const cu=cuadDe(p,o.id),base=cu?cuadTrabaja(p,cu,d):diaOp(o,d,true).on,m=p.exO[o.id]||(p.exO[o.id]={});
+  const cu=cuadDe(p,o.id),base=baseOp(p,o,d).on,m=p.exO[o.id]||(p.exO[o.id]={});
   const quitar=()=>{if(m[d]){delete m[d];tpPaint.n++}};
   if(b==="P")quitar();
   else if(b==="T"){if(base)quitar();else if(m[d]!=="T"){m[d]="T";tpPaint.n++}}
@@ -3657,11 +3731,97 @@ document.addEventListener("pointermove",e=>{
   if(!tpPaint||e.pointerType!=="mouse")return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest&&el.closest("#tp-grid td[data-tpd]");
   if(td){const n=tpPaint.n;tpAplicar(td);if(tpPaint.n!==n)renderTPGrid()}
 });
-const tpFin=()=>{if(!tpPaint)return;const x=tpPaint;tpPaint=null;if(x.n){persistTP(S.tpC);renderPend=false;render()}else if(x.msg)toast(x.msg)};
+const tpFin=()=>{if(!tpPaint)return;const x=tpPaint;tpPaint=null;if(x.n){const p=S.tp.get(S.tpC);if(p)normTP(p);if(x.sync&&p)syncRotDot(p,"o",x.sync);persistTP(S.tpC);renderPend=false;render();if(x.ok)toast(x.ok)}else if(x.msg)toast(x.msg)};
 document.addEventListener("pointerup",tpFin);document.addEventListener("pointercancel",tpFin);
 $("tp-body").addEventListener("keydown",e=>{const b=e.target.closest("span.brush[data-br]");if(b&&(e.key==="Enter"||e.key===" ")&&e.target===b){e.preventDefault();b.click()}});
 
 $("cob-max").addEventListener("change",e=>{const v=Math.round(+e.target.value);if(!(v>=1&&v<=40)){e.target.value=S.cfg.max;return}if(v===S.cfg.max)return;if(!S.canWrite){e.target.value=S.cfg.max;return}S.cfg.max=v;persistCfg();render();toast(`Máximo: ${pl(v,"control","controles")} por jefe en un turno`)});
+
+
+/* ---------- rotación personal y buscador de personas (turnos) ---------- */
+function tiraRot(r,ini,p,extra){
+  const d0=p&&p.desde&&p.desde>HOY?p.desde:HOY;let pv=rotTrab(r,ini,addDays(d0,-1)),h="";
+  for(let k=0;k<14;k++){const d=addDays(d0,k),on=rotTrab(r,ini,d),st=on&&!pv;pv=on;h+=`<span class="${on?"on":"off"}${st?" st":""}${d===HOY?" hoy":""}" title="${esc(larga(d)+": "+(on?"trabaja":"descansa"))}">${+d.slice(8)}<small>${st?"▸":DIAS_L[dow(d)][0].toUpperCase()}</small></span>`}
+  return `<div class="rtira${extra?" "+extra:""}" aria-label="Próximos 14 días">${h}</div>`;
+}
+function btnRot(k,key,p){
+  const r=k==="j"?rotJefe(p,key):p&&p.rot&&p.rot[key];
+  if(!S.canTurnos&&!r)return "";
+  return `<button type="button" class="rotb${r?" on":""}" data-rot="${k}" data-rk="${esc(key)}" title="${r?"Rotación personal: "+esc(rotTxt(r.r,r.i))+". Toca para cambiarla.":"Rotación personal (5x5 o 5x2 desfasado)"}"${S.canTurnos?"":" disabled"}>⟳${r?`<small>${esc(rotCorto(r.r,r.i))}</small>`:""}</button>`;
+}
+let rotEd=null;
+function abrirRot(k,key){
+  const c=S.tpC,p=S.tp.get(c);if(!p||!S.canTurnos)return;
+  const o=k==="o"?per(key):null,nom=k==="j"?key:o?nomOp(o):"";
+  const cu=k==="o"?cuadDe(p,key):p.cuad.find(x=>x.jefes.some(n=>norm(n)===norm(key)));
+  const cur=k==="j"?rotJefe(p,key):(p.rot||{})[key];
+  rotEd={k,key,cu};
+  $("rot-t").textContent="Rotación de "+nom;
+  $("rot-h").textContent=cu?`Está en la cuadrilla ${cu.nombre} (${rotTxt(cu.rot,cu.ini)}). Si su turno va desfasado, dale una rotación personal: manda sobre la de la cuadrilla.`:
+    p.modo==="planilla"?"Con una rotación personal, su fila de la planilla se completa sola. Lo que marques a mano manda encima.":"No está en ninguna cuadrilla. Con una rotación personal sus días se calculan solos.";
+  const base=cu?`Igual que su cuadrilla (${rotTxt(cu.rot,cu.ini)})`:p.modo==="planilla"?"Sin rotación: marco sus días a mano":"Sin rotación personal";
+  const sel=cur?cur.r:"base";
+  $("rot-op").innerHTML=[["base",base],...ROTS].map(([v,t])=>`<label><input type="radio" name="rot-r" value="${v}"${v===sel?" checked":""}><span><b>${esc(t.split(" · ")[0])}</b>${t.includes(" · ")?`<small>${esc(t.split(" · ")[1])}</small>`:""}</span></label>`).join("");
+  $("rot-i").value=cur&&esISO(cur.i)?cur.i:cu&&esISO(cu.ini)?cu.ini:(p.desde&&p.desde>HOY?p.desde:HOY);
+  rotPrev();$("d-rot").showModal();
+}
+function rotPrev(){const v=(document.querySelector('input[name="rot-r"]:checked')||{}).value||"base",p=S.tp.get(S.tpC);
+  $("rot-il").hidden=v==="base"||v==="todos";
+  const r=v==="base"?(rotEd&&rotEd.cu?rotEd.cu.rot:""):v,i=v==="base"?(rotEd&&rotEd.cu?rotEd.cu.ini:""):$("rot-i").value;
+  $("rot-prev").innerHTML=r?`<div class="tp-meta" style="margin-bottom:4px">${esc(rotTxt(r,i))} · próximos 14 días:</div>${tiraRot(r,i,p)}`:""}
+$("rot-op").addEventListener("change",rotPrev);$("rot-i").addEventListener("input",rotPrev);
+$("rot-x").addEventListener("click",()=>$("d-rot").close());
+/* la rotación personal también queda en la ficha de Dotación (turno habitual) */
+function syncRotDot(p,k,key){
+  if(!S.canDot)return;
+  const o=k==="o"?per(key):jefeDot(key);if(!o||o.contrato===C_IN)return;
+  const r=k==="j"?rotJefe(p,key):(p.rot||{})[key];if(!r)return;
+  let t=o.turno,i52=o.i52;
+  if(r.r==="5x2"){t="5x2";i52=r.i}
+  else if(r.r==="5x5"&&esISO(p.ancla)&&esISO(r.i)){const l=({0:"A",5:"B"})[mod(diff(r.i,p.ancla),10)];if(l)t=l}
+  if(t!==o.turno||i52!==o.i52){o.turno=t;o.i52=i52||"";persist(o.id)}
+}
+$("rot-f").addEventListener("submit",e=>{
+  e.preventDefault();if(!rotEd)return;const {k,key}=rotEd,v=(document.querySelector('input[name="rot-r"]:checked')||{}).value||"base",i=$("rot-i").value;
+  if((v==="5x5"||v==="5x2")&&!esISO(i)){$("rot-i").focus();toast("Elige el día en que parte");return}
+  const val=v==="base"?null:{r:v,i:v==="todos"?"":i},nom=k==="j"?key:nomOp(per(key)||{nombre:""});
+  $("d-rot").close();
+  tpEditar(p=>{if(k==="j")setRotJefe(p,key,val);else{p.rot=p.rot||{};if(val)p.rot[key]=val;else delete p.rot[key]}if(val)syncRotDot(p,k,key)},
+    val?`${nom}: ${rotTxt(val.r,val.i)}`:`${nom} sigue la rotación de ${rotEd.cu?"su cuadrilla":"la planilla"}`);
+  rotEd=null;
+});
+$("tp-body").addEventListener("click",e=>{const b=e.target.closest("[data-rot]");if(!b||b.disabled)return;e.stopPropagation();abrirRot(b.dataset.rot,b.dataset.rk)},true);
+
+/* buscador: agrega a cualquier persona de Dotación sin salir de Turnos y jefes */
+function buscador(dest){
+  return `<div class="busq" data-busq="${esc(dest)}"><input type="search" data-keep autocomplete="off" placeholder="🔍 Buscar en toda la Dotación…" title="Busca por nombre o RUT a cualquier operador o jefe, de cualquier contrato o de la banca" aria-label="Buscar persona para agregar"><div class="bres" role="listbox"></div></div>`;
+}
+function resBusq(q,c){
+  const qs=norm(q).split(" ").filter(Boolean);if(!qs.length||norm(q).replace(/\s/g,"").length<2)return [];
+  const p=S.tp.get(c);
+  return todosDot().filter(o=>o.contrato!==C_IN&&qs.every(w=>norm(o.nombre+" "+(o.rut||"").replace(/\./g,"")).includes(w)))
+    .sort((a,b)=>((a.contrato!==c)-(b.contrato!==c))||nomOp(a).localeCompare(nomOp(b),"es")).slice(0,8)
+    .map(o=>{const cu=p&&(o.rol==="jefe_faena"?p.cuad.find(x=>x.jefes.some(n=>nomCalza(n,o))):cuadDe(p,o.id)),P=o.rol==="operador"?PROCESOS[PIDX[o.proceso]]:null;
+      return `<button type="button" role="option" data-badd="${o.id}" style="--c:${colPer(o)}"><span class="av">${esc(iniciales(nomOp(o)))}</span><span class="tx"><b>${esc(titulo(corto(o.nombre)))}</b><small>${esc(P?"Operador · "+P.n:rolN(o.rol))} · ${o.contrato===c?"de "+esc(c):o.contrato===C_PA?"en la banca":"de "+esc(nomGrupo(o.contrato))+" → pasa a "+esc(c)}${cu?" · ya en "+esc(cu.nombre):""}</small></span></button>`});
+}
+$("tp-body").addEventListener("input",e=>{const i=e.target.closest(".busq input");if(!i)return;const r=resBusq(i.value,S.tpC),box=i.parentElement.querySelector(".bres");
+  box.innerHTML=r.length?r.join(""):(norm(i.value).length>=2?`<p class="tp-meta" style="margin:6px 2px">Nadie con ese nombre en Dotación.</p>`:"")});
+$("tp-body").addEventListener("keydown",e=>{const i=e.target.closest(".busq input");if(i&&e.key==="Enter"){e.preventDefault();const b=i.parentElement.querySelector("[data-badd]");if(b)b.click()}if(i&&e.key==="Escape"){i.value="";i.parentElement.querySelector(".bres").innerHTML=""}});
+$("tp-body").addEventListener("click",e=>{
+  const b=e.target.closest("[data-badd]");if(!b)return;e.stopPropagation();
+  const dest=b.closest("[data-busq]").dataset.busq,c=S.tpC,o=per(b.dataset.badd);if(!o||!S.canTurnos)return;
+  if(o.contrato!==c&&!S.canDot){toast("Para traer personas de otro contrato necesitas permiso de edición de Dotación.");return}
+  const antes={contrato:o.contrato},notas=[],deP=S.tp.get(o.contrato),fotoDe=deP?JSON.stringify(deP.cuad):null,foto=JSON.stringify((S.tp.get(c)||{}).cuad||[]);
+  if(o.contrato!==c){const de=o.contrato,fut=(o.fechas||[]).filter(f=>f>=HOY).length;
+    o.contrato=c;ubicar(o);persist(o.id);
+    if(deP&&deP.cuad.some(cu=>cu.ops.includes(o.id))){deP.cuad.forEach(cu=>{cu.ops=cu.ops.filter(x=>x!==o.id)});persistTP(de)}
+    notas.push(`pasó de ${nomGrupo(de)} a ${c} en Dotación`+(fut&&o.rol==="operador"?` · ojo: tiene ${pl(fut,"control programado","controles programados")}`:""))}
+  const deshacer=()=>{o.contrato=antes.contrato;ubicar(o);persist(o.id);const pc=S.tp.get(c);if(pc){pc.cuad=JSON.parse(foto);persistTP(c)}if(deP&&fotoDe){deP.cuad=JSON.parse(fotoDe);persistTP(antes.contrato)}render();toast("Cambio deshecho")};
+  if(dest.startsWith("cq:")){const cq=dest.slice(3);
+    if(o.rol==="jefe_faena"){derivarJefes();const n=nomJefe(o);tpEditar(p=>{const cu=p.cuad.find(x=>x.id===cq);if(cu&&!cu.jefes.some(x=>norm(x)===norm(n)))cu.jefes.push(n)},`${n} es jefe de faena de la cuadrilla`+(notas.length?" · "+notas.join(" · "):""),deshacer)}
+    else tpEditar(p=>{p.cuad.forEach(cu=>{cu.ops=cu.ops.filter(x=>x!==o.id)});const cu=p.cuad.find(x=>x.id===cq);if(cu)cu.ops.push(o.id)},`${nomOp(o)} agregado a la cuadrilla`+(notas.length?" · "+notas.join(" · "):""),deshacer);
+  }else{render();toast((notas.length?`${nomOp(o)} ${notas.join(" · ")}`:`${nomOp(o)} ya es de ${c}`)+". Ya aparece en la planilla.",notas.length?deshacer:undefined)}
+},true);
 
 /* ---------- tablero de dotación ---------- */
 const PAL_G=["#0F5C4A","#2A69A8","#A5532B","#7B4BA0","#B0851F","#2B8A8A","#C2410C","#5A6D66","#4D7C0F","#B4386E"];
