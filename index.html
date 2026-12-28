@@ -496,6 +496,13 @@ table.acc .sol{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
 /* ---- planificación de turnos ---- */
 .tp-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
+.tp-top>div{flex:1 1 420px}
+.texp-cs{display:flex;flex-wrap:wrap;gap:6px}
+.texp-at{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.texp-at .btn{padding:5px 11px;font-size:13px}
+.texp-cs label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13.5px;cursor:pointer;background:var(--surface)}
+.texp-cs label:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.texp-cs small{color:var(--muted);font-size:11.5px}
 .tp-top h2{margin:0 0 4px}
 .tp-cs{margin:12px 0 4px}
 .chip .mio{font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--accent);margin-left:2px}
@@ -893,6 +900,7 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
           <h2>Planificación de turnos</h2>
           <p class="h" style="margin:0">Arma desde cero los turnos de cada contrato: las cuadrillas con su jefe de faena y sus operadores, y los cambios día a día (coberturas, licencias, vacaciones). Lo planificado se usa en el calendario de controles desde la fecha en que rige; los días que ya tienen tarja muestran lo que pasó realmente.</p>
         </div>
+        <button class="btn" type="button" id="tp-exp" title="Descarga un Excel con la planificación de turnos de todos los contratos">Exportar turnos de todos los contratos</button>
       </div>
       <div class="chips tp-cs" id="tp-cs" role="tablist" aria-label="Contrato"></div>
       <p class="tp-sup" id="tp-sup" hidden></p>
@@ -1027,6 +1035,27 @@ table.g tr.pladd th{padding:2px 10px;height:30px}
 </dialog>
 
 <!-- diálogo repetir -->
+<dialog id="d-texp">
+  <form class="dlg" id="texp-f" method="dialog">
+    <h2>Exportar planificación de turnos</h2>
+    <p class="h">Elige el rango de fechas, hacia atrás o hacia adelante. Sale un Excel con una hoja por contrato (jefes y operadores por día, con los mismos colores de la planilla), una hoja de resumen con la cobertura diaria de todos los contratos y, si quieres, el detalle día a día para hacer tablas dinámicas.</p>
+    <div class="texp-at" id="texp-at" role="group" aria-label="Atajos de fechas">
+      <button type="button" class="btn" data-at="mp">Mes pasado</button><button type="button" class="btn" data-at="ma">Este mes</button><button type="button" class="btn" data-at="ms">Próximo mes</button><button type="button" class="btn" data-at="s5">Próximas 5 semanas</button>
+    </div>
+    <div class="row">
+      <label class="f"><span>Desde</span><input type="date" id="texp-d" required></label>
+      <label class="f"><span>Hasta</span><input type="date" id="texp-h" required></label>
+    </div>
+    <p class="tp-meta" id="texp-r" style="margin:2px 0 10px"></p>
+    <fieldset style="margin-bottom:10px"><legend>Contratos</legend>
+      <div class="texp-cs" id="texp-cs"></div>
+      <button type="button" class="btn" id="texp-all" style="margin-top:6px">Marcar todos</button>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="texp-det" checked> Incluir hoja “Detalle” (una fila por persona y día)</label>
+    <div class="foot" style="margin-top:14px"><button class="btn" type="button" id="texp-x">Cancelar</button><button class="btn primary" type="submit" id="texp-ok">Descargar Excel</button></div>
+  </form>
+</dialog>
+
 <dialog id="d-png" class="wide">
   <div class="dlg">
     <h2>Exportar imagen de la programación</h2>
@@ -2983,6 +3012,207 @@ $("b-exp").addEventListener("click",()=>{
   }
 });
 
+
+
+/* ---------- exportar planificación de turnos (todos los contratos) ---------- */
+function cargarExcelJS(){
+  if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  const urls=["https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js","https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"];
+  return urls.reduce((pr,u)=>pr.catch(()=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=u;s.onload=()=>window.ExcelJS?ok(window.ExcelJS):ko();s.onerror=ko;document.head.appendChild(s)})),Promise.reject()).catch(()=>null);
+}
+const fechaX=iso=>new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8)));
+const EST_TX={L:"Licencia",V:"Vacaciones",X:"Libre o permiso"};
+function celdaOp(o,d){
+  const st=diaOp(o,d),ex=st.real?"":(st.est||st.ex||"");
+  const org=st.real?"Tarja":st.est?"Ficha de Dotación":(tpVigente(o.contrato,d)&&(st.plan||st.ex))?"Planificación":"Proyección";
+  if(ex==="A")return {k:"A",t:"→"+(st.apoyo||""),l:"Apoyo en "+(st.apoyo||"otro contrato"),on:0,real:false,org};
+  if(ex==="L"||ex==="V"||ex==="X")return {k:ex,t:ex==="X"?"–":ex,l:EST_TX[ex],on:0,real:false,org};
+  if(st.on){const k=st.n?"N":ex==="T"?"+":"T";return {k,t:k,l:st.n?"Trabaja de noche":k==="+"?"Día extra":"Trabaja de día",on:1,real:st.real,org}}
+  return {k:"",t:"",l:"Descanso",on:0,real:st.real,org};
+}
+function rotPersonaTx(p,o){
+  if(p){const rp=p.rot&&p.rot[o.id];if(rp)return rotTxt(rp.r,rp.i)+" (personal)";const cu=cuadDe(p,o.id);if(cu)return rotTxt(cu.rot,cu.ini)}
+  return o.turno==="5x2"?"5x2"+(esISO(o.i52)?" · parte el "+DIAS_L[dow(o.i52)]:""):o.turno?nomT(o.turno):"";
+}
+function rotJefeTx(p,n){
+  if(p){const r=rotJefe(p,n);if(r)return rotTxt(r.r,r.i)+" (personal)";const cu=p.cuad.find(x=>x.jefes.some(m=>norm(m)===norm(n)));if(cu)return rotTxt(cu.rot,cu.ini)+" · "+cu.nombre}
+  const o=jefeDot(n);return o&&o.turno?nomT(o.turno):"";
+}
+const procTx=o=>o.rol==="operador"?PROCESOS[PIDX[o.proceso]].n:rolN(o.rol);
+function modeloTurnos(c,dias){
+  const p=S.tp.get(c),act=tpActivo(p)?p:null,jd={};dias.forEach(d=>{jd[d]=jefeDia(c,d)});
+  const jn=new Map(),add=n=>{if(n&&!jn.has(norm(n)))jn.set(norm(n),n)};
+  if(act)jefesNombres(c,act).forEach(add);
+  [...S.jefes.values()].filter(j=>j.contrato===c).forEach(j=>add(j.nombre));
+  dias.forEach(d=>jd[d].n.forEach(add));
+  const jefes=[...jn.values()].sort((a,b)=>a.localeCompare(b,"es")).map(n=>{const o=jefeDot(n);
+    return {n,nombre:o?titulo(o.nombre):n,rut:o&&o.rut||"",rot:rotJefeTx(act,n),cel:dias.map(d=>{const j=jd[d];
+      if(j.n.some(x=>norm(x)===norm(n)))return {k:"J",t:"J",l:j.n.length>1&&norm(j.n[0])!==norm(n)?"Jefe de apoyo":"A cargo",on:1,real:j.real,org:j.real?"Tarja":j.o==="plan"?"Planificación":"Proyección"};
+      const a=ausJefe(tpVigente(c,d),n,d);if(a)return {k:a,t:a,l:EST_TX[a],on:0,real:false,org:"Ficha de Dotación"};
+      return {k:"",t:"",l:"Descanso",on:0,real:j.real,org:j.real?"Tarja":j.o==="plan"?"Planificación":"Proyección"}})}});
+  const ops=opsDe(c),grupos=[],fila=(o,cu)=>({o,cu,nombre:titulo(o.nombre),proc:procTx(o),rot:rotPersonaTx(act,o),cel:dias.map(d=>celdaOp(o,d))});
+  if(act&&act.modo!=="planilla"&&act.cuad.length){
+    const asig=new Set();
+    act.cuad.forEach(cu=>{const l=cu.ops.map(id=>per(id)).filter(Boolean);l.forEach(o=>asig.add(o.id));
+      grupos.push({tit:cu.nombre,sub:rotTxt(cu.rot,cu.ini)+(cu.noche?" · noche":""),jef:cu.jefes.join(", ")||"sin jefe",cu,dq:dias.map(d=>cuadTrabaja(act,cu,d)),filas:l.map(o=>fila(o,cu))})});
+    const sin=ops.filter(o=>!asig.has(o.id));if(sin.length)grupos.push({tit:"Sin cuadrilla",sub:"proyectados con la tarja o su rotación personal",jef:"",filas:sin.map(o=>fila(o,null))});
+  }else{
+    PROCESOS.forEach(P=>{const l=ops.filter(o=>o.rol==="operador"&&o.proceso===P.id);if(l.length)grupos.push({tit:P.n,sub:pl(l.length,"operador","operadores"),jef:"",filas:l.map(o=>fila(o,null))})});
+    const otros=ops.filter(o=>o.rol!=="operador");if(otros.length)grupos.push({tit:"Otros roles",sub:"mecánicos, apoyo y otros",jef:"",filas:otros.map(o=>fila(o,null))});
+  }
+  const todas=grupos.flatMap(g=>g.filas),opsF=todas.filter(f=>f.o.rol==="operador");
+  const tot=dias.map((d,i)=>opsF.filter(f=>f.cel[i].on).length);
+  const porP=PROCESOS.filter(P=>opsF.some(f=>f.o.proceso===P.id)).map(P=>({n:P.n,v:dias.map((d,i)=>opsF.filter(f=>f.o.proceso===P.id&&f.cel[i].on).length)}));
+  const z=zonaDe(c);
+  return {c,p:act,raw:p,dias,jd,jefes,grupos,tot,porP,nOps:opsF.length,nPers:todas.length,
+    zona:z?nomZona(z):"",sup:z?lideresZ(z,"sup").map(o=>titulo(corto(o.nombre))).join(", "):"",maq:z?lideresZ(z,"maq").map(o=>titulo(corto(o.nombre))).join(", "):""};
+}
+function modoTx(m){return m.p?(m.p.modo==="planilla"?"Planilla tipo Excel":"Por cuadrillas"):"Sin planificación (proyección con la tarja)"}
+function editadoTx(p){if(!p||!p.en)return "";const d=new Date(p.en);return (isNaN(d)?String(p.en):d.toLocaleString("es-CL",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))+(p.por?" · "+p.por:"")}
+function filasDetalle(M){
+  const out=[["Contrato","Fecha","Día","Semana (lunes)","Persona","RUT","Rol","Proceso","Cuadrilla","Rotación","Estado","Trabaja (1/0)","Noche (1/0)","Origen","Jefe(s) de faena del día"]];
+  M.forEach(m=>{m.dias.forEach((d,i)=>{const jtx=m.jd[d].n.join(" / ");
+    m.jefes.forEach(j=>{const x=j.cel[i];out.push([m.c,d,DIAS_L[dow(d)],weekStart(d),j.nombre,j.rut,"Jefe de faena","",(m.p&&(m.p.cuad.find(cu=>cu.jefes.some(n=>norm(n)===norm(j.n)))||{}).nombre)||"",j.rot,x.l,x.on,0,x.org,jtx])});
+    m.grupos.forEach(g=>g.filas.forEach(f=>{const x=f.cel[i];out.push([m.c,d,DIAS_L[dow(d)],weekStart(d),f.nombre,f.o.rut||"",rolN(f.o.rol),f.o.rol==="operador"?f.proc:"",f.cu?f.cu.nombre:"",f.rot,x.l,x.on,x.k==="N"?1:0,x.org,jtx])}))})});
+  return out;
+}
+async function exportarTurnos(cs,desde,hasta,det){
+  const dias=[];for(let d=desde;d<=hasta;d=addDays(d,1))dias.push(d);
+  const M=cs.map(c=>modeloTurnos(c,dias)),a=dias[0],b=dias[dias.length-1];
+  const nombre=`turnos-${cs.length===1?cs[0]:"contratos"}-${a}-al-${b}`;
+  const periodo=`Del ${larga(a)} al ${larga(b)} · exportado el ${larga(HOY)}`;
+  const X=await cargarExcelJS();
+  if(!X){
+    if(!window.XLSX){toast("No se pudo cargar la librería de Excel. Revisa tu conexión e intenta de nuevo.");return}
+    const wb=XLSX.utils.book_new(),hoja=(n,aoa,w)=>{const s=XLSX.utils.aoa_to_sheet(aoa);if(w)s["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,s,n)};
+    const res=[["Planificación de turnos"],[periodo],[],["Contrato","Zona","Supervisor","Modo","Rige desde","Jefes","Personas","Operadores","Última edición"]];
+    M.forEach(m=>res.push([m.c,m.zona,m.sup,modoTx(m),m.p&&m.p.desde||"",m.jefes.length,m.nPers,m.nOps,editadoTx(m.raw)]));
+    hoja("Resumen",res,[10,14,22,28,12,7,9,11,30]);
+    M.forEach(m=>{const aoa=[[m.c+" · Planificación de turnos"],[periodo],[],["Grupo","Nombre","Rotación",...dias.map(d=>corta(d))]];
+      m.jefes.forEach(j=>aoa.push(["Jefe de faena",j.nombre,j.rot,...j.cel.map(x=>x.t)]));
+      aoa.push(["","Sin jefe","",...dias.map(d=>m.jd[d].n.length?"":"!")]);
+      m.grupos.forEach(g=>{aoa.push([g.tit,g.sub,g.jef,...dias.map((d,i)=>g.dq?(g.dq[i]?"■":""):"")]);g.filas.forEach(f=>aoa.push([f.proc,f.nombre,f.rot,...f.cel.map(x=>x.t)]))});
+      aoa.push(["","Operadores en turno","",...m.tot]);m.porP.forEach(r=>aoa.push(["",r.n,"",...r.v]));
+      hoja(m.c.replace(/[\\\/?*\[\]:]/g,"-").slice(0,31),aoa,[14,32,26,...dias.map(()=>5)])});
+    if(det)hoja("Detalle",filasDetalle(M),[9,11,10,13,32,13,16,12,14,26,18,8,8,16,30]);
+    guardarArchivo(nombre+".xlsx",new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));return;
+  }
+  const wb=new X.Workbook();wb.creator="Planificador de controles · Doña Isidora";wb.created=new Date();
+  const C={tA:"FFCFE5DA",tB:"FFF3E2BF",t52:"FFDCEEE6",tX:"FFE2E6E4",N:"FF2F4A43",P:"FF9FD0B8",L:"FFF6D3D3",V:"FFD6E4F5",X:"FFEDEDED",A:"FFE8DDF5",J:"FF1B5E4B",hdr:"FFF3F6F5",we:"FFE6ECE9",sec:"FFE3EFE9",warn:"FFF8D7D7",line:"FFD9E2DE",ink:"FF14302A",mut:"FF5D6F69",acc:"FF1B5E4B",white:"FFFFFFFF",red:"FFB42318"};
+  const F=x=>({type:"pattern",pattern:"solid",fgColor:{argb:x}}),bd={style:"thin",color:{argb:C.line}},B4={top:bd,left:bd,bottom:bd,right:bd};
+  const colCu=cu=>!cu?C.tA:cu.ciclo==="B"?C.tB:cu.ciclo==="5x2"?C.t52:cu.ciclo==="A"?C.tA:C.tX;
+  const pintar=(cell,x,cu)=>{cell.value=x.t||null;cell.border=B4;cell.alignment={horizontal:"center",vertical:"middle"};
+    const f={size:9,bold:true,color:{argb:C.ink},italic:!!x.real};
+    if(x.k==="T")cell.fill=F(colCu(cu));else if(x.k==="N"){cell.fill=F(C.N);f.color={argb:C.white}}else if(x.k==="+")cell.fill=F(C.P);
+    else if(x.k==="J"){cell.fill=F(C.J);f.color={argb:C.white}}else if(x.k==="L"){cell.fill=F(C.L);f.color={argb:C.red}}else if(x.k==="V")cell.fill=F(C.V);
+    else if(x.k==="X"){cell.fill=F(C.X);f.color={argb:C.mut}}else if(x.k==="A"){cell.fill=F(C.A);f.size=7}
+    cell.font=f};
+  const cab=(ws,dias,tit,sub,c0)=>{
+    ws.getCell(1,1).value=tit;ws.getCell(1,1).font={size:15,bold:true,color:{argb:C.ink}};
+    ws.getCell(2,1).value=sub;ws.getCell(2,1).font={size:10,color:{argb:C.mut}};
+    let k=0;while(k<dias.length){const m=dias[k].slice(0,7);let e=k;while(e+1<dias.length&&dias[e+1].slice(0,7)===m)e++;
+      if(e>k)ws.mergeCells(4,c0+k,4,c0+e);const cl=ws.getCell(4,c0+k);cl.value=MESES_L[+m.slice(5)-1].replace(/^./,x=>x.toUpperCase())+" "+m.slice(0,4);cl.font={bold:true,size:10,color:{argb:C.ink}};cl.alignment={horizontal:"left"};k=e+1}
+    dias.forEach((d,i)=>{const w=dow(d),we=w===0||w===6,c1=ws.getCell(5,c0+i),c2=ws.getCell(6,c0+i);c1.value=+d.slice(8);c2.value=DIAS_L[w][0].toUpperCase();
+      [c1,c2].forEach(x=>{x.alignment={horizontal:"center"};x.font={bold:x===c1,size:x===c1?10:8,color:{argb:d===HOY?C.white:C.ink}};x.fill=F(d===HOY?C.acc:we?C.we:C.hdr);x.border={bottom:bd,left:w===1?{style:"medium",color:{argb:C.mut}}:bd}})});
+  };
+  const secRow=(ws,r,c0,n,txt,sub,extra)=>{const row=ws.getRow(r);for(let i=1;i<c0+n;i++){const x=row.getCell(i);x.fill=F(C.sec);x.border={top:bd,bottom:bd}}
+    row.getCell(1).value=txt;row.getCell(1).font={bold:true,size:10,color:{argb:C.acc}};row.getCell(2).value=sub||null;row.getCell(2).font={size:9,color:{argb:C.mut}};
+    if(extra){row.getCell(3).value=extra;row.getCell(3).font={size:9,color:{argb:C.mut}}}row.height=17};
+  // ---------- Resumen ----------
+  const R=wb.addWorksheet("Resumen",{views:[{state:"frozen",xSplit:2,ySplit:0}]});
+  R.getColumn(1).width=12;R.getColumn(2).width=22;
+  R.getCell(1,1).value="Planificación de turnos · "+(cs.length===1?cs[0]:pl(cs.length,"contrato","contratos"));R.getCell(1,1).font={size:16,bold:true,color:{argb:C.ink}};
+  R.getCell(2,1).value=periodo;R.getCell(2,1).font={size:10,color:{argb:C.mut}};
+  const th=["Contrato","Zona","Supervisor","Sup. maquinarias","Modo","Rige desde","Cuadrillas","Jefes","Personas","Operadores","Días sin jefe","Última edición"];
+  let r=4;th.forEach((t,i)=>{const x=R.getCell(r,1+i);x.value=t;x.font={bold:true,size:9,color:{argb:C.mut}};x.fill=F(C.hdr);x.border={bottom:bd}});
+  M.forEach(m=>{r++;const sj=m.nPers||m.jefes.length?m.dias.filter(d=>!m.jd[d].n.length).length:"";
+    [m.c,m.zona,m.sup,m.maq,modoTx(m),m.p&&m.p.desde?fechaX(m.p.desde):"",m.p?m.p.cuad.length:0,m.jefes.length,m.nPers,m.nOps,sj,editadoTx(m.raw)].forEach((v,i)=>{const x=R.getCell(r,1+i);x.value=v===""?null:v;x.border={bottom:bd};x.font={size:10,bold:i===0};if(v instanceof Date)x.numFmt="dd-mm-yyyy";if(i===10&&sj){x.fill=F(C.warn);x.font={size:10,bold:true,color:{argb:C.red}}}})});
+  [12,22,24,20,30,12,10,7,9,11,12,30].forEach((w,i)=>{if(i>1)R.getColumn(1+i).width=Math.max(R.getColumn(1+i).width||0,w)});
+  // cuadrillas
+  let rr=r+3;R.getCell(rr,1).value="Cuadrillas y rotaciones";R.getCell(rr,1).font={size:13,bold:true,color:{argb:C.ink}};rr++;
+  ["Contrato","Cuadrilla","Rotación","Horario","Jefes de faena","Operadores","Rotaciones personales"].forEach((t,i)=>{const x=R.getCell(rr,1+i);x.value=t;x.font={bold:true,size:9,color:{argb:C.mut}};x.fill=F(C.hdr);x.border={bottom:bd}});
+  M.forEach(m=>{if(!m.p)return;const pers=[...Object.keys(m.p.rot||{}).map(id=>{const o=per(id);return o?titulo(corto(o.nombre))+": "+rotTxt(m.p.rot[id].r,m.p.rot[id].i):""}),...Object.keys(m.p.rotJ||{}).map(n=>n+" (jefe): "+rotTxt(m.p.rotJ[n].r,m.p.rotJ[n].i))].filter(Boolean);
+    const lst=m.p.modo==="planilla"||!m.p.cuad.length?[{nombre:"(planilla)",rot:"",ini:"",noche:false,jefes:[],ops:[]}]:m.p.cuad;
+    lst.forEach((cu,k)=>{rr++;[m.c,cu.nombre,cu.rot?rotTxt(cu.rot,cu.ini):"",cu.nombre==="(planilla)"?"":cu.noche?"Noche":"Día",cu.jefes.join(", "),cu.nombre==="(planilla)"?"":cu.ops.length,k===0?pers.join(" · "):""].forEach((v,i)=>{const x=R.getCell(rr,1+i);x.value=v===""?null:v;x.font={size:10,bold:i===0};x.border={bottom:bd};x.alignment={vertical:"top",wrapText:i===6}})})});
+  R.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+  // cobertura diaria
+  const Q=wb.addWorksheet("Cobertura",{views:[{state:"frozen",xSplit:2,ySplit:5}]});Q.getColumn(1).width=10;Q.getColumn(2).width=20;r=1;Q.getCell(r,1).value="Cobertura diaria · "+periodo;Q.getCell(r,1).font={size:13,bold:true,color:{argb:C.ink}};
+  Q.getCell(r+1,1).value="Operadores en turno por contrato y jefe de faena a cargo (iniciales). En rojo: días sin operadores o sin jefe.";Q.getCell(r+1,1).font={size:9,color:{argb:C.mut}};
+  const r0=r+2,c0=3;
+  {const t=r0;const ws=Q;let k=0;while(k<dias.length){const m=dias[k].slice(0,7);let e=k;while(e+1<dias.length&&dias[e+1].slice(0,7)===m)e++;if(e>k)ws.mergeCells(t,c0+k,t,c0+e);const cl=ws.getCell(t,c0+k);cl.value=MESES_L[+m.slice(5)-1]+" "+m.slice(0,4);cl.font={bold:true,size:9,color:{argb:C.ink}};k=e+1}
+    dias.forEach((d,i)=>{const w=dow(d),x=ws.getCell(t+1,c0+i),y=ws.getCell(t+2,c0+i);x.value=+d.slice(8);y.value=DIAS_L[w][0].toUpperCase();[x,y].forEach(z=>{z.alignment={horizontal:"center"};z.font={size:x===z?9:8,bold:x===z,color:{argb:d===HOY?C.white:C.ink}};z.fill=F(d===HOY?C.acc:w===0||w===6?C.we:C.hdr);z.border={bottom:bd,left:w===1?{style:"medium",color:{argb:C.mut}}:bd}});ws.getColumn(c0+i).width=Math.max(ws.getColumn(c0+i).width||0,4.2)})}
+  let rq=r0+3;
+  M.forEach(m=>{const a1=Q.getCell(rq,1),a2=Q.getCell(rq+1,1);a1.value=m.c;a1.font={bold:true,size:10};Q.getCell(rq,2).value="Operadores en turno";Q.getCell(rq+1,2).value="Jefe a cargo";[Q.getCell(rq,2),Q.getCell(rq+1,2)].forEach(z=>z.font={size:9,color:{argb:C.mut}});
+    m.dias.forEach((d,i)=>{const v=m.tot[i],x=Q.getCell(rq,c0+i),y=Q.getCell(rq+1,c0+i),j=m.jd[d];x.value=v;x.alignment={horizontal:"center"};x.border=B4;x.font={size:9,bold:true,color:{argb:v?C.ink:C.red}};if(!v&&m.nOps)x.fill=F(C.warn);
+      y.value=j.n.length?iniciales(j.n[0])+(j.n.length>1?"+":""):"!";y.alignment={horizontal:"center"};y.border=B4;y.font={size:8,bold:true,italic:!!j.real,color:{argb:j.n.length?C.ink:C.red}};if(!j.n.length)y.fill=F(C.warn);else y.fill=F(C.tA)});
+    rq+=2});
+  Q.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+  // ---------- hoja por contrato ----------
+  M.forEach(m=>{
+    const ws=wb.addWorksheet(m.c.replace(/[\\\/?*\[\]:]/g,"-").slice(0,31),{views:[{state:"frozen",xSplit:3,ySplit:6}]});
+    const c0=4,n=dias.length;ws.getColumn(1).width=21;ws.getColumn(2).width=34;ws.getColumn(3).width=30;for(let i=0;i<n;i++)ws.getColumn(c0+i).width=4.3;
+    cab(ws,dias,m.c+" · Planificación de turnos",periodo+" · "+modoTx(m)+(m.p&&m.p.desde?" · rige desde el "+corta(m.p.desde)+(m.p.desde>dias[0]?" (antes de esa fecha: tarja o proyección)":""):"")+(m.sup?" · Supervisor: "+m.sup:""),c0);
+    [["Grupo / proceso",1],["Nombre",2],["Rotación",3]].forEach(([t,i])=>{const x=ws.getCell(6,i);x.value=t;x.font={bold:true,size:9,color:{argb:C.mut}};x.fill=F(C.hdr);x.border={bottom:bd}});
+    let r=7;
+    secRow(ws,r,c0,n,"Jefes de faena",pl(m.jefes.length,"jefe","jefes"));r++;
+    m.jefes.forEach(j=>{const row=ws.getRow(r);row.getCell(1).value="Jefe de faena";row.getCell(1).font={size:9,color:{argb:C.mut}};row.getCell(2).value=j.nombre;row.getCell(2).font={size:10,bold:true};row.getCell(3).value=j.rot||null;row.getCell(3).font={size:9,color:{argb:C.mut}};
+      j.cel.forEach((x,i)=>pintar(row.getCell(c0+i),x,null));r++});
+    {const row=ws.getRow(r);row.getCell(2).value="Días sin jefe de faena";row.getCell(2).font={size:9,italic:true,color:{argb:C.mut}};
+      dias.forEach((d,i)=>{const x=row.getCell(c0+i);x.border=B4;x.alignment={horizontal:"center"};if(!m.jd[d].n.length){x.value="!";x.fill=F(C.warn);x.font={bold:true,size:9,color:{argb:C.red}}}});r++}
+    m.grupos.forEach(g=>{r++;secRow(ws,r,c0,n,g.tit,g.sub,g.cu?("Jefe: "+g.jef):"");
+      if(g.dq){let pv=g.cu&&m.p?cuadTrabaja(m.p,g.cu,addDays(dias[0],-1)):false;g.dq.forEach((on,i)=>{const x=ws.getCell(r,c0+i);x.border=B4;x.alignment={horizontal:"center"};if(on){x.fill=F(colCu(g.cu));if(!pv){x.value="▸";x.font={size:8,bold:true,color:{argb:C.ink}}}}pv=on})}
+      r++;
+      if(!g.filas.length){ws.getCell(r,2).value="Sin operadores";ws.getCell(r,2).font={size:9,italic:true,color:{argb:C.mut}};r++}
+      g.filas.forEach(f=>{const row=ws.getRow(r);row.getCell(1).value=f.proc;row.getCell(1).font={size:9,color:{argb:C.mut}};row.getCell(2).value=f.nombre;row.getCell(2).font={size:10};row.getCell(3).value=f.rot||null;row.getCell(3).font={size:9,color:{argb:C.mut}};
+        f.cel.forEach((x,i)=>pintar(row.getCell(c0+i),x,f.cu));r++})});
+    r++;
+    const totRow=(txt,v,bold)=>{const row=ws.getRow(r);row.getCell(2).value=txt;row.getCell(2).font={size:9,bold,color:{argb:bold?C.ink:C.mut}};
+      v.forEach((k,i)=>{const x=row.getCell(c0+i);x.value=k;x.alignment={horizontal:"center"};x.border=B4;x.font={size:9,bold,color:{argb:k?C.ink:C.red}};x.fill=F(k?C.hdr:C.warn)});r++};
+    totRow("Operadores en turno",m.tot,true);m.porP.forEach(p=>totRow(p.n,p.v,false));
+    r+=2;ws.getCell(r,1).value="Leyenda";ws.getCell(r,1).font={bold:true,size:10};r++;
+    [["T","Trabaja de día (color de su turno: verde Turno A, amarillo Turno B)",C.tA],["N","Trabaja de noche",C.N],["+","Día extra",C.P],["J","Jefe de faena a cargo",C.J],["L","Licencia",C.L],["V","Vacaciones",C.V],["–","Libre o permiso",C.X],["→P2","Apoyo en otro contrato",C.A],["!","Día sin jefe de faena o sin operadores",C.warn],["▸","Primer día de un bloque de la cuadrilla",C.tA]].forEach(([k,t,col])=>{const x=ws.getCell(r,1);
+      ws.getCell(r,2).value=t;ws.getCell(r,2).font={size:9,color:{argb:C.mut}};x.value=k;x.fill=F(col);x.alignment={horizontal:"center"};x.font={size:9,bold:true,color:{argb:col===C.N||col===C.J?C.white:C.ink}};r++});
+    ws.getCell(r,2).value="Vacío: descanso. En cursiva: días que ya tienen tarja (lo que pasó realmente).";ws.getCell(r,2).font={size:9,color:{argb:C.mut}};
+    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"4:6"};
+  });
+  // ---------- Detalle ----------
+  if(det){const D=wb.addWorksheet("Detalle",{views:[{state:"frozen",ySplit:1}]});const aoa=filasDetalle(M);
+    D.columns=[9,11,10,13,34,13,16,12,16,30,18,9,9,17,32].map((w,i)=>({header:aoa[0][i],width:w}));
+    for(let k=1;k<aoa.length;k++){const v=aoa[k].slice();v[1]=fechaX(v[1]);v[3]=fechaX(v[3]);D.addRow(v)}
+    D.getColumn(2).numFmt="dd-mm-yyyy";D.getColumn(4).numFmt="dd-mm-yyyy";
+    D.getRow(1).font={bold:true,size:10,color:{argb:C.white}};D.getRow(1).fill=F(C.acc);D.autoFilter={from:{row:1,column:1},to:{row:1,column:aoa[0].length}}}
+  const buf=await wb.xlsx.writeBuffer();
+  await guardarArchivo(nombre+".xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+}
+const TEXP_MAX=366;
+function texpRango(){const d=$("texp-d").value,h=$("texp-h").value,el=$("texp-r");
+  if(!esISO(d)||!esISO(h)){el.textContent="";return}
+  const n=diff(h,d)+1;
+  el.textContent=n<1?"La fecha “Hasta” debe ser igual o posterior a “Desde”.":n>TEXP_MAX?`Son ${n} días: el máximo es un año (${TEXP_MAX} días).`:
+    `${pl(n,"día","días")}: del ${larga(d)} al ${larga(h)}.`+(d<HOY?" Los días que ya tienen tarja muestran lo que pasó realmente.":"")+(n>120?" Es un rango largo: puede tardar unos segundos.":"");
+  el.style.color=n<1||n>TEXP_MAX?"var(--danger, #b42318)":""}
+function texpAtajo(k){const y=+HOY.slice(0,4),m=+HOY.slice(5,7),f=(yy,mm)=>{while(mm<1){mm+=12;yy--}while(mm>12){mm-=12;yy++}return yy+"-"+String(mm).padStart(2,"0")+"-01"};
+  let a,b;if(k==="s5"){a=weekStart(HOY);b=addDays(a,34)}else{const o=k==="mp"?-1:k==="ms"?1:0;a=f(y,m+o);b=addDays(f(y,m+o+1),-1)}
+  $("texp-d").value=a;$("texp-h").value=b;texpRango()}
+$("tp-exp").addEventListener("click",()=>{
+  const cs=contratos();
+  $("texp-cs").innerHTML=cs.map(c=>{const p=S.tp.get(c);return `<label><input type="checkbox" value="${esc(c)}" checked>${esc(c)}<small>${tpActivo(p)?(p.modo==="planilla"?"planilla":pl(p.cuad.length,"cuadrilla","cuadrillas")):"sin plan"}</small></label>`}).join("");
+  $("texp-all").textContent="Desmarcar todos";if(!esISO($("texp-d").value)||!esISO($("texp-h").value))texpAtajo("s5");else texpRango();$("d-texp").showModal();
+});
+$("texp-d").addEventListener("input",texpRango);$("texp-h").addEventListener("input",texpRango);
+$("texp-at").addEventListener("click",e=>{const b=e.target.closest("[data-at]");if(b)texpAtajo(b.dataset.at)});
+$("texp-all").addEventListener("click",()=>{const l=[...$("texp-cs").querySelectorAll("input")],todos=l.every(i=>i.checked);l.forEach(i=>i.checked=!todos);$("texp-all").textContent=todos?"Marcar todos":"Desmarcar todos"});
+$("texp-cs").addEventListener("change",()=>{const l=[...$("texp-cs").querySelectorAll("input")];$("texp-all").textContent=l.every(i=>i.checked)?"Desmarcar todos":"Marcar todos"});
+$("texp-x").addEventListener("click",()=>$("d-texp").close());
+$("texp-f").addEventListener("submit",async e=>{
+  e.preventDefault();const cs=[...$("texp-cs").querySelectorAll("input:checked")].map(i=>i.value),d=$("texp-d").value,h=$("texp-h").value;
+  if(!cs.length){toast("Elige al menos un contrato");return}if(!esISO(d)){$("texp-d").focus();return}if(!esISO(h)){$("texp-h").focus();return}
+  const n=diff(h,d)+1;if(n<1){toast("La fecha “Hasta” debe ser igual o posterior a “Desde”");$("texp-h").focus();return}if(n>TEXP_MAX){toast("El rango máximo es de un año");$("texp-h").focus();return}
+  const b=$("texp-ok"),t0=b.textContent;b.disabled=true;b.textContent="Preparando…";
+  try{derivarJefes();await new Promise(r=>setTimeout(r,30));await exportarTurnos(cs,d,h,$("texp-det").checked);$("d-texp").close()}
+  catch(err){console.error(err);toast("No se pudo generar el Excel")}
+  finally{b.disabled=false;b.textContent=t0}
+});
 
 /* ---------- exportar imagen (PNG) del calendario, solo operadores con controles ---------- */
 const PNGC={bg:"#FFFFFF",ink:"#16302A",muted:"#5A6D66",line:"#D2DAD4",band:"#F4F7F4",we:"#E6ECE7",accent:"#0F5C4A",tA:"#CFE6DD",tB:"#F4E4BF",
